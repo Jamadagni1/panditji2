@@ -37,3 +37,41 @@ export default function Hero() {
                     setCounts((prev) => prev.map((v, j) => (j === i ? rawTarget : v)));
                 }
             };
+            update();
+        });
+    }, []);
+
+    return (
+        <>
+            <Reveal onHero={animateCounters} />
+            <section id="hero" className="hero section">
+                <div className="hero-container">
+                    <div className="hero-content">
+                        <h1 id="hero_h1" dangerouslySetInnerHTML={{ __html: t("hero_h1", "शुद्ध <span>वैदिक</span> पूजा<br>अनुष्ठान सेवा") }} />
+                        <p id="hero_p" dangerouslySetInnerHTML={{ __html: t("hero_p", "प्रमाणित ब्राह्मणों द्वारा घर पर या लाइव पूजा।<br> | 1 घंटे में आपके स्थान पर") }} />
+
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <span className="stat-number" data-target="2K">{counts[0]}</span>
+                                <span className="stat-label" id="stat_pooja">{t("stat_pooja", "सफल पूजा")}</span>
+                            </div>
+                            <div className="stat-card">
+                                <span className="stat-number" data-target="151">{counts[1]}</span>
+                                <span className="stat-label" id="stat_pandits">{t("stat_pandits", "पंडित जी")}</span>
+                            </div>
+                        </div>
+
+                        <div className="cta-buttons">
+                            <a className="hero-cta cta-primary shimmer" {...sectionLinkProps("booking")} id="btn_book">
+                                <i className="fab fa-whatsapp"></i> {t("btn_book", "अभी बुक करें")}
+                            </a>
+                            <a href="tel:+919413678955" className="hero-cta cta-secondary" id="btn_call">
+                                <i className="fas fa-phone"></i> {t("btn_call", "कॉल करें")}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}
