@@ -136,3 +136,72 @@ body {
 .mobile-menu {
     display: none;
     background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    color: white;
+}
+
+/* 4. Dropdown (More & Language) */
+.dropdown, .lang-item {
+    position: relative;
+}
+
+.dropbtn, .lang-current {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.lang-current {
+    color: inherit;
+}
+
+.dropdown-content, .lang-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: rgba(10, 10, 15, 0.98);
+    backdrop-filter: blur(25px);
+    min-width: 220px;
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-3d);
+    z-index: 1000;
+    padding: 10px 0;
+    margin-top: 15px;
+}
+
+/* Hover Gap Fix - Invisible Bridge */
+.dropdown-content::before, .lang-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    background: transparent;
+}
+
+.dropdown.open .dropdown-content,
+.lang-dropdown.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@media (hover: hover) {
+    .dropdown:hover .dropdown-content,
+    .lang-selector:hover .lang-dropdown {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+}
+
+.dropdown-content a, .lang-dropdown li {
