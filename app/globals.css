@@ -962,3 +962,72 @@ body {
 
     .booking-card { padding: 1.5rem 1rem; }
     .form-group input, .form-group select { font-size: 0.95rem; }
+    .book-btn { width: 100%; }
+
+    .location-card { width: 95%; padding: 15px; }
+    .city-grid { grid-template-columns: 1fr; }
+}
+/* ===== 10 पूजा सामग्री कार्ड्स और इमेज गैलरी स्टाइल ===== */
+.samagri-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.75rem;
+    align-items: start;
+}
+
+.samagri-card {
+    padding: 0 !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    height: auto !important;
+    align-self: start;
+}
+
+.samagri-img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.samagri-body {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.samagri-body h3 {
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin: 0;
+}
+
+.samagri-body p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.samagri-price {
+    font-size: 1.45rem;
+    color: #fff;
+    font-weight: 800;
+    margin-top: 6px;
+}
+
+.samagri-btn {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+    margin-top: 6px;
+}
+
+/* गैलरी ग्रिड और Lightbox */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
