@@ -65,3 +65,70 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
             (err) => {
                 setLocationStatus(
                     err.code === err.PERMISSION_DENIED
+                        ? "Permission nahi mili. Kripya manually dalein."
+                        : "Location nahi mili. Kripya manually dalein."
+                );
+                setLocating(false);
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+    };
+
+    /** Port of script.js booking submit: builds the WhatsApp message and opens wa.me. */
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        const name = String(form.get("fullName") ?? "");
+        const phone = String(form.get("phone") ?? "");
+        const poojaType = String(form.get("poojaType") ?? "");
+        const date = String(form.get("poojaDate") ?? "");
+
+        let message = `नमस्ते! मैं पूजा बुक करना चाहता हूँ:\n\n*नाम:* ${name}\n*फोन:* ${phone}\n*पूजा:* ${poojaType}`;
+        if (address) message += `\n*लोकेशन:* ${address}`;
+        if (date) message += `\n*तारीख:* ${date}`;
+
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+    };
+
+    const knownPooja = POOJA_VALUES.includes(pooja);
+
+    return (
+        <section id="booking" className="booking-section section">
+            <div className="container">
+                <div className="booking-card">
+                    <div className="section-header">
+                        <h2 className="section-title" id="booking_title">{t("booking_title", "2 मिनट में बुकिंग")}</h2>
+                    </div>
+                    <form id="bookingForm" onSubmit={handleSubmit}>
+                        <div className="form-row">
+                            <div className="form-group">
+                                <i className="fas fa-user"></i>
+                                <input
+                                    type="text"
+                                    name="fullName"
+                                    id="form_name"
+                                    placeholder={t("form_name", "पूरा नाम")}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group address-container">
+                                <i className="fas fa-map-marked-alt"></i>
+                                <input
+                                    type="text"
+                                    id="userAddress"
+                                    name="userAddress"
+                                    placeholder={t("form_address", "Pooja ka exact pata (Address) dalein...")}
+                                    value={address}
+                                    onChange={(e) => setAddress(e.target.value)}
+                                    required
+                                />
+
+                                <button
+                                    type="button"
+                                    className={`locate-me-btn${locating ? " fetching" : ""}`}
+                                    onClick={getLocation}
+                                    disabled={locating}
+                                    title="Meri location use karein"
+                                    aria-label="Meri location use karein"
+                                >
+                                    <i className="fas fa-location-arrow"></i>
