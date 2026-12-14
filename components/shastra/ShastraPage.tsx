@@ -172,3 +172,61 @@ export default function ShastraPage() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* INTERACTIVE SUTRA & MANTRA CORNER */}
+            <section className="section" style={{ background: "rgba(255,255,255,0.02)", paddingTop: "40px", paddingBottom: "40px" }}>
+                <div className="container">
+                    <h2 style={{ color: "white", marginBottom: "0.8rem", fontSize: "1.9rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
+                        कक्षा की एक झलक: सूत्र एवं मंत्र स्वाध्याय
+                    </h2>
+                    <p style={{ color: "#cbd5e1", marginBottom: "1rem" }}>
+                        देखें कि हमारी कक्षाओं में व्याकरण सूत्रों और वैदिक मंत्रों को किस प्रकार सरल और वैज्ञानिक ढंग से पढ़ाया जाता है:
+                    </p>
+
+                    <div className="sutra-showcase">
+                        <div className="sutra-tabs">
+                            {SUTRA_TABS.map((tab) => (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    className={sutraKey === tab.key ? "sutra-tab-btn active" : "sutra-tab-btn"}
+                                    aria-pressed={sutraKey === tab.key}
+                                    onClick={() => setSutraKey(tab.key)}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="sutra-display-box">{SUTRA_SAMPLES[sutraKey]}</div>
+                    </div>
+                </div>
+            </section>
+
+            {/* OFFLINE CAMPUS + FREE DEMO ADMISSION FORM */}
+            <section id="demoAdmissionSection" className="section" style={{ paddingTop: "50px" }}>
+                <div className="container">
+                    <div
+                        className="booking-card"
+                        style={{
+                            textAlign: "center",
+                            borderColor: "var(--gold)",
+                            background: "linear-gradient(135deg, rgba(253, 203, 110, 0.06), rgba(164, 22, 26, 0.06))"
+                        }}
+                    >
+                        <i className="fas fa-university" style={{ fontSize: "3rem", color: "var(--gold)", marginBottom: "0.8rem" }}></i>
+                        <h2 style={{ fontSize: "2rem", color: "white", marginBottom: "0.8rem" }}>निःशुल्क डेमो कक्षा एवं परिसर प्रवेश</h2>
+                        <p style={{ color: "#cbd5e1", fontSize: "1.08rem", lineHeight: 1.75, maxWidth: "780px", margin: "0 auto" }}>
+                            ऑनलाइन लाइव बैच या आवासीय गुरुकुल परिसर (Offline Campus) में प्रवेश लेने से पहले अपनी रुचि का विषय चुनें और हमारे आचार्यों से सीधा मार्गदर्शन प्राप्त करें।
+                        </p>
+
+                        <form noValidate onSubmit={submitAdmissionWhatsApp}>
+                        <div className="demo-form-grid">
+                            <div>
+                                <label htmlFor="studentName" style={{ color: "#FDCB6E", fontWeight: 600 }}>छात्र / जिज्ञासु का नाम</label>
+                                <input
+                                    type="text"
+                                    id="studentName"
+                                    className="demo-input"
