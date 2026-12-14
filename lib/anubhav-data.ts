@@ -106,3 +106,57 @@ export const SANSKRIT_WORDS_DB: Record<string, SanskritEntry> = {
         meaning: "गुणों, ज्ञान और सौहार्द से युक्त; सबके साथ तालमेल रखने वाली।",
         lifeValue: "परिवार और समाज को जोड़कर रखने वाली ऊर्जा।"
     },
+    "वेदांत": {
+        root: "विद् (ज्ञान) + अन्त (निष्कर्ष/शिखर)",
+        meaning: "ज्ञान का अंतिम निष्कर्ष—उपनिषदों का आत्म-ज्ञान दर्शन।",
+        lifeValue: "जीवन के प्रश्नों को गहराई और विवेक से समझने की दृष्टि।"
+    },
+    "संकल्प": {
+        root: "सम् + क्लृप् (समर्थ होना/रचना) + घञ्",
+        meaning: "मन, बुद्धि और कर्म को एक शुभ उद्देश्य में दृढ़ता से जोड़ना।",
+        lifeValue: "हर पूजा और कार्य की शुरुआत स्पष्ट उद्देश्य और जिम्मेदारी से करना।"
+    }
+};
+
+export const SANSKRIT_CHIPS: string[] = [
+    "आर्यन / आर्य",
+    "अद्वैत",
+    "ईशान",
+    "अन्विता",
+    "वेदांत",
+    "संकल्प"
+];
+
+export const SANSKRIT_DEFAULT_KEY = "संकल्प";
+
+export type SanskritLookup =
+    | { kind: "example"; key: string; entry: SanskritEntry }
+    | { kind: "match"; key: string; entry: SanskritEntry }
+    | { kind: "none"; word: string };
+
+/** Looks up a word or name in the local glossary; empty input shows the default example. */
+export function lookupSanskritWord(raw: string): SanskritLookup {
+    const word = raw.trim();
+    if (!word) {
+        return { kind: "example", key: SANSKRIT_DEFAULT_KEY, entry: SANSKRIT_WORDS_DB[SANSKRIT_DEFAULT_KEY] };
+    }
+    const lower = word.toLowerCase();
+    const key = Object.keys(SANSKRIT_WORDS_DB).find(
+        (k) => k.toLowerCase().includes(lower) || lower.includes(k.toLowerCase())
+    );
+    if (key) {
+        return { kind: "match", key, entry: SANSKRIT_WORDS_DB[key] };
+    }
+    return { kind: "none", word };
+}
+
+// ---------- 4. Family sanskaar stories ----------
+
+export interface FamilyStory {
+    title: string;
+    essence: string;
+    kidExplain: string;
+}
+
+export const FAMILY_SANSKAAR_STORIES: FamilyStory[] = [
+    {
