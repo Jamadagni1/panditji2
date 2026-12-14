@@ -39,3 +39,42 @@ export default function Particles() {
         const tick = () => {
             for (const p of particles) {
                 p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > w) p.vx *= -1;
+                if (p.y < 0 || p.y > h) p.vy *= -1;
+            }
+            render();
+            raf = requestAnimationFrame(tick);
+        };
+        const start = () => {
+            if (reduceMotion || raf || document.hidden) return;
+            raf = requestAnimationFrame(tick);
+        };
+        const stop = () => {
+            cancelAnimationFrame(raf);
+            raf = 0;
+        };
+        const onVisibility = () => (document.hidden ? stop() : start());
+
+        setSize();
+        particles = Array.from({ length: 100 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            radius: Math.random() * 2 + 1,
+            alpha: Math.random() * 0.3 + 0.2
+        }));
+        render();
+        window.addEventListener("resize", setSize);
+        document.addEventListener("visibilitychange", onVisibility);
+        start();
+        return () => {
+            stop();
+            window.removeEventListener("resize", setSize);
+            document.removeEventListener("visibilitychange", onVisibility);
+        };
+    }, [enabled]);
+    if (!enabled) return null;
+    return <canvas id="particles" ref={ref} aria-hidden="true" />;
+}
