@@ -40,3 +40,44 @@ export default function GalleryPage() {
                     </div>
 
                     <div className="gallery-grid" id="galleryGrid">
+                        {GALLERY_ITEMS.map((item) => (
+                            <div key={item.key} className="gallery-card">
+                                <SiteImage
+                                    imgKey={item.key}
+                                    alt={item.title}
+                                    className="gallery-zoom-img"
+                                    onImageClick={(src) => {
+                                        if (!src.startsWith("data:image/svg+xml")) setLightbox({ src, title: item.title, open: true });
+                                    }}
+                                />
+                                <div className="gallery-card-caption">{item.title}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Image Zoom Lightbox Modal */}
+            <div
+                id="galleryLightbox"
+                ref={lightboxRef}
+                className={`lightbox-modal${lightbox.open ? " open" : ""}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label="छवि दृश्य"
+                onClick={closeLightbox}
+            >
+                <button type="button" className="lightbox-close" aria-label="बंद करें" onClick={closeLightbox}>
+                    &times;
+                </button>
+                <img
+                    id="lightboxImg"
+                    src={lightbox.src || undefined}
+                    alt={lightbox.title}
+                    onClick={(e) => e.stopPropagation()}
+                />
+                <p id="lightboxCaption" onClick={(e) => e.stopPropagation()}>{lightbox.title}</p>
+            </div>
+        </div>
+    );
+}
