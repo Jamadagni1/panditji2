@@ -249,3 +249,66 @@ export default function YogaPage() {
                     </div>
 
                     <div className="yoga-stats-bar">
+                        <div className="yoga-stat-card">
+                            <h3>8+ विधाएँ</h3>
+                            <p>हठ, हॉट योग, अष्टांग, चिकित्सा व योग निद्रा</p>
+                        </div>
+                        <div className="yoga-stat-card">
+                            <h3>1-on-1 ध्यान</h3>
+                            <p>आपके शरीर और स्वास्थ्य के अनुसार अभ्यास</p>
+                        </div>
+                        <div className="yoga-stat-card">
+                            <h3>घर / ऑनलाइन</h3>
+                            <p>सुबह 5:30 से रात 9:00 तक लचीला समय</p>
+                        </div>
+                        <div className="yoga-stat-card">
+                            <h3>YCB प्रमाणित</h3>
+                            <p>अनुभवी एवं शास्त्रीय योग प्रशिक्षक</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ALL YOGA STYLES SECTION */}
+            <section id="yogaProgramsSection" className="section" style={{ paddingTop: "15px" }}>
+                <div className="container">
+                    <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid #4ade80", paddingLeft: "15px" }}>विभिन्न योग विधाएँ एवं अभ्यास</h2>
+
+                    <div className="yoga-filter-bar">
+                        {FILTERS.map((f) => (
+                            <button
+                                key={f.key}
+                                type="button"
+                                className={`yoga-filter-btn${filter === f.key ? " active" : ""}`}
+                                aria-pressed={filter === f.key}
+                                onClick={() => setFilter(f.key)}
+                            >
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="yoga-cards-grid" id="yogaCardsGrid">
+                        {filtered.map((item) => (
+                            <div key={item.id} className={`yoga-program-card${item.isHot ? " hot-yoga-highlight" : ""}`}>
+                                <div className="yoga-img-wrap">
+                                    <SiteImage
+                                        imgKey={item.imgKey}
+                                        alt={item.title}
+                                        fallback={item.fallbackUrl}
+                                    />
+                                    <span className={`yoga-badge${item.isHot ? " hot-badge" : ""}`}>{item.isHot && <i className="fas fa-fire-flame-curved"></i>} {item.badge}</span>
+                                </div>
+                                <div className="yoga-card-body">
+                                    <h3 style={{ fontSize: "1.42rem", marginBottom: "10px", color: item.isHot ? "#fb923c" : "#4ade80" }}>{item.title}</h3>
+                                    <p style={{ color: "#cbd5e1", marginBottom: "14px", lineHeight: 1.65 }}>{item.desc}</p>
+                                    <ul className="yoga-benefits-list">
+                                        {item.benefits.map((b) => (
+                                            <li key={b}><i className="fas fa-check-circle"></i>{b}</li>
+                                        ))}
+                                    </ul>
+                                    <div className="yoga-btn-group">
+                                        <button
+                                            type="button"
+                                            className="book-btn shimmer"
+                                            style={{
