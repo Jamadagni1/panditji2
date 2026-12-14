@@ -200,3 +200,70 @@ export default function PanchangView() {
                                     ]}
                                 />
                             )}
+                        </p>
+                    </div>
+
+                    <div className="service-card">
+                        <div className="service-icon"><i className="fas fa-om"></i></div>
+                        <h3 style={GOLD_HEADING}>पंचांग विवरण</h3>
+                        <p style={BOX_TEXT}>
+                            {data && (
+                                <InfoRows
+                                    rows={[
+                                        { label: "तिथि", value: data.tithi },
+                                        { label: "पक्ष", value: data.paksha },
+                                        { label: "नक्षत्र", value: data.nakshatra },
+                                        { label: "योग", value: data.yoga },
+                                        { label: "करण", value: data.karana }
+                                    ]}
+                                />
+                            )}
+                        </p>
+                    </div>
+
+                    <div className="service-card">
+                        <div className="service-icon"><i className="fas fa-hourglass-half"></i></div>
+                        <h3 style={GOLD_HEADING}>शुभ-अशुभ समय</h3>
+                        <p style={BOX_TEXT}>
+                            {data && (
+                                <InfoRows
+                                    rows={[
+                                        { label: "अभिजीत मुहूर्त", value: data.abhijit, color: GREEN },
+                                        { label: "अमृत काल", value: data.amrit, color: GREEN },
+                                        { label: "राहुकाल", value: data.rahu, color: RED },
+                                        { label: "यमगण्ड", value: data.yam, color: RED },
+                                        { label: "गुलिक काल", value: data.gulik, color: YELLOW }
+                                    ]}
+                                />
+                            )}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div className={panelClass("muhurt")}>
+                <div className="muhurt-selector-box">
+                    <h3 style={{ color: "var(--gold)" }}>
+                        <i className="fas fa-compass"></i> किस कार्य के लिए मुहूर्त देखना चाहते हैं?
+                    </h3>
+                    <div className="muhurt-pill-group">
+                        {MUHURT_ACTIVITIES.map((a) => (
+                            <button
+                                key={a.key}
+                                type="button"
+                                className={`muhurt-activity-btn${activity === a.key ? " active" : ""}`}
+                                aria-pressed={activity === a.key}
+                                onClick={() => setActivity(a.key)}
+                            >
+                                {a.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div className="muhurt-detail-card">
+                    {selected && data && (
+                        <>
+                            <h3 style={{ color: "var(--gold)", marginBottom: 10 }}>{guide.title}</h3>
+                            <p>
+                                <strong>चयनित तिथि संदर्भ:</strong> {formatHindiDate(selected)} • तिथि:{" "}
+                                <strong>{data.tithi}</strong> • नक्षत्र: <strong>{data.nakshatra}</strong>
