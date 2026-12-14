@@ -1,0 +1,35 @@
+/* Tools page: scoped to .tools-page (wrapper in ToolsPage) */
+@keyframes tools-panel-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.tools-page .tool-panel.active {
+    animation: tools-panel-in 0.35s ease;
+}
+
+/* Grid tracks shrink on 360px screens instead of overflowing the panel */
+.tools-page .checklist-grid,
+.tools-page .tool-form-grid,
+.tools-page .audio-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+
+.tools-page button:focus-visible,
+.tools-page input:focus-visible,
+.tools-page select:focus-visible {
+    outline: 2px solid var(--gold, #FDCB6E);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tools-page .tool-panel.active {
+        animation: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .tools-page .tool-panel {
+        padding: 1.25rem;
+    }
+}
