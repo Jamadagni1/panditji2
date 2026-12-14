@@ -437,3 +437,64 @@ export default function YogaPage() {
                                 <select id="yogaTimeSelect" className="yoga-input" value={time} onChange={(e) => setTime(e.target.value)}>
                                     {TIME_OPTIONS.map((o) => (
                                         <option key={o} value={o}>{o}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style={{ marginTop: "1.5rem" }}>
+                            <button
+                                type="submit"
+                                className="book-btn shimmer"
+                                style={{ padding: "1.05rem 2.4rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}
+                            >
+                                <i className="fab fa-whatsapp"></i> WhatsApp पर डेमो बुक करें
+                            </button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            {/* DETAIL MODAL */}
+            <div id="yogaDetailModal" className={`yoga-modal${detail?.open ? " open" : ""}`} onClick={closeDetail}>
+                <div
+                    ref={modalRef}
+                    className="yoga-modal-card"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="yogaModalTitle"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button type="button" className="yoga-modal-close" onClick={closeDetail} aria-label="बंद करें">&times;</button>
+                    <div id="yogaModalBody">
+                        {activeItem && (
+                            <>
+                                <span style={{ display: "inline-block", padding: "4px 12px", borderRadius: "999px", background: "rgba(74,222,128,0.15)", color: "#4ade80", fontWeight: 700, fontSize: "0.82rem", marginBottom: "10px" }}>{activeItem.badge}</span>
+                                <h2 id="yogaModalTitle" style={{ color: "#4ade80", fontSize: "1.65rem", marginBottom: "10px" }}>{activeItem.title}</h2>
+                                <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1rem" }}>{activeItem.desc}</p>
+                                <h4 style={{ color: "#4ade80", marginBottom: "6px" }}><i className="fas fa-heart"></i> प्रमुख लाभ:</h4>
+                                <ul style={{ color: "#cbd5e1", lineHeight: 1.85, paddingLeft: "20px", marginBottom: "1rem" }}>
+                                    {activeItem.benefits.map((b) => (
+                                        <li key={b}>{b}</li>
+                                    ))}
+                                </ul>
+                                <p style={{ padding: "12px 14px", borderRadius: "12px", background: "rgba(74, 222, 128, 0.1)", borderLeft: "4px solid #4ade80", marginBottom: "1.4rem" }}>
+                                    <strong style={{ color: "#4ade80" }}>प्रमुख आसन एवं अभ्यास:</strong> {activeItem.asanas}
+                                </p>
+                                <button
+                                    type="button"
+                                    className="book-btn shimmer"
+                                    style={{ width: "100%", padding: "0.95rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}
+                                    onClick={() => bookYogaWhatsApp(activeItem.title)}
+                                >
+                                    <i className="fab fa-whatsapp"></i> इस योग सत्र के लिए डेमो बुक करें
+                                </button>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
