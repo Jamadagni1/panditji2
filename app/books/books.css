@@ -122,3 +122,63 @@
 
 /* Book card icon (the .service-icon wrapper had no styles) */
 .books-page .service-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 1.35rem;
+    color: var(--gold, #FDCB6E);
+    background: linear-gradient(135deg, rgba(253, 203, 110, 0.18), rgba(255, 107, 53, 0.12));
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    box-shadow: 0 8px 22px rgba(253, 203, 110, 0.12);
+}
+
+/* Cards never force overflow on narrow screens */
+.books-page .pandits-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.books-page button:focus-visible,
+.books-page input:focus-visible {
+    outline: 2px solid var(--gold, #FDCB6E);
+    outline-offset: 2px;
+}
+
+/* Reader modal transitions */
+@keyframes books-modal-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes books-modal-rise {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.books-page .shastra-modal.open {
+    animation: books-modal-fade 0.25s ease;
+}
+
+.books-page .shastra-modal.open .shastra-modal-box {
+    animation: books-modal-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .books-page .shastra-modal.open,
+    .books-page .shastra-modal.open .shastra-modal-box {
+        animation: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .books-page .shastra-modal {
+        padding: 0.75rem;
+    }
+
+    .books-page .shastra-modal-box {
+        padding: 1.25rem;
+        border-radius: 18px;
+    }
+}
