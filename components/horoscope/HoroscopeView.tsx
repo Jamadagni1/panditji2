@@ -307,3 +307,63 @@ export default function HoroscopeView() {
 
                     <div className="horoscope-footer-actions">
                         <button
+                            type="button"
+                            className="book-btn shimmer"
+                            style={{ width: "auto", padding: "0.95rem 2rem" }}
+                            onClick={consultAstroWhatsApp}
+                        >
+                            <i className="fab fa-whatsapp"></i> विस्तृत कुंडली / 2027 परामर्श लें
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setSelectedSign(null)}
+                            className="book-btn"
+                            style={{
+                                width: "auto",
+                                padding: "0.95rem 2rem",
+                                background: "rgba(255,255,255,0.12)"
+                            }}
+                        >
+                            <i className="fas fa-arrow-left"></i> सभी राशियों पर वापस जाएं
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <div
+                className="horoscope-zodiac-grid"
+                style={{ display: selectedSign ? "none" : "grid" }}
+            >
+                {ZODIAC_ORDER.map((key) => {
+                    const item = ZODIAC_DATA[key];
+                    return (
+                        <div
+                            key={key}
+                            role="button"
+                            tabIndex={0}
+                            className="service-card sanskaar-card"
+                            style={{ cursor: "pointer" }}
+                            onClick={() => showHoroscope(key)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    showHoroscope(key);
+                                }
+                            }}
+                        >
+                            <h3>
+                                {item.symbol} {item.name}
+                            </h3>
+                            <span className="zodiac-meta-sub">
+                                स्वामी: {item.lord} • {item.element}
+                            </span>
+                            <span className="zodiac-year-pill">
+                                {is2027 ? "2027 वार्षिक फल देखें" : "आज व 2027 फल देखें"}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+        </>
+    );
+}
