@@ -894,3 +894,71 @@ body {
         width: 100%;
         height: calc(100vh - 70px);
         height: calc(100dvh - 70px);
+        background: var(--dark);
+        flex-direction: column;
+        padding: 2rem;
+        transform: translateY(-150%);
+        visibility: hidden;
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+        overflow-y: auto;
+        align-items: flex-start;
+        z-index: 999;
+        border-top: 1px solid var(--glass-border);
+    }
+    .nav-menu.active { transform: translateY(0); visibility: visible; }
+
+    .dropdown-content, .lang-dropdown {
+        position: static;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding-left: 1.5rem;
+        margin-top: 10px;
+    }
+    .lang-item { margin-left: 0; margin-top: 1rem; width: 100%; }
+
+    .location-selector { margin-left: auto; margin-right: 15px; padding: 6px 12px; }
+    .location-selector span { display: none; }
+
+    .hero { min-height: auto; padding-top: 120px; padding-bottom: 60px; }
+    .hero-container { grid-template-columns: 1fr; text-align: center; }
+    .hero-content h1::before { left: 50%; transform: translateX(-50%); top: -30px; }
+    .hero-content p { margin: 0 auto 2.5rem; }
+    .cta-buttons { justify-content: center; }
+
+    .puja-grid, .sanskaar-grid, .pandits-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .booking-card { padding: 2.5rem 1.5rem; border-radius: 25px; }
+    .form-row { grid-template-columns: 1fr; gap: 1.2rem; margin-bottom: 1.2rem; }
+
+    .footer-grid { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+    .footer-links h3::after, .footer-contact h3::after { left: 50%; transform: translateX(-50%); }
+    .social-links, .footer-contact p { justify-content: center; }
+
+    .mute-btn {
+        bottom: 20px;
+        right: 20px;
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-container, .container, .hero-container { padding: 0 1rem; }
+    .logo { font-size: 1.6rem; gap: 0.5rem; }
+    .logo i { font-size: 2rem; }
+    .hero-content h1 { font-size: 2.5rem; }
+    .section-title { font-size: 2rem; }
+
+    .stats-grid { grid-template-columns: 1fr; }
+
+    .cta-buttons { flex-direction: column; width: 100%; }
+    .hero-cta { width: 100%; text-align: center; justify-content: center; }
+
+    .booking-card { padding: 1.5rem 1rem; }
+    .form-group input, .form-group select { font-size: 0.95rem; }
