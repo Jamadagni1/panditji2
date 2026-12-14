@@ -92,3 +92,48 @@
     grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
     gap: 1.5rem;
     width: 100%;
+}
+
+.naamin-page .service-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 1.2rem 0;
+    border-radius: 16px;
+    background: rgba(253, 203, 110, 0.14);
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    color: #FDCB6E;
+    font-size: 1.6rem;
+}
+
+.naamin-page .naamin-url-pill {
+    max-width: 100%;
+}
+
+.naamin-page .naamin-url-pill span {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.naamin-page :focus-visible {
+    outline: 2px solid #FDCB6E;
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .naamin-page .naamin-title { font-size: 2.8rem; }
+}
+
+@media (max-width: 480px) {
+    .naamin-page .naamin-title { font-size: 2.2rem; }
+    .naamin-page .naamin-cta-card { padding: 1.8rem 1.1rem; }
+    .naamin-page .naamin-main-btn { width: 100%; justify-content: center; padding: 1rem 1.5rem; }
+    .naamin-page .naamin-quick-select { width: 100%; font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .naamin-page .naamin-url-pill,
+    .naamin-page .naamin-main-btn { transition: none; }
+}
