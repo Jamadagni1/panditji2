@@ -114,3 +114,61 @@ export default function ShastraPage() {
                         <div className="highlight-pill-card">
                             <h3>प्रमाण-पत्र</h3>
                             <p>पाठ्यक्रम पूर्ण होने पर संस्थागत प्रमाण-पत्र</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* COURSES SECTION */}
+            <section id="coursesSection" className="section" style={{ paddingTop: "10px" }}>
+                <div className="container">
+                    <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
+                        प्रमुख पाठ्यक्रम (Courses)
+                    </h2>
+
+                    <div className="course-filter-bar">
+                        {COURSE_FILTERS.map((f) => (
+                            <button
+                                key={f.cat}
+                                type="button"
+                                className={courseFilter === f.cat ? "course-filter-btn active" : "course-filter-btn"}
+                                aria-pressed={courseFilter === f.cat}
+                                onClick={() => setCourseFilter(f.cat)}
+                            >
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="services-grid">
+                        {courses.map((course) => (
+                            <div
+                                key={course.id}
+                                className="service-card"
+                                style={{ textAlign: "left", padding: "2rem", display: "flex", flexDirection: "column" }}
+                            >
+                                <div className="course-meta-tags">
+                                    <span className="course-tag"><i className="far fa-clock"></i> {course.duration}</span>
+                                    <span className="course-tag">{course.level}</span>
+                                    <span className="course-tag">{course.mode}</span>
+                                </div>
+                                <div className="service-icon" style={{ margin: "0 0 1.2rem 0" }}>
+                                    <i className={`fas ${course.icon}`}></i>
+                                </div>
+                                <h3 style={{ color: "var(--gold)", fontSize: "1.42rem", marginBottom: "10px" }}>{course.title}</h3>
+                                <p style={{ color: "#cbd5e1", lineHeight: 1.65, marginBottom: "20px" }}>{course.desc}</p>
+                                <div className="course-btn-row">
+                                    <button
+                                        type="button"
+                                        className="book-btn"
+                                        style={{ padding: "0.75rem 1.3rem", fontSize: "0.92rem" }}
+                                        onClick={() => enrollCourseWhatsApp(course.title)}
+                                    >
+                                        <i className="fab fa-whatsapp"></i> प्रवेश लें
+                                    </button>
+                                    <button type="button" className="syllabus-outline-btn" onClick={() => setDetail({ id: course.id, open: true })}>
+                                        <i className="fas fa-list-check"></i> पाठ्यक्रम देखें
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
