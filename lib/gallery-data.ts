@@ -1,0 +1,62 @@
+// ===== पूरी वेबसाइट का सेक्शन-वाइज मास्टर इमेज बैंक =====
+
+// 1. पूजा सामग्री (samagri/ फ़ोल्डर)
+export const SAMAGRI_IMAGES = {
+    samagri_1: "/samagri/hawan-kit.jpg",
+    samagri_2: "/samagri/grihapravesh-kit.jpg",
+    samagri_3: "/samagri/nityapuja-kit.jpg",
+    samagri_4: "/samagri/satyanarayanpuja-kit.jpg",
+    samagri_5: "/samagri/rudravishek-kit.jpg",
+    samagri_6: "/samagri/vivahsanskar-kit.jpg",
+    samagri_7: "/samagri/namakaran-kit.jpg",
+    samagri_8: "/samagri/navgrah-kit.jpg",
+    samagri_9: "/samagri/pitrikarma-kit.jpg",
+    samagri_10: "/samagri/dipawalinavratri-kit.jpg",
+
+    "hawan-kit.jpg": "/samagri/hawan-kit.jpg",
+    "grihapravesh-kit.jpg": "/samagri/grihapravesh-kit.jpg",
+    "nityapuja-kit.jpg": "/samagri/nityapuja-kit.jpg",
+    "satyanarayanpuja-kit.jpg": "/samagri/satyanarayanpuja-kit.jpg",
+    "rudravishek-kit.jpg": "/samagri/rudravishek-kit.jpg",
+    "vivahsanskar-kit.jpg": "/samagri/vivahsanskar-kit.jpg",
+    "namakaran-kit.jpg": "/samagri/namakaran-kit.jpg",
+    "navgrah-kit.jpg": "/samagri/navgrah-kit.jpg",
+    "pitrikarma-kit.jpg": "/samagri/pitrikarma-kit.jpg",
+    "dipawalinavratri-kit.jpg": "/samagri/dipawalinavratri-kit.jpg"
+};
+
+// 2. गैलरी व दर्शन (gallery/ व samagri/ फ़ोल्डर)
+export const GALLERY_IMAGES = {
+    hero_banner: "/gallery/hero-pooja.jpg",
+    gallery_1: "/samagri/grihapravesh-kit.jpg",
+    gallery_2: "/gallery/satyanarayanpuja-kit.jpg",
+    gallery_3: "/gallery/navgrah-kit.jpg",
+    gallery_4: "/gallery/namakaran-kit.jpg",
+    gallery_5: "/gallery/vivahsanskar-kit.jpg",
+    gallery_6: "/gallery/rudravishek-kit.jpg"
+    // भविष्य की नई गैलरी इमेज यहाँ जोड़ें:
+    // gallery_7: "/gallery/gallery-7.jpg",
+};
+
+// 3. योग व ध्यान (yoga.html — gallery/ फ़ोल्डर)
+export const YOGA_IMAGES = {
+    yoga_hot: "/gallery/yoga-hot.jpg",
+    yoga_hatha: "/gallery/yoga-hatha.jpg",
+    yoga_meditation: "/gallery/yoga-meditation.jpg",
+    yoga_therapy: "/gallery/yoga-therapy.jpg",
+    yoga_nidra: "/gallery/yoga-nidra.jpg",
+    yoga_ashtanga: "/gallery/yoga-ashtanga.jpg",
+    yoga_surya: "/gallery/yoga-surya.jpg",
+    yoga_prenatal: "/gallery/yoga-prenatal.jpg"
+};
+
+// 4. पंडित व आचार्य प्रोफ़ाइल (gallery/ फ़ोल्डर)
+export const PANDIT_IMAGES = {
+    pandit_1: "/gallery/pandit-1.jpg",
+    pandit_2: "/gallery/pandit-2.jpg",
+    pandit_3: "/gallery/pandit-3.jpg",
+    acharya_yoga_1: "/gallery/acharya-yoga-1.jpg",
+    acharya_yoga_2: "/gallery/acharya-yoga-2.jpg"
+};
+
+// 5. पूजा व अनुष्ठान सेवाएँ (gallery/ फ़ोल्डर)
