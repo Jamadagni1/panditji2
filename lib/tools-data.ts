@@ -53,3 +53,57 @@ export const CALC_PUJA_OPTIONS: { value: string; label: string }[] = [
     { value: "2100", label: "सत्यनारायण कथा (₹ 2,100)" },
     { value: "3100", label: "गृह प्रवेश पूजा (₹ 3,100)" },
     { value: "2500", label: "रुद्राभिषेक (₹ 2,500)" },
+    { value: "5100", label: "नवग्रह शांति एवं हवन (₹ 5,100)" }
+];
+
+export const CALC_PANDIT_OPTIONS: { value: string; label: string; extra: number }[] = [
+    { value: "1", label: "1 पंडित जी", extra: 0 },
+    { value: "2", label: "2 पंडित जी (+₹ 1,500)", extra: 1500 },
+    { value: "5", label: "5 पंडित जी (+₹ 6,000)", extra: 6000 }
+];
+
+export const CALC_SAMAGRI_OPTIONS: { value: string; label: string }[] = [
+    { value: "1100", label: "हाँ, संपूर्ण शुद्ध किट (+₹ 1,100)" },
+    { value: "0", label: "नहीं, सामग्री हम खुद लाएंगे (₹ 0)" }
+];
+
+export const DEFAULT_BUDGET: BudgetValues = { puja: "2100", pandits: "1", samagri: "1100" };
+
+/** Parses a select value into a non-negative amount; anything invalid counts as 0. */
+const toAmount = (value: string): number => {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+export function calculateBudgetTotal(values: BudgetValues): number {
+    const extra = CALC_PANDIT_OPTIONS.find((o) => o.value === values.pandits)?.extra ?? 0;
+    return toAmount(values.puja) + extra + toAmount(values.samagri);
+}
+
+export function buildBudgetBookingMessage(values: BudgetValues): string {
+    const pujaText = CALC_PUJA_OPTIONS.find((o) => o.value === values.puja)?.label ?? "";
+    const samagriText = values.samagri === "0" ? "नहीं" : "हाँ";
+    const total = calculateBudgetTotal(values);
+    return `नमस्ते! मुझे पूजा बुक करनी है:\n• पूजा: ${pujaText}\n• पंडित जी: ${values.pandits}\n• सामग्री किट: ${samagriText}\n• कुल बजट: ${formatRupees(total)}`;
+}
+
+// ---------- 3. Sankalp generator ----------
+
+export type SankalpKey =
+    | "name"
+    | "gotra"
+    | "puja"
+    | "city"
+    | "place"
+    | "samvatsara"
+    | "ayana"
+    | "ritu"
+    | "masa"
+    | "paksha"
+    | "tithi"
+    | "vasara"
+    | "nakshatra"
+    | "yoga"
+    | "karana";
+
+export type SankalpValues = Record<SankalpKey, string>;
