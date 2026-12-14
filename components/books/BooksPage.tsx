@@ -52,3 +52,57 @@ export default function BooksPage() {
                             पवित्र <span style={{ color: "var(--accent, #ff6b35)" }}>धर्म ग्रंथ एवं शास्त्र</span>
                         </h1>
                         <p className="section-subtitle">
+                            वेद, वेदांग, उपनिषद, रामायण, महाभारत, गीता, पुराण, दर्शन और संस्कृत साहित्य का सुव्यवस्थित संग्रह।
+                        </p>
+                    </div>
+
+                    {/* Filter & Search */}
+                    <div className="shastra-toolbar">
+                        <input
+                            type="text"
+                            className="shastra-search-input"
+                            placeholder="ग्रंथ, ऋषि, विषय या दर्शन खोजें (जैसे: उपनिषद, न्याय, पंचतंत्र, शिव पुराण)..."
+                            value={query}
+                            aria-label="ग्रंथ खोजें"
+                            onChange={(e) => setQuery(e.target.value)}
+                        />
+                        <div className="shastra-filters">
+                            {SHASTRA_FILTERS.map((f) => (
+                                <button
+                                    key={f.key}
+                                    type="button"
+                                    className={`shastra-filter-btn${cat === f.key ? " active" : ""}`}
+                                    aria-pressed={cat === f.key}
+                                    onClick={() => setCat(f.key)}
+                                >
+                                    {f.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="shastra-count-info" aria-live="polite">कुल प्रदर्शित ग्रंथ/संग्रह: {filtered.length}</div>
+
+                    <div className="pandits-grid">
+                        {filtered.length === 0 ? (
+                            <p style={{ opacity: 0.8, gridColumn: "1 / -1", textAlign: "center" }}>
+                                कोई ग्रंथ नहीं मिला। कृपया खोज शब्द या श्रेणी बदलकर देखें।
+                            </p>
+                        ) : (
+                            filtered.map((book) => (
+                                <div
+                                    key={book.id}
+                                    className="pandit-card"
+                                    style={{ padding: "1.8rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+                                >
+                                    <div>
+                                        <span className="shastra-cat-badge">{book.catLabel}</span>
+                                        <div className="service-icon" style={{ marginBottom: "0.9rem" }}>
+                                            <i className={`fas ${book.icon}`}></i>
+                                        </div>
+                                        <h3 style={{ fontSize: "1.3rem", marginBottom: "10px", lineHeight: 1.4 }}>{book.title}</h3>
+                                        <p style={{ color: "#cbd5e1", marginBottom: "18px", lineHeight: 1.65 }}>{book.desc}</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="book-btn"
