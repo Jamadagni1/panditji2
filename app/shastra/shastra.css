@@ -116,3 +116,60 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(0, 0, 0, 0.3);
     color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.shastra-page .sutra-tab-btn.active {
+    background: var(--gold, #FDCB6E);
+    color: #140d1f;
+    border-color: var(--gold, #FDCB6E);
+}
+
+.shastra-page .sutra-display-box {
+    background: rgba(12, 8, 22, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 1.4rem;
+    line-height: 1.85;
+}
+
+/* Demo Admission Form */
+.shastra-page .demo-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 1rem;
+    text-align: left;
+    margin-top: 1.5rem;
+}
+
+.shastra-page .demo-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(16, 11, 28, 0.9);
+    color: #fff;
+    font-size: 0.95rem;
+    margin-top: 6px;
+    box-sizing: border-box;
+    min-height: 46px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.shastra-page select.demo-input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FDCB6E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+.shastra-page .demo-input:focus {
+    border-color: #FDCB6E;
+    box-shadow: 0 0 0 3px rgba(253, 203, 110, 0.18);
+}
