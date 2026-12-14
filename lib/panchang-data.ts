@@ -136,3 +136,71 @@ export function formatISODate(dateObj: Date): string {
 export function formatHindiDate(dateObj: Date): string {
     const day = String(dateObj.getDate()).padStart(2, "0");
     const monthName = HINDI_MONTHS[dateObj.getMonth()];
+    const year = dateObj.getFullYear();
+    const weekDay = HINDI_DAYS[dateObj.getDay()];
+    return `${day} ${monthName} ${year}, ${weekDay}`;
+}
+
+export function computePanchangData(dateObj: Date): PanchangData {
+    const iso = formatISODate(dateObj);
+    const dayOfWeek = dateObj.getDay();
+    const startOfYear = new Date(dateObj.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((dateObj.getTime() - startOfYear.getTime()) / 86400000);
+
+    // Lunar cycle approximation from known new moon reference (Jan 18, 2026)
+    const refNewMoon = new Date(2026, 0, 18);
+    const synodicMonth = 29.53058867;
+    const daysSinceRef = (dateObj.getTime() - refNewMoon.getTime()) / 86400000;
+    const lunarAge = ((daysSinceRef % synodicMonth) + synodicMonth) % synodicMonth;
+    const tithiIndex = Math.min(14, Math.floor((lunarAge / synodicMonth) * 30) % 15);
+    const paksha = lunarAge < synodicMonth / 2 ? "शुक्ल पक्ष" : "कृष्ण पक्ष";
+
+    const nakshatraIndex = ((dayOfYear * 1 + dayOfWeek * 3) % NAKSHATRAS.length + NAKSHATRAS.length) % NAKSHATRAS.length;
+    const yogaIndex = ((dayOfYear * 2 + dayOfWeek) % YOGAS.length + YOGAS.length) % YOGAS.length;
+    const karanaIndex = ((dayOfYear + dayOfWeek * 2) % KARANAS.length + KARANAS.length) % KARANAS.length;
+    const moonSignIndex = Math.floor((lunarAge / synodicMonth) * 12 + dayOfYear) % MOON_SIGNS.length;
+
+    // विक्रम संवत् और शक संवत् का सामान्य सन्निकटन
+    const vikramSamvat = dateObj.getMonth() >= 3 ? dateObj.getFullYear() + 57 : dateObj.getFullYear() + 56;
+    const shakaSamvat = dateObj.getMonth() >= 2 ? dateObj.getFullYear() - 78 : dateObj.getFullYear() - 79;
+
+    // मौसमी सूर्योदय/सूर्यास्त का सामान्य अनुमान
+    const isWinter = dateObj.getMonth() >= 10 || dateObj.getMonth() <= 1;
+    const sunrise = isWinter ? "06:45 AM" : "06:05 AM";
+    const sunset = isWinter ? "05:35 PM" : "06:35 PM";
+    const moonrise = `${String(7 + (dayOfYear % 12)).padStart(2, "0")}:${String((dayOfYear * 7) % 60).padStart(2, "0")} ${lunarAge < 15 ? "AM" : "PM"}`;
+    const moonset = `${String(6 + ((dayOfYear + 5) % 12)).padStart(2, "0")}:${String((dayOfYear * 11) % 60).padStart(2, "0")} ${lunarAge < 15 ? "PM" : "AM"}`;
+
+    const kal = DAY_KALS[dayOfWeek];
+    const baseData: PanchangData = {
+        tithi: TITHIS[tithiIndex],
+        paksha,
+        nakshatra: NAKSHATRAS[nakshatraIndex],
+        yoga: YOGAS[yogaIndex],
+        karana: KARANAS[karanaIndex],
+        moonSign: MOON_SIGNS[moonSignIndex],
+        vikramSamvat,
+        shakaSamvat,
+        sunrise,
+        sunset,
+        moonrise,
+        moonset,
+        abhijit: "11:55 AM - 12:45 PM",
+        amrit: "09:15 AM - 10:45 AM",
+        rahu: kal.rahu,
+        yam: kal.yam,
+        gulik: kal.gulik
+    };
+
+    return { ...baseData, ...(CUSTOM_PANCHANG_OVERRIDES[iso] || {}) };
+}
+
+export function getChoghadiyaRows(dayOfWeek: number): ChoghadiyaRow[] {
+    const order = CHOGHADIYA_ORDER[dayOfWeek];
+    return CHOGHADIYA_SLOTS.map((slot, idx): ChoghadiyaRow => {
+        const name = order[idx];
+        if (["अमृत", "शुभ", "लाभ"].includes(name)) return { slot, name, tone: "good", note: "शुभ / अनुकूल" };
+        if (name === "चर") return { slot, name, tone: "neutral", note: "यात्रा / गतिशील कार्य" };
+        return { slot, name, tone: "bad", note: "नया कार्य टालें" };
+    });
+}
