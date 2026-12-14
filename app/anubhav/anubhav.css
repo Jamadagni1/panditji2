@@ -120,3 +120,63 @@
 .anubhav-page .root-result-box {
     background: rgba(253, 203, 110, 0.09);
     border: 1px solid rgba(253, 203, 110, 0.38);
+    border-radius: 16px;
+    padding: 1.4rem;
+    line-height: 1.8;
+}
+
+/* 4. Family Sanskaar Story Cards */
+.anubhav-page .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+}
+
+.anubhav-page .story-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 1.4rem;
+    line-height: 1.7;
+}
+
+.anubhav-page .kid-tip-pill {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(74, 222, 128, 0.1);
+    border-left: 3px solid #4ade80;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+}
+
+/* 5. Post-Puja Reset Combo */
+.anubhav-page .reset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 1.1rem;
+    margin-top: 1.2rem;
+}
+
+.anubhav-page .reset-box {
+    background: rgba(74, 222, 128, 0.07);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    border-radius: 16px;
+    padding: 1.2rem;
+    line-height: 1.75;
+}
+
+.anubhav-page button:focus-visible,
+.anubhav-page input:focus-visible,
+.anubhav-page select:focus-visible,
+.anubhav-page a:focus-visible {
+    outline: 2px solid var(--gold, #FDCB6E);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .anubhav-page .exp-card-box {
+        padding: 1.25rem;
+    }
+}
