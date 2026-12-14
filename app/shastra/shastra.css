@@ -1,0 +1,59 @@
+/* All rules are scoped under .shastra-page so they cannot leak onto other pages. */
+.shastra-page .academy-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 1rem;
+    margin-top: 2.2rem;
+}
+
+.shastra-page .highlight-pill-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(253, 203, 110, 0.3);
+    border-radius: 16px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    backdrop-filter: blur(12px);
+}
+
+.shastra-page .highlight-pill-card h3 {
+    color: var(--gold, #FDCB6E);
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.shastra-page .highlight-pill-card p {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+}
+
+.shastra-page .course-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.shastra-page .course-filter-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.shastra-page .course-filter-btn.active,
+.shastra-page .course-filter-btn:hover {
+    background: var(--accent, #ff6b35);
+    border-color: var(--accent, #ff6b35);
+    color: #fff;
+}
+
+.shastra-page .course-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
