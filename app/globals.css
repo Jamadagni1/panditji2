@@ -1168,3 +1168,73 @@ body {
     margin-bottom: 1.2rem;
     font-size: 1.4rem;
 }
+
+.tool-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(20, 15, 30, 0.85);
+    color: #fff;
+    font-size: 0.95rem;
+    margin-top: 6px;
+}
+
+.tool-control-row {
+    max-width: 360px;
+    margin-bottom: 1.5rem;
+}
+
+.checklist-grid, .tool-form-grid, .audio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+}
+
+.checklist-box, .audio-card, .companion-item, .qa-card, .sankalp-card, .budget-result-box {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 1.2rem;
+}
+
+.checklist-ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.budget-result-box {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.budget-total {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--gold, #FDCB6E);
+    margin: 6px 0;
+}
+
+.sankalp-card {
+    margin-top: 1.5rem;
+    line-height: 1.8;
+    border-color: var(--gold, #FDCB6E);
+}
+
+.companion-list, .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.companion-item h4, .qa-card h4 {
+    color: var(--gold, #FDCB6E);
+    margin-bottom: 6px;
+}
+/* ===== CHAMCHAMATA NAAMIN NAVBAR BUTTON ===== */
+.nav-naamin-wrap {
+    position: relative;
