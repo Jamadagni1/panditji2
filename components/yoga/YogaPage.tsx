@@ -186,3 +186,66 @@ const TIME_OPTIONS = [
 function openWhatsApp(message: string) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 }
+
+function bookYogaWhatsApp(styleTitle: string) {
+    openWhatsApp(`नमस्ते! मुझे *${styleTitle}* की पर्सनल डेमो क्लास बुक करनी है।`);
+}
+
+export default function YogaPage() {
+    const [filter, setFilter] = useState<Filter>("all");
+    const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
+    const [userName, setUserName] = useState("");
+    const [nameError, setNameError] = useState("");
+    const [style, setStyle] = useState(STYLE_OPTIONS[0]);
+    const [mode, setMode] = useState(MODE_OPTIONS[0]);
+    const [time, setTime] = useState(TIME_OPTIONS[0]);
+    const nameRef = useRef<HTMLInputElement>(null);
+    const modalRef = useRef<HTMLDivElement>(null);
+
+    const activeItem = YOGA_PROGRAMS.find((x) => x.id === detail?.id) ?? null;
+    const filtered = YOGA_PROGRAMS.filter((item) => filter === "all" || item.cat === filter);
+
+    const closeDetail = () => setDetail((d) => (d ? { ...d, open: false } : d));
+    useDialog(detail?.open ?? false, modalRef, closeDetail);
+
+    const submitBookingForm = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const name = userName.trim();
+        if (!name) {
+            setNameError("कृपया अपना नाम लिखें");
+            nameRef.current?.focus();
+            return;
+        }
+        setNameError("");
+        openWhatsApp(
+            `नमस्ते! मुझे पर्सनल योग क्लास बुक करनी है:\n• नाम: ${name}\n• योग विधा: ${style}\n• माध्यम: ${mode}\n• पसंदीदा समय: ${time}`
+        );
+    };
+
+    return (
+        <div className="yoga-page">
+            <Reveal />
+            <SubNavbar>
+                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> गैलरी</Link></li>
+                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i> पूजा टूल्स</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+            </SubNavbar>
+
+            {/* HERO SECTION */}
+            <section className="section" style={{ paddingTop: "145px", paddingBottom: "40px" }}>
+                <div className="container">
+                    <div className="section-header">
+                        <h1 className="section-title">पर्सनल <span style={{ color: "#4ade80" }}>योग एवं ध्यान</span> केंद्र</h1>
+                        <p className="section-subtitle">शास्त्रीय हठ योग, हॉट योग (Hot Yoga), प्राणायाम, योग निद्रा और चिकित्सा योग — प्रमाणित योगाचार्यों के मार्गदर्शन में घर पर या ऑनलाइन लाइव सत्र।</p>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "1.5rem" }}>
+                            <a href="#yogaBookingSection" className="book-btn shimmer" style={{ textDecoration: "none", padding: "0.95rem 2rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}>
+                                <i className="fas fa-calendar-check"></i> निःशुल्क ट्रायल क्लास बुक करें
+                            </a>
+                            <a href="#yogaProgramsSection" className="yoga-detail-btn" style={{ textDecoration: "none", padding: "0.95rem 1.8rem" }}>
+                                <i className="fas fa-spa"></i> सभी योग प्रकार देखें
+                            </a>
+                        </div>
+                    </div>
+
+                    <div className="yoga-stats-bar">
