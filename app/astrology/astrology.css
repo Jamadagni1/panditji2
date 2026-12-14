@@ -1,0 +1,65 @@
+.astro-page .astro-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.astro-page .astro-highlight-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(253, 203, 110, 0.32);
+    border-radius: 16px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    backdrop-filter: blur(12px);
+}
+
+.astro-page .astro-highlight-card i {
+    color: var(--gold, #FDCB6E);
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+}
+
+.astro-page .astro-highlight-card h3 {
+    color: #fff;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+}
+
+.astro-page .astro-highlight-card p {
+    color: #cbd5e1;
+    font-size: 0.86rem;
+}
+
+.astro-page .astro-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.astro-page .astro-filter-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.astro-page .astro-filter-btn.active,
+.astro-page .astro-filter-btn:hover {
+    background: linear-gradient(135deg, #ff6b35, #FDCB6E);
+    color: #140d1f;
+    border-color: #FDCB6E;
+}
+
+.astro-page .astro-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.4rem;
