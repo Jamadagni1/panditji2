@@ -374,3 +374,66 @@ export default function YogaPage() {
                             <div className="pandit-avatar" style={{ background: "linear-gradient(135deg, #16a34a, #4ade80)" }}><i className="fas fa-person-praying"></i></div>
                             <h3>आचार्य पतंजलि</h3>
                             <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i> <span>5.0</span></div>
+                            <p>15+ वर्ष का अनुभव। पारंपरिक हठ योग, हॉट योग और अष्टांग योग विशेषज्ञ। आयुष मंत्रालय (YCB) से प्रमाणित।</p>
+                        </div>
+                        <div className="pandit-card">
+                            <div className="pandit-avatar" style={{ background: "linear-gradient(135deg, #16a34a, #4ade80)" }}><i className="fas fa-spa"></i></div>
+                            <h3>योगिनी सौम्या</h3>
+                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star-half-alt"></i> <span>4.9</span></div>
+                            <p>चिकित्सा योग, योग निद्रा, गर्भावस्था (Prenatal) योग और तनाव प्रबंधन में विशेष योग्यता।</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* CUSTOM PERSONAL YOGA BOOKING FORM */}
+            <section id="yogaBookingSection" className="section" style={{ paddingTop: "30px" }}>
+                <div className="container">
+                    <div className="yoga-booking-panel">
+                        <h2 style={{ color: "#4ade80", fontSize: "1.85rem", marginBottom: "8px" }}><i className="fas fa-leaf"></i> अपनी पर्सनल योग क्लास शेड्यूल करें</h2>
+                        <p style={{ color: "#cbd5e1" }}>अपना लक्ष्य और पसंदीदा समय चुनें — हमारे योगाचार्य आपसे संपर्क कर निःशुल्क डेमो सत्र तय करेंगे।</p>
+
+                        <form noValidate onSubmit={submitBookingForm}>
+                        <div className="yoga-form-grid">
+                            <div>
+                                <label htmlFor="yogaUserName" style={{ color: "#4ade80", fontWeight: 600 }}>आपका नाम</label>
+                                <input
+                                    type="text"
+                                    id="yogaUserName"
+                                    className="yoga-input"
+                                    placeholder="अपना नाम लिखें"
+                                    autoComplete="name"
+                                    maxLength={80}
+                                    aria-required="true"
+                                    aria-invalid={nameError ? true : undefined}
+                                    aria-describedby={nameError ? "yogaNameError" : undefined}
+                                    ref={nameRef}
+                                    value={userName}
+                                    onChange={(e) => {
+                                        setUserName(e.target.value);
+                                        if (nameError) setNameError("");
+                                    }}
+                                />
+                                {nameError && <p id="yogaNameError" role="alert" className="yoga-field-error">{nameError}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="yogaStyleSelect" style={{ color: "#4ade80", fontWeight: 600 }}>योग विधा चुनें</label>
+                                <select id="yogaStyleSelect" className="yoga-input" value={style} onChange={(e) => setStyle(e.target.value)}>
+                                    {STYLE_OPTIONS.map((o) => (
+                                        <option key={o} value={o}>{o}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="yogaModeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>कक्षा का माध्यम</label>
+                                <select id="yogaModeSelect" className="yoga-input" value={mode} onChange={(e) => setMode(e.target.value)}>
+                                    {MODE_OPTIONS.map((o) => (
+                                        <option key={o} value={o}>{o}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="yogaTimeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>पसंदीदा समय</label>
+                                <select id="yogaTimeSelect" className="yoga-input" value={time} onChange={(e) => setTime(e.target.value)}>
+                                    {TIME_OPTIONS.map((o) => (
+                                        <option key={o} value={o}>{o}</option>
