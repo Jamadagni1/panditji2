@@ -63,3 +63,67 @@
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1.2rem;
     margin-top: 1.4rem;
+}
+
+.astro-page .astro-topic-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 1.4rem;
+    text-align: left;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.astro-page .astro-topic-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(253, 203, 110, 0.5);
+}
+
+.astro-page .astro-topic-card h4 {
+    color: var(--gold, #FDCB6E);
+    font-size: 1.12rem;
+    margin-bottom: 8px;
+}
+
+.astro-page .astro-topic-card p {
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.astro-page .astro-form-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    border-radius: 24px;
+    padding: 2.2rem;
+    margin-top: 2rem;
+    backdrop-filter: blur(14px);
+}
+
+.astro-page .astro-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.1rem;
+    margin-top: 1.3rem;
+    text-align: left;
+}
+
+.astro-page .astro-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(16, 11, 28, 0.9);
+    color: #fff;
+    font-size: 0.95rem;
+    margin-top: 6px;
+}
+
+.astro-page .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+.astro-page label {
+    display: block;
+}
