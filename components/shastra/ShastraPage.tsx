@@ -288,3 +288,60 @@ export default function ShastraPage() {
 
                         <div style={{ marginTop: "1.8rem" }}>
                             <button
+                                type="submit"
+                                className="book-btn shimmer"
+                                style={{ width: "auto", padding: "1.1rem 2.6rem" }}
+                            >
+                                <i className="fab fa-whatsapp"></i> निःशुल्क डेमो / प्रवेश के लिए भेजें
+                            </button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            {/* SYLLABUS MODAL */}
+            <div className={detail?.open ? "syllabus-modal open" : "syllabus-modal"} onClick={closeDetail}>
+                <div
+                    ref={modalRef}
+                    className="syllabus-modal-card"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="syllabusModalTitle"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button type="button" className="syllabus-close" onClick={closeDetail} aria-label="बंद करें">
+                        &times;
+                    </button>
+                    {modalCourse && (
+                        <>
+                            <div className="course-meta-tags">
+                                <span className="course-tag">{modalCourse.duration}</span>
+                                <span className="course-tag">{modalCourse.level}</span>
+                                <span className="course-tag">{modalCourse.mode}</span>
+                            </div>
+                            <h2 id="syllabusModalTitle" style={{ color: "var(--gold)", fontSize: "1.65rem", marginBottom: "10px" }}>{modalCourse.title}</h2>
+                            <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1.2rem" }}>{modalCourse.desc}</p>
+                            <h4 style={{ color: "var(--gold)", marginBottom: "8px" }}>
+                                <i className="fas fa-book-reader"></i> मुख्य पाठ्यक्रम रूपरेखा:
+                            </h4>
+                            <ul style={{ color: "#cbd5e1", lineHeight: 1.9, paddingLeft: "20px", marginBottom: "1.5rem" }}>
+                                {modalCourse.modules.map((m) => (
+                                    <li key={m}>{m}</li>
+                                ))}
+                            </ul>
+                            <button
+                                type="button"
+                                className="book-btn shimmer"
+                                style={{ width: "100%", padding: "0.95rem" }}
+                                onClick={() => enrollCourseWhatsApp(modalCourse.title)}
+                            >
+                                <i className="fab fa-whatsapp"></i> इस पाठ्यक्रम में प्रवेश / डेमो लें
+                            </button>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
