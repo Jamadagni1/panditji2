@@ -60,3 +60,63 @@ export const PANDIT_IMAGES = {
 };
 
 // 5. पूजा व अनुष्ठान सेवाएँ (gallery/ फ़ोल्डर)
+export const PUJA_SERVICES_IMAGES = {
+    puja_grihapravesh: "/gallery/puja-grihapravesh.jpg",
+    puja_satyanarayan: "/gallery/puja-satyanarayan.jpg",
+    puja_rudrabhishek: "/gallery/puja-rudrabhishek.jpg",
+    puja_hawan: "/gallery/puja-hawan.jpg",
+    puja_vivah: "/gallery/puja-vivah.jpg",
+    puja_navgrah: "/gallery/puja-navgrah.jpg"
+};
+
+// 6. धर्म ग्रंथ व शास्त्र प्रशिक्षण (books.html / shastra.html — gallery/ फ़ोल्डर)
+export const SHASTRA_BOOKS_IMAGES = {
+    book_gita: "/gallery/book-gita.jpg",
+    book_ramayana: "/gallery/book-ramayana.jpg",
+    book_mahabharata: "/gallery/book-mahabharata.jpg",
+    book_vedas: "/gallery/book-vedas.jpg",
+    book_upanishads: "/gallery/book-upanishads.jpg",
+    book_puranas: "/gallery/book-puranas.jpg",
+    book_darshana: "/gallery/book-darshana.jpg",
+    book_panchatantra: "/gallery/book-panchatantra.jpg"
+};
+
+// 7. नामिन् / ज्योतिष / पंचांग बैनर (gallery/ फ़ोल्डर)
+export const NAAMIN_IMAGES = {
+    naamin_banner: "/gallery/naamin-banner.jpg",
+    jyotish_banner: "/gallery/jyotish-banner.jpg",
+    panchang_banner: "/gallery/panchang-banner.jpg"
+};
+
+// सभी सेक्शन ब्लॉक्स को एक मास्टर ऑब्जेक्ट में जोड़ना
+export const SITE_IMAGES: Record<string, string> = Object.assign(
+    {},
+    SAMAGRI_IMAGES,
+    GALLERY_IMAGES,
+    YOGA_IMAGES,
+    PANDIT_IMAGES,
+    PUJA_SERVICES_IMAGES,
+    SHASTRA_BOOKS_IMAGES,
+    NAAMIN_IMAGES
+);
+
+const PLACEHOLDER =
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#1a1423"/></svg>'
+    );
+
+export const IMAGE_PLACEHOLDER = PLACEHOLDER;
+
+/** Resolve a data-img key to a public path (client only merges custom localStorage items). */
+export function siteImage(key: string): string {
+    let custom: Record<string, string> = {};
+    if (typeof window !== "undefined") {
+        try {
+            const list = JSON.parse(localStorage.getItem("custom_gallery_items") || "[]");
+            if (Array.isArray(list)) list.forEach((i) => { if (i && i.key && i.url) custom[i.key] = i.url; });
+        } catch (e) {}
+    }
+    const v = custom[key] || SITE_IMAGES[key] || key;
+    return v.startsWith("/") || v.startsWith("http") || v.startsWith("data:") ? v : "/" + v;
+}
