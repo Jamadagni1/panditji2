@@ -59,3 +59,65 @@ export default function HoroscopeView() {
     const [dobSign, setDobSign] = useState<ZodiacKey | null>(null);
     const [quartersOpen, setQuartersOpen] = useState(false);
     const [today, setToday] = useState<Date | null>(null);
+
+    useEffect(() => {
+        setToday(new Date());
+    }, []);
+
+    const is2027 = mode === "2027";
+    const z = selectedSign ? ZODIAC_DATA[selectedSign] : null;
+    const period = z ? (is2027 ? z.y2027 : z.today) : null;
+    const periodLabel = is2027 ? "वर्ष 2027 वार्षिक राशिफल" : "आज का दैनिक राशिफल";
+
+    const showHoroscope = (key: ZodiacKey) => {
+        setSelectedSign(key);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const onDobChange = (val: string) => {
+        const [y, month, day] = val.split("-").map(Number);
+        const valid =
+            !!val &&
+            y >= MIN_YEAR &&
+            y <= MAX_YEAR &&
+            new Date(y, month - 1, day).getDate() === day;
+        setDobSign(valid ? getZodiacKeyByDate(month, day) : null);
+    };
+
+    const consultAstroWhatsApp = () => {
+        if (!selectedSign || !z) return;
+        const periodText = is2027 ? "2027 वार्षिक राशिफल" : "आज का राशिफल";
+        const msg = `नमस्ते! मुझे *${z.name}* के लिए *${periodText}* और जन्मकुंडली परामर्श के बारे में जानकारी चाहिए।`;
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    const dob = dobSign ? ZODIAC_DATA[dobSign] : null;
+    const quarterNotes = selectedSign ? QUARTERS_2027_NOTES[selectedSign] : "";
+
+    return (
+        <>
+            <div className="section-header">
+                <h1 className="section-title">
+                    {is2027 ? (
+                        <>
+                            वर्ष <span style={ACCENT}>2027</span> वार्षिक राशिफल
+                        </>
+                    ) : (
+                        <>
+                            राशिफल एवं <span style={ACCENT}>2027 वार्षिक फल</span>
+                        </>
+                    )}
+                </h1>
+                <p className="section-subtitle">
+                    {is2027
+                        ? "सभी 12 राशियों के लिए वर्ष 2027 का करियर, अर्थ, परिवार, स्वास्थ्य और आध्यात्मिक मार्गदर्शन।"
+                        : "अपनी राशि चुनें और देखें दैनिक मार्गदर्शन के साथ वर्ष 2027 का विस्तृत राशिफल।"}
+                </p>
+                <div className="horoscope-today-strip">
+                    {today && (
+                        <>
+                            <i className="fas fa-calendar-check"></i> आज: {formatHindiDate(today)} &nbsp;|&nbsp;{" "}
+                            <i className="fas fa-star"></i> विशेष: वर्ष 2027 वार्षिक राशिफल उपलब्ध
+                        </>
+                    )}
+                </div>
