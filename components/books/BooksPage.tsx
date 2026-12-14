@@ -106,3 +106,55 @@ export default function BooksPage() {
                                     <button
                                         type="button"
                                         className="book-btn"
+                                        style={{ padding: "0.9rem", width: "100%" }}
+                                        onClick={() => setOpenId(book.id)}
+                                    >
+                                        <i className="fas fa-book-open"></i> अभी पढ़ें
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            {/* Reader Modal */}
+            {openBook && (
+                <div className="shastra-modal open" onClick={() => setOpenId(null)}>
+                    <div
+                        className="shastra-modal-box"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="book-modal-title"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            className="shastra-modal-close"
+                            onClick={() => setOpenId(null)}
+                            aria-label="बंद करें"
+                        >
+                            &times;
+                        </button>
+                        <div>
+                            <span className="shastra-cat-badge">{openBook.catLabel}</span>
+                            <h2 id="book-modal-title" style={{ color: "var(--gold, #FDCB6E)", fontSize: "1.65rem", marginBottom: "10px" }}>{openBook.title}</h2>
+                            <p style={{ lineHeight: 1.75, color: "#e2e8f0", marginBottom: "1rem" }}>{openBook.desc}</p>
+                            <h4 style={{ color: "#FDCB6E", marginBottom: "6px" }}>
+                                <i className="fas fa-list-ul"></i> प्रमुख विभाजन व विषय-क्रम
+                            </h4>
+                            <p style={{ lineHeight: 1.8, color: "#cbd5e1" }}>{openBook.structure}</p>
+                            <div className="shastra-quote-box">
+                                <strong style={{ color: "var(--gold, #FDCB6E)", display: "block", marginBottom: "4px" }}>
+                                    प्रसिद्ध वचन / सूत्र / श्लोक:
+                                </strong>
+                                <span>{openBook.sample}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
