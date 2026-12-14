@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.github
+.env*
+*.tsbuildinfo
+.ruff_cache
+Dockerfile
+README.md
