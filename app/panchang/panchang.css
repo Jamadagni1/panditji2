@@ -190,3 +190,65 @@
 }
 
 .panchang-cta-strip {
+    margin-top: 2.2rem;
+    padding: 1.5rem;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.16), rgba(253, 203, 110, 0.12));
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panchang-cta-strip > div {
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+@media (max-width: 1024px) {
+    .panchang-section .container {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .panchang-section .container {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .panchang-hero-bar,
+    .muhurt-selector-box,
+    .muhurt-detail-card,
+    .panchang-cta-strip {
+        padding: 1rem;
+    }
+
+    .panchang-date-live {
+        font-size: 1.15rem;
+    }
+
+    .panchang-controls {
+        width: 100%;
+    }
+
+    .panchang-controls .panchang-date-input,
+    .panchang-controls .panchang-subtab {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panchang-panel.active {
+        animation: none;
+    }
+
+    .panchang-subtab,
+    .muhurt-activity-btn {
+        transition: none;
+    }
+}
