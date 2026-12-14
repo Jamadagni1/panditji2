@@ -104,3 +104,55 @@ export default function Navbar() {
                             ))}
                         </div>
                     </li>
+
+                    <li><a className="nav-link" id="nav_booking" {...sectionLinkProps("booking")}>{t("nav_booking", "बुकिंग")}</a></li>
+
+                    <li className="nav-naamin-wrap">
+                        <a
+                            className="nav-naamin-btn"
+                            href="https://naamin.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-tooltip="amazing naming services, check once"
+                            aria-label="Naamin - amazing naming services, check once"
+                        >
+                            <i className="fas fa-wand-sparkles"></i> Naamin
+                        </a>
+                    </li>
+
+                    <li className="lang-item">
+                        <div className="lang-selector">
+                            <button
+                                type="button"
+                                className="lang-current"
+                                aria-haspopup="true"
+                                aria-expanded={langOpen}
+                                onClick={() => setLangOpen((o) => !o)}
+                            >
+                                <i className="fas fa-globe"></i>
+                                <span>{lang === "hi" ? "हिन्दी" : "English"}</span>
+                                <i className="fas fa-chevron-down"></i>
+                            </button>
+                            <ul className={`lang-dropdown${langOpen ? " active" : ""}`} id="langDropdown">
+                                {LANG_OPTIONS.map((opt) => (
+                                    <li key={opt.code}>
+                                        <button
+                                            type="button"
+                                            aria-pressed={lang === opt.code}
+                                            onClick={() => {
+                                                setLang(opt.code);
+                                                setLangOpen(false);
+                                            }}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    );
+}
