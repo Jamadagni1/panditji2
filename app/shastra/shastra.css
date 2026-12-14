@@ -233,3 +233,60 @@
     border: none;
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* Services grid and icon (no global rule exists for these classes) */
+.shastra-page .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 1.5rem;
+    width: 100%;
+    align-items: stretch;
+}
+
+.shastra-page .service-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: rgba(253, 203, 110, 0.14);
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    color: var(--gold, #FDCB6E);
+    font-size: 1.6rem;
+}
+
+.shastra-page .form-error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 6px;
+    text-align: left;
+}
+
+.shastra-page .sutra-display-box {
+    overflow-wrap: anywhere;
+}
+
+.shastra-page :focus-visible {
+    outline: 2px solid var(--gold, #FDCB6E);
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .shastra-page .demo-input { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+    .shastra-page .sutra-showcase { padding: 1.2rem; }
+    .shastra-page .syllabus-modal { padding: 1rem; }
+    .shastra-page .syllabus-modal-card { padding: 1.4rem 1.1rem; }
+    .shastra-page .demo-form-grid { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shastra-page .syllabus-modal,
+    .shastra-page .syllabus-modal-card { transition: none; }
+}
