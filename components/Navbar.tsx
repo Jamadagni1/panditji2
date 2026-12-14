@@ -51,3 +51,56 @@ export default function Navbar() {
         return () => {
             window.removeEventListener("click", closeOnOutsideClick);
             window.removeEventListener(CLOSE_MENU_EVENT, closeAll);
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, []);
+
+    return (
+        <nav className="navbar">
+            <div className="nav-container">
+                <a className="logo" {...sectionLinkProps("hero")}>
+                    <i className="fas fa-om"></i> <span className="brand-name" id="nav_brand">{t("nav_brand", "पंडितजी सेवा")}</span>
+                </a>
+
+                <button
+                    type="button"
+                    className="mobile-menu"
+                    aria-label="मेनू"
+                    aria-expanded={menuOpen}
+                    aria-controls="navMenu"
+                    onClick={() => setMenuOpen((o) => !o)}
+                >
+                    <i className="fas fa-bars"></i>
+                </button>
+
+                <ul className={`nav-menu${menuOpen ? " active" : ""}`} id="navMenu">
+                    <li><a className="nav-link active" id="nav_home" {...sectionLinkProps("hero")}>{t("nav_home", "होम")}</a></li>
+                    <li><a className="nav-link" id="nav_services" {...sectionLinkProps("puja-paath")}>{t("nav_services", "सेवाएं")}</a></li>
+                    <li><a className="nav-link" id="nav_pandits" {...sectionLinkProps("pandits")}>{t("nav_pandits", "पंडित")}</a></li>
+
+                    <li className={`dropdown${moreOpen ? " open" : ""}`}>
+                        <button
+                            type="button"
+                            className="nav-link dropbtn"
+                            id="nav_more"
+                            aria-haspopup="true"
+                            aria-expanded={moreOpen}
+                            onClick={() => setMoreOpen((o) => !o)}
+                        >
+                            {t("nav_more", "अधिक")} <i className="fas fa-chevron-down"></i>
+                        </button>
+                        <div className="dropdown-content">
+                            {MORE_ITEMS.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => {
+                                        setMenuOpen(false);
+                                        setMoreOpen(false);
+                                    }}
+                                >
+                                    <i className={item.icon}></i> <span id={item.id}>{t(item.id, item.fallback)}</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </li>
