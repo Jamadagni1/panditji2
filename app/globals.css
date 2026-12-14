@@ -548,3 +548,73 @@ body {
     padding: 100px 0;
     width: 100%;
 }
+
+.booking-card {
+    background: var(--glass);
+    backdrop-filter: blur(40px);
+    border: 1px solid var(--glass-border);
+    border-radius: 40px;
+    padding: 4rem;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    width: 100%;
+}
+
+.form-group {
+    position: relative;
+    width: 100%;
+}
+
+.form-group i.fa-user,
+.form-group i.fa-map-marked-alt,
+.form-group i.fa-phone,
+.form-group i.fa-pray,
+.form-group i.fa-calendar {
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    z-index: 2;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    color: white;
+    outline: none;
+    transition: 0.3s;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.form-group select option,
+.form-group select optgroup {
+    background: #14141f;
+    color: #f8fafc;
+}
+
+.form-group input:focus, .form-group select:focus {
+    border-color: var(--gold);
+    box-shadow: var(--shadow-glow);
+    background: rgba(0,0,0,0.5);
+}
+
+.footer {
+    background: rgba(10, 10, 15, 0.98);
+    border-top: 1px solid var(--glass-border);
+    padding: 80px 0 30px;
+    margin-top: 50px;
+    width: 100%;
+}
