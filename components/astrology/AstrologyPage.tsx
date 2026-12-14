@@ -128,3 +128,68 @@ export default function AstrologyPage() {
             <section id="astrologersSection" className="section" style={{ paddingTop: "20px" }}>
                 <div className="container">
                     <h2 style={sectionTitleStyle}>हमारे अनुभवी ज्योतिषी एवं परामर्शदाता</h2>
+
+                    <div className="astro-filter-bar">
+                        {ASTROLOGER_FILTERS.map((f) => (
+                            <button
+                                key={f.key}
+                                type="button"
+                                className={`astro-filter-btn${filter === f.key ? " active" : ""}`}
+                                aria-pressed={filter === f.key}
+                                onClick={() => setFilter(f.key)}
+                            >
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="pandits-grid">
+                        {astrologers.map((person) => (
+                            <div key={person.id} className="pandit-card">
+                                <div className="pandit-avatar"><i className={person.avatar}></i></div>
+                                <h3>{person.name}</h3>
+                                <p style={{ color: "var(--gold)", marginBottom: "10px", fontWeight: 600 }}>{person.role}</p>
+                                <p style={{ color: "#cbd5e1", lineHeight: 1.65 }}>{person.exp}</p>
+                                <div className="service-price" style={{ fontSize: "1.7rem", margin: "15px 0" }}>{person.fee}</div>
+                                <button
+                                    type="button"
+                                    className="book-btn shimmer"
+                                    onClick={() =>
+                                        window.open(
+                                            whatsappLink(buildAstrologerBookingMessage(person.name, person.fee)),
+                                            "_blank"
+                                        )
+                                    }
+                                >
+                                    <i className="fab fa-whatsapp"></i> अभी बुक करें
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* DETAILED BIRTH DETAILS & CONSULTATION FORM */}
+            <section id="astroBookingFormSection" className="section" style={{ paddingTop: "20px" }}>
+                <div className="container">
+                    <div className="astro-form-panel">
+                        <h2 style={{ color: "var(--gold, #FDCB6E)", fontSize: "1.9rem", marginBottom: "6px" }}>
+                            <i className="fas fa-star-and-crescent"></i> अपना जन्म विवरण और प्रश्न भेजें
+                        </h2>
+                        <p style={mutedStyle}>
+                            सटीक मार्गदर्शन के लिए अपनी जन्मतिथि, समय और स्थान भरें — विवरण सीधे WhatsApp पर तैयार हो जाएगा।
+                        </p>
+
+                        <div className="astro-form-grid">
+                            <div>
+                                <label htmlFor="astroName" style={goldLabelStyle}>आपका नाम</label>
+                                <input
+                                    id="astroName"
+                                    type="text"
+                                    className="astro-input"
+                                    placeholder="पूरा नाम लिखें"
+                                    value={form.name}
+                                    onChange={setField("name")}
+                                />
+                            </div>
+                            <div>
