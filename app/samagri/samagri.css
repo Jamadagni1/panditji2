@@ -1,0 +1,14 @@
+/* Samagri page: grid that cannot overflow on narrow phones and a gold focus ring. Scoped under .samagri-page. */
+.samagri-page .samagri-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+
+.samagri-page .samagri-card,
+.samagri-page .samagri-body {
+    min-width: 0;
+}
+
+.samagri-page :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
