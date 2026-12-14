@@ -121,3 +121,65 @@ export default function HoroscopeView() {
                         </>
                     )}
                 </div>
+
+                <div className="horoscope-mode-bar">
+                    <button
+                        type="button"
+                        className={`horoscope-mode-btn${mode === "today" ? " active" : ""}`}
+                        aria-pressed={mode === "today"}
+                        onClick={() => setMode("today")}
+                    >
+                        <i className="fas fa-sun"></i> आज का राशिफल
+                    </button>
+                    <button
+                        type="button"
+                        className={`horoscope-mode-btn${is2027 ? " active" : ""}`}
+                        aria-pressed={is2027}
+                        onClick={() => setMode("2027")}
+                    >
+                        <i className="fas fa-wand-sparkles"></i> 2027 वार्षिक राशिफल
+                    </button>
+                </div>
+
+                <div
+                    style={{
+                        marginTop: "1.2rem",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 10,
+                        justifyContent: "center",
+                        alignItems: "center"
+                    }}
+                >
+                    <label htmlFor="dobZodiacInput" style={{ fontSize: "0.92rem", color: "#cbd5e1" }}>
+                        अपनी जन्मतिथि से राशि जानें:
+                    </label>
+                    <input
+                        type="date"
+                        id="dobZodiacInput"
+                        className="panchang-date-input"
+                        min={`${MIN_YEAR}-01-01`}
+                        max={`${MAX_YEAR}-12-31`}
+                        onChange={(e) => onDobChange(e.target.value)}
+                    />
+                    {dob && dobSign && (
+                        <span style={{ fontSize: "0.92rem", color: "#4ade80", fontWeight: 700 }}>
+                            आपकी राशि: {dob.symbol} {dob.name}
+                            <button type="button" onClick={() => showHoroscope(dobSign)} style={DOB_BUTTON_STYLE}>
+                                राशिफल देखें
+                            </button>
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            {z && period && selectedSign && (
+                <div className="horoscope-detail-card">
+                    <div className="horoscope-detail-header">
+                        <div>
+                            <h2 style={{ color: "var(--gold, #FDCB6E)", fontSize: "2rem", marginBottom: 4 }}>
+                                {z.symbol} {z.name} — {periodLabel}
+                            </h2>
+                            <span style={{ fontSize: "0.9rem", color: "#cbd5e1" }}>
+                                राशि स्वामी: {z.lord} | तत्व: {z.element}
+                            </span>
