@@ -66,3 +66,70 @@ function LiveClock() {
     }, []);
 
     return clock ? (
+        <>
+            <i className="far fa-clock"></i> वर्तमान समय: {clock}
+        </>
+    ) : null;
+}
+
+export default function PanchangView() {
+    const [selected, setSelected] = useState<Date | null>(null);
+    const [pickerValue, setPickerValue] = useState("");
+    const [tab, setTab] = useState<Tab>("overview");
+    const [activity, setActivity] = useState<MuhurtActivityKey>("grihapravesh");
+
+    useEffect(() => {
+        const init = new Date();
+        setSelected(init);
+        setPickerValue(formatISODate(init));
+    }, []);
+
+    const data = useMemo(() => (selected ? computePanchangData(selected) : null), [selected]);
+    const isToday = selected !== null && formatISODate(selected) === formatISODate(new Date());
+
+    const onDatePickerChange = (val: string) => {
+        setPickerValue(val);
+        if (!val) return;
+        const [y, m, d] = val.split("-").map(Number);
+        if (y < MIN_YEAR || y > MAX_YEAR) return;
+        const next = new Date(y, m - 1, d);
+        if (next.getDate() !== d) return;
+        setSelected(next);
+    };
+
+    const resetToToday = () => {
+        const now = new Date();
+        setSelected(now);
+        setPickerValue(formatISODate(now));
+    };
+
+    const askMuhurtWhatsApp = () => {
+        if (!selected) return;
+        const dateText = formatHindiDate(selected);
+        const actName = MUHURT_ACTIVITIES.find((a) => a.key === activity)?.label ?? "मुहूर्त";
+        const msg = `नमस्ते! मुझे *${dateText}* के संदर्भ में *${actName}* के लिए सटीक मुहूर्त व परामर्श चाहिए।`;
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    const panelClass = (key: Tab) => `panchang-panel${tab === key ? " active" : ""}`;
+    const guide = MUHURT_GUIDES[activity];
+
+    return (
+        <>
+            <div className="section-header">
+                <h1 className="section-title">
+                    विस्तृत <span style={{ color: "var(--accent, #ff6b35)" }}>पंचांग एवं मुहूर्त</span>
+                </h1>
+                <p className="section-subtitle">
+                    वर्तमान दिन की तिथि, वार, नक्षत्र, योग, करण, शुभ-अशुभ काल और कार्य अनुसार मुहूर्त मार्गदर्शन।
+                </p>
+
+                <div className="panchang-hero-bar">
+                    <div>
+                        <div className="panchang-date-live">
+                            <i className="fas fa-calendar-day"></i>{" "}
+                            {selected && data ? (
+                                <>
+                                    {formatHindiDate(selected)}{" "}
+                                    <span style={{ fontSize: "0.95rem", fontWeight: 600, opacity: 0.9 }}>
+                                        (विक्रम संवत् {data.vikramSamvat} | शक संवत् {data.shakaSamvat})
