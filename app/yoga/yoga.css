@@ -246,3 +246,64 @@
 .yoga-modal-card {
     width: 100%;
     max-width: 660px;
+    background: #101b16;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    border-radius: 22px;
+    padding: 2rem;
+    color: #fff;
+    max-height: 88vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(16px) scale(0.97);
+    transition: transform 0.3s ease;
+}
+
+.yoga-modal-close {
+    float: right;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* Focus, validation, responsive and motion tweaks (scoped under .yoga-page where the element is page-level) */
+.yoga-page :focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 3px;
+}
+
+.yoga-field-error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+.yoga-modal-close:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.hot-yoga-spotlight > div,
+.yoga-program-card {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .yoga-input { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+    .yoga-modal { padding: 1rem; }
+    .yoga-modal-card,
+    .yoga-booking-panel { padding: 1.4rem 1.1rem; }
+    .hot-yoga-spotlight { padding: 1.4rem 1.1rem; }
+    .yoga-filter-btn { font-size: 0.85rem; padding: 8px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yoga-modal,
+    .yoga-modal-card { transition: none; }
+}
