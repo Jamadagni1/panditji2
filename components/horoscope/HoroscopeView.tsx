@@ -183,3 +183,65 @@ export default function HoroscopeView() {
                             <span style={{ fontSize: "0.9rem", color: "#cbd5e1" }}>
                                 राशि स्वामी: {z.lord} | तत्व: {z.element}
                             </span>
+                        </div>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                            <button
+                                type="button"
+                                className={`horoscope-mode-btn${mode === "today" ? " active" : ""}`}
+                                aria-pressed={mode === "today"}
+                                onClick={() => setMode("today")}
+                            >
+                                आज
+                            </button>
+                            <button
+                                type="button"
+                                className={`horoscope-mode-btn${is2027 ? " active" : ""}`}
+                                aria-pressed={is2027}
+                                onClick={() => setMode("2027")}
+                            >
+                                2027
+                            </button>
+                        </div>
+                    </div>
+
+                    <p
+                        style={{
+                            fontSize: "1.08rem",
+                            lineHeight: 1.85,
+                            color: "#f8fafc",
+                            marginBottom: "1.5rem",
+                            textAlign: "left"
+                        }}
+                    >
+                        {period.summary}
+                    </p>
+
+                    <div className="horoscope-pillars-grid">
+                        {PILLARS.map((p) => (
+                            <div key={p.key} className="horoscope-pillar-box">
+                                <h4>
+                                    <i className={p.icon}></i> {p.title}
+                                </h4>
+                                <p>{period[p.key]}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div
+                        className="horoscope-pillar-box"
+                        style={{ marginBottom: "1.2rem", borderColor: "rgba(253, 203, 110, 0.35)" }}
+                    >
+                        <h4>
+                            <i className="fas fa-om"></i> आध्यात्मिक व सात्विक सुझाव
+                        </h4>
+                        <p>{period.remedy}</p>
+                    </div>
+
+                    <div className="horoscope-lucky-strip">
+                        <div>
+                            <strong style={{ color: GOLD }}>शुभ रंग:</strong>
+                            <div style={{ marginTop: 4 }}>{z.color}</div>
+                        </div>
+                        <div>
+                            <strong style={{ color: GOLD }}>शुभ अंक:</strong>
+                            <div style={{ marginTop: 4 }}>{z.number}</div>
