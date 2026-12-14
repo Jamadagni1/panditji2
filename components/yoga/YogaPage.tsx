@@ -124,3 +124,65 @@ const YOGA_PROGRAMS: YogaProgram[] = [
     },
     {
         id: "surya_namaskar",
+        cat: "traditional",
+        imgKey: "yoga_surya",
+        fallbackUrl: "https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&q=80",
+        badge: "प्रातः साधना",
+        isHot: false,
+        title: "सूर्य नमस्कार एवं प्रातः साधना",
+        desc: "12 मंत्रों और 12 आसनों के साथ संपूर्ण शरीर का व्यायाम — सुबह की शुरुआत ऊर्जा और सकारात्मकता के साथ।",
+        benefits: [
+            "सिर्फ 20 मिनट में पूरे शरीर का व्यायाम",
+            "रक्त संचार और रीढ़ की लचक में सुधार",
+            "दिनभर ताज़गी और स्फूर्ति"
+        ],
+        asanas: "प्रणामासन से ताड़ासन तक 12 मंत्रयुक्त सूर्य नमस्कार चक्र"
+    },
+    {
+        id: "prenatal_yoga",
+        cat: "healing",
+        imgKey: "yoga_prenatal",
+        fallbackUrl: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=800&q=80",
+        badge: "महिला स्वास्थ्य",
+        isHot: false,
+        title: "गर्भावस्था (Prenatal) एवं महिला योग",
+        desc: "गर्भवती माताओं और महिलाओं के लिए सौम्य आसन, श्रोणि (Pelvic) मजबूती और शांत श्वास अभ्यास।",
+        benefits: [
+            "कमर दर्द व पैरों की सूजन में राहत",
+            "माँ और शिशु के लिए शांत व सकारात्मक वातावरण",
+            "तिमाही (Trimester) के अनुसार सुरक्षित अभ्यास"
+        ],
+        asanas: "सुखासन, तितली आसन, ताड़ासन, अनुलोम-विलोम एवं भ्रामरी"
+    }
+];
+
+const FILTERS: { key: Filter; label: string }[] = [
+    { key: "all", label: "सभी योग प्रकार" },
+    { key: "fitness", label: "हॉट योग, अष्टांग व फिटनेस" },
+    { key: "traditional", label: "हठ योग व सूर्य नमस्कार" },
+    { key: "healing", label: "चिकित्सा, ध्यान व योग निद्रा" }
+];
+
+const STYLE_OPTIONS = [
+    "हॉट योग (Hot Yoga)",
+    "पारंपरिक हठ योग",
+    "ध्यान एवं प्राणायाम",
+    "थेरेप्यूटिक (चिकित्सा) योग",
+    "योग निद्रा (Deep Relaxation)",
+    "अष्टांग एवं पावर योग",
+    "सूर्य नमस्कार एवं प्रातः साधना",
+    "गर्भावस्था (Prenatal) एवं महिला योग"
+];
+
+const MODE_OPTIONS = ["ऑनलाइन लाइव (1-on-1)", "घर पर विज़िट (Home Visit)", "ग्रुप बैच"];
+
+const TIME_OPTIONS = [
+    "सुबह 06:00 - 08:00 AM",
+    "सुबह 08:00 - 10:00 AM",
+    "शाम 05:00 - 07:00 PM",
+    "रात्रि 07:00 - 09:00 PM"
+];
+
+function openWhatsApp(message: string) {
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+}
