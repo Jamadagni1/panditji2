@@ -83,7 +83,40 @@ Key files:
 
 ## Deployment
 
-The app is a standard Next.js project. It deploys without extra configuration to Vercel, Netlify or any Node host. For a self-hosted Node server, run the `build` script and then the `start` script.
+### CI
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`: `npm ci`, `npm run typecheck`, then `npm run build`.
+
+### Vercel (recommended)
+
+Pick one of the two options below.
+
+**Option A: Vercel Git integration (simplest).**
+
+1. In Vercel, choose *Add New, Project* and import `Jamadagni1/Panditji`.
+2. Keep the detected framework (Next.js). `vercel.json` already sets the install and build commands plus security and cache headers.
+3. Deploy. Every push to `main` then deploys to production and every pull request gets a preview URL.
+
+If you use this option, the GitHub Actions deploy job stays inactive because it has no secrets.
+
+**Option B: GitHub Actions CD.**
+
+1. Create a Vercel project (`vercel link` locally gives you `.vercel/project.json` with the IDs) and a Vercel access token.
+2. In the GitHub repo, go to *Settings, Secrets and variables, Actions* and add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
+3. Push to `main`. `.github/workflows/deploy.yml` typechecks, builds and deploys to production. You can also run it by hand from the Actions tab.
+
+Use only one of the two options, or each push will deploy twice.
+
+### Docker / self-hosted
+
+The build uses Next.js standalone output, so the image is small and runs without `node_modules`:
+
+```bash
+docker build -t panditji-seva .
+docker run -p 3000:3000 panditji-seva
+```
+
+Without Docker, run the `build` script and then the `start` script on any Node 18.18+ host.
 
 ## Contributing
 
