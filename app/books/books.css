@@ -60,3 +60,65 @@
 }
 
 .books-page .shastra-count-info {
+    margin-bottom: 1.2rem;
+    font-size: 0.92rem;
+    opacity: 0.85;
+}
+
+/* Reader Modal */
+.books-page .shastra-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 16, 0.86);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    padding: 1.5rem;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.books-page .shastra-modal.open {
+    display: flex;
+}
+
+.books-page .shastra-modal-box {
+    width: 100%;
+    max-width: 720px;
+    background: #181126;
+    border: 1px solid rgba(253, 203, 110, 0.45);
+    border-radius: 22px;
+    padding: 2rem;
+    color: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    position: relative;
+    max-height: 88vh;
+    overflow-y: auto;
+}
+
+.books-page .shastra-modal-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.books-page .shastra-quote-box {
+    margin-top: 1.2rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 14px;
+    background: rgba(253, 203, 110, 0.1);
+    border-left: 4px solid var(--gold, #FDCB6E);
+    line-height: 1.8;
+}
+
+/* Book card icon (the .service-icon wrapper had no styles) */
+.books-page .service-icon {
