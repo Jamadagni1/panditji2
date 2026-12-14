@@ -126,3 +126,67 @@
 }
 
 .muhurt-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.muhurt-activity-btn {
+    padding: 9px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(253, 203, 110, 0.35);
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.muhurt-activity-btn.active,
+.muhurt-activity-btn:hover {
+    background: rgba(253, 203, 110, 0.2);
+    border-color: var(--gold, #FDCB6E);
+    color: var(--gold, #FDCB6E);
+}
+
+.muhurt-detail-card {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 1.5rem;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.choghadiya-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.choghadiya-item {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 1rem;
+    min-width: 0;
+}
+
+.choghadiya-status-good {
+    color: #4ade80;
+    font-weight: 700;
+}
+
+.choghadiya-status-bad {
+    color: #f87171;
+    font-weight: 700;
+}
+
+.choghadiya-status-neutral {
+    color: #FDCB6E;
+    font-weight: 700;
+}
+
+.panchang-cta-strip {
