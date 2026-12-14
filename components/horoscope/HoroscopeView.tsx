@@ -245,3 +245,65 @@ export default function HoroscopeView() {
                         <div>
                             <strong style={{ color: GOLD }}>शुभ अंक:</strong>
                             <div style={{ marginTop: 4 }}>{z.number}</div>
+                        </div>
+                        <div>
+                            <strong style={{ color: GOLD }}>अनुकूल दिन:</strong>
+                            <div style={{ marginTop: 4 }}>{z.day}</div>
+                        </div>
+                    </div>
+
+                    <div
+                        className="horoscope-pillar-box"
+                        style={{ marginTop: "1.1rem", borderColor: "rgba(74, 222, 128, 0.35)" }}
+                    >
+                        <button
+                            type="button"
+                            aria-expanded={quartersOpen}
+                            onClick={() => setQuartersOpen((open) => !open)}
+                            style={QUARTER_TOGGLE_STYLE}
+                        >
+                            <span>
+                                <i className="fas fa-calendar-alt"></i> वर्ष 2027 तिमाही झलक (Q1 – Q4) — क्लिक करके देखें
+                            </span>
+                            <i className={quartersOpen ? "fas fa-chevron-up" : "fas fa-chevron-down"}></i>
+                        </button>
+
+                        {quartersOpen && (
+                            <div
+                                style={{
+                                    marginTop: "0.9rem",
+                                    paddingTop: "0.8rem",
+                                    borderTop: "1px solid rgba(255,255,255,0.12)"
+                                }}
+                            >
+                                <p>{quarterNotes}</p>
+                                <div
+                                    style={{
+                                        display: "grid",
+                                        gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                                        gap: "0.75rem",
+                                        marginTop: "0.9rem"
+                                    }}
+                                >
+                                    {splitQuarterNotes(quarterNotes).map((chunk) => (
+                                        <div
+                                            key={chunk}
+                                            style={{
+                                                background: "rgba(74, 222, 128, 0.08)",
+                                                border: "1px solid rgba(74, 222, 128, 0.25)",
+                                                borderRadius: 12,
+                                                padding: "0.8rem",
+                                                fontSize: "0.88rem",
+                                                lineHeight: 1.55
+                                            }}
+                                        >
+                                            {chunk}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="horoscope-footer-actions">
+                        <button
