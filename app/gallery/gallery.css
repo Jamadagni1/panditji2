@@ -1,0 +1,66 @@
+/* Gallery page: lightbox open/close transition, zoom trigger button and focus ring. All rules scoped under .gallery-page. */
+.gallery-page .site-image-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.gallery-page .lightbox-modal {
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.gallery-page .lightbox-modal.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.gallery-page .lightbox-modal img {
+    transform: scale(0.94);
+    transition: transform 0.3s ease;
+}
+
+.gallery-page .lightbox-modal.open img {
+    transform: scale(1);
+}
+
+.gallery-page .lightbox-close {
+    top: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    font-size: 2.2rem;
+    line-height: 1;
+}
+
+.gallery-page .lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.gallery-page :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .gallery-page .lightbox-modal p { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-page .lightbox-modal,
+    .gallery-page .lightbox-modal img { transition: none; }
+}
