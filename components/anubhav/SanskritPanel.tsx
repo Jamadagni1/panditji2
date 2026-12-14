@@ -34,3 +34,38 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                         value={word}
                         onChange={(e) => setWord(e.target.value)}
                     />
+                    <a
+                        href="https://naamin.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="book-btn shimmer"
+                        style={{ textDecoration: "none", width: "auto", padding: "0.8rem 1.5rem" }}
+                    >
+                        <i className="fas fa-wand-sparkles"></i> Naamin पर 1 लाख+ नाम खोजें
+                    </a>
+                </div>
+
+                <div className="root-result-box">
+                    {result.kind === "none" ? (
+                        <>
+                            <h3 style={{ color: "#FDCB6E", marginBottom: "6px" }}>शब्द: &quot;{result.word}&quot;</h3>
+                            <p>
+                                यह शब्द हमारे स्थानीय संक्षिप्त कोष में अभी नहीं है। इस नाम या शब्द के विस्तृत संस्कृत अर्थ, धातु-मूल और नक्षत्र-राशि विकल्प देखने के लिए <strong>Naamin (naamin.com)</strong> पर खोजें।
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <h3 style={{ color: "#FDCB6E", marginBottom: "6px" }}>
+                                {result.kind === "example" ? "उदाहरण: " : "शब्द: "}
+                                {result.key}
+                            </h3>
+                            <p><strong>धातु व व्युत्पत्ति:</strong> {result.entry.root}</p>
+                            <p><strong>शास्त्रीय अर्थ:</strong> {result.entry.meaning}</p>
+                            <p><strong>जीवन-प्रेरणा:</strong> {result.entry.lifeValue}</p>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
