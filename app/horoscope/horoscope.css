@@ -1,0 +1,53 @@
+.horoscope-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1.8rem;
+}
+
+.horoscope-mode-btn {
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.horoscope-mode-btn.active,
+.horoscope-mode-btn:hover {
+    background: linear-gradient(135deg, #ff6b35, #FDCB6E);
+    color: #140d1f;
+    border-color: #FDCB6E;
+    box-shadow: 0 8px 24px rgba(253, 203, 110, 0.28);
+}
+
+.horoscope-today-strip {
+    margin-top: 1.2rem;
+    font-size: 0.98rem;
+    color: #FDCB6E;
+    font-weight: 600;
+}
+
+.zodiac-meta-sub {
+    display: block;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.zodiac-year-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(253, 203, 110, 0.14);
+    border: 1px solid rgba(253, 203, 110, 0.35);
