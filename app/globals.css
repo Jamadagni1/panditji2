@@ -343,3 +343,72 @@ body {
 .stat-card, .service-card, .pandit-card, .sanskaar-card {
     background: var(--glass);
     backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 1.5rem 1.25rem;
+    text-align: left;
+    height: auto;
+    min-height: 0;
+    align-self: start;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card {
+    text-align: center;
+    padding: 2rem 1.25rem;
+}
+
+.stat-card:hover, .service-card:hover, .pandit-card:hover, .sanskaar-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-glow);
+    border-color: var(--gold);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #cbd5e1;
+}
+
+/* Compact Sanskaar & Puja Cards (टेक्स्ट के अनुसार कॉम्पैक्ट) */
+.sanskaar-card, .puja-card {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 1.25rem 1.25rem !important;
+}
+
+.sanskaar-card h3, .puja-card h3 {
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    line-height: 1.35;
+}
+
+.sanskaar-card p, .puja-card p {
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.puja-card {
+    border-top: 3px solid var(--accent);
+}
+
+.puja-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 0.72rem;
