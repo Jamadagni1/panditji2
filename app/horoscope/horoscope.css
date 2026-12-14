@@ -103,3 +103,57 @@
     font-size: 0.95rem;
     line-height: 1.7;
 }
+
+.horoscope-lucky-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 1.2rem;
+    padding: 1.1rem;
+    border-radius: 16px;
+    background: rgba(253, 203, 110, 0.09);
+    border: 1px solid rgba(253, 203, 110, 0.3);
+}
+
+.horoscope-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.panchang-date-input {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(18, 12, 30, 0.9);
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.horoscope-section .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+.horoscope-zodiac-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.horoscope-zodiac-grid .sanskaar-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.horoscope-zodiac-grid .sanskaar-card:focus-visible,
+.horoscope-mode-btn:focus-visible,
+.horoscope-pillar-box button:focus-visible,
+.horoscope-footer-actions button:focus-visible,
+.horoscope-detail-card button:focus-visible,
+.panchang-date-input:focus-visible {
+    outline: 2px solid var(--gold, #FDCB6E);
+    outline-offset: 2px;
