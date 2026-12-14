@@ -66,3 +66,70 @@ export const translations: Record<string, any> = {
         footer_copyright: "© 2026 पंडितजी सेवा | सर्वाधिकार सुरक्षित | Designed with sk techno"
     },
     en: {
+        // Navbar
+        nav_brand: "Panditji Seva",
+        nav_back: "Back to Home",
+        nav_home: "Home",
+        nav_services: "Services",
+        nav_pandits: "Pandits",
+        nav_more: "More",
+        nav_booking: "Booking",
+        // More Dropdown
+        more_naamin: "Naamin Service",
+        more_shastra: "Shastra Training",
+        more_yoga: "Personal Yoga Trainer",
+        more_samagri: "Pooja Samagri",
+        more_panchang: "Panchang & Muhurat",
+        more_horoscope: "Horoscope & 2027",
+        more_astrology: "Astrology",
+        more_books: "Sacred Books",
+        more_gallery: "Gallery",
+        more_tools: "Pooja Tools",
+        // Hero Section
+        hero_h1: "Pure <span>Vedic</span> Pooja<br>Ritual Services",
+        hero_p: "Live or at-home Pooja by certified Brahmins.<br> | Reaching your place in an hour",
+        stat_pooja: "Successful Poojas",
+        stat_pandits: "Pandit Ji",
+        btn_book: "Book Now",
+        btn_call: "Call Now",
+        // Services (16 Sanskaars)
+        services_title: "The 16 Vedic Sanskaars",
+        services_subtitle: "From birth to the final journey, we provide expert Pandits for all 16 sacred rituals.",
+        s_names: [
+            "Garbhadhan", "Punsavan", "Simantonnayan", "Jatkarma", "Namkaran", "Nishkraman",
+            "Annaprasan", "Chudakarma", "Karnavedh", "Yagyopaveet", "Vedarambh", "Keshant",
+            "Samavartan", "Vivah", "Vanaprastha", "Antyesti"
+        ],
+        s_descs: [
+            "First ritual for conceiving a child", "For the protection of the fetus", "For the happiness of the mother",
+            "Celebration of the child's birth", "Naming ceremony of the child", "Child's first outing from home",
+            "Child's first intake of solid food", "Child's first haircut", "Ear-piercing tradition",
+            "Initiation into education and celibacy", "Beginning of Vedic studies", "First shave during celibacy",
+            "Returning home after completing education", "Entering the householder stage", "Stepping towards spirituality",
+            "The final rites of life"
+        ],
+        // Pandits Section
+        pandits_title: "Certified Pandit Ji",
+        pandits_subtitle: "Experienced Brahmin Scholars",
+        p_names: ["Pandit Ram Sharma", "Pandit Manohar Ji", "Pandit Vishnu Shastri"],
+        p_descs: ["Marriage, Grah Pravesh Expert", "Marriage, Sanskrit Expert", "Havan Yagya Expert"],
+        // Booking Form
+        booking_title: "Book in 2 Minutes",
+        form_name: "Full Name",
+        form_address: "Enter exact Pooja Address...",
+        form_phone: "Mobile Number",
+        form_select_opt: "Select Pooja Type",
+        pooja_opts: ["Grah Pravesh Pooja", "Mahamrityunjay Jaap", "Namkaran Sanskaar", "Vivah Sanskaar"],
+        form_btn: "Send on WhatsApp",
+        // Footer
+        footer_brand_name: "Panditji Seva",
+        footer_p: "Our aim is to bring positive energy to your home through pure Vedic rituals and full devotion.",
+        footer_links_title: "Quick Links",
+        f_links: ["Home", "Our Services", "Our Pandits", "Book Now"],
+        footer_contact_title: "Contact Us",
+        f_address: "Hyderabad, Telangana 500032",
+        footer_copyright: "© 2026 Panditji Seva | All Rights Reserved | Designed with sk techno"
+    }
+};
+
+export type Lang = "hi" | "en";
