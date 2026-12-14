@@ -1307,3 +1307,70 @@ body {
 .nav-naamin-btn:hover::before {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+}
+
+@keyframes naaminGlowShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Scroll reveal (from script.js) */
+.reveal-init { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; }
+.revealed { opacity: 1 !important; transform: translateY(0) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal-init { transition: none; }
+}
+
+.text-center { text-align: center; }
+
+/* Booking select: consistent custom control */
+.booking-card .form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 3.6rem;
+    padding: 1.2rem 3rem 1.2rem 3.5rem;
+    cursor: pointer;
+    background-color: rgba(255,255,255,0.05);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FDCB6E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1.2rem center;
+}
+
+/* Unified dropdown look for every page-level <select> (native chrome replaced) */
+select.tool-input,
+select.astro-input,
+select.yoga-input,
+select.exp-select,
+select.naamin-quick-select,
+select.demo-input {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding-right: 40px !important;
+    cursor: pointer;
+    font-family: inherit;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FDCB6E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+}
+
+select.tool-input option,
+select.astro-input option,
+select.yoga-input option,
+select.exp-select option,
+select.naamin-quick-select option,
+select.demo-input option {
+    background: #14141f;
+    color: #f8fafc;
+}
+
+.tool-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(253, 203, 110, 0.18);
+}
