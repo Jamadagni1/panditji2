@@ -132,3 +132,69 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     aria-label="Meri location use karein"
                                 >
                                     <i className="fas fa-location-arrow"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div
+                            id="locationStatus"
+                            style={{ fontSize: "0.85rem", color: "var(--gold)", marginTop: -15, marginBottom: 20, paddingLeft: 10 }}
+                        >
+                            {locationStatus}
+                        </div>
+                        <div className="form-row">
+                            <div className="form-group">
+                                <i className="fas fa-phone"></i>
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    id="form_phone"
+                                    placeholder={t("form_phone", "मोबाइल नंबर")}
+                                    pattern="\+?[0-9 ]{10,15}"
+                                    title="कम से कम 10 अंकों का मोबाइल नंबर दर्ज करें"
+                                    autoComplete="tel"
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <i className="fas fa-pray"></i>
+                                <select
+                                    name="poojaType"
+                                    id="form_select"
+                                    required
+                                    value={pooja}
+                                    onChange={(e) => onPoojaChange(e.target.value)}
+                                >
+                                    <option value="" id="form_select_opt">{t("form_select_opt", "पूजा प्रकार चुनें")}</option>
+                                    <optgroup label="पूजा-पाठ, अनुष्ठान एवं पर्व">
+                                        {PUJA_CARDS.map((card, i) => (
+                                            <option key={card.name} value={card.name} className="pooja_opt">
+                                                {L("pooja_opts", i, card.name)}
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                    <optgroup label="षोडश (16) संस्कार">
+                                        {SANSKAAR_OPTIONS.map(([value, text], i) => (
+                                            <option key={value} value={value} className="pooja_opt">
+                                                {L("pooja_opts", PUJA_CARDS.length + i, text)}
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                    {pooja && !knownPooja && <option value={pooja}>{pooja}</option>}
+                                </select>
+                            </div>
+                        </div>
+                        <div className="form-row">
+                            <div className="form-group">
+                                <i className="fas fa-calendar"></i>
+                                <input type="date" name="poojaDate" min={minDate} />
+                            </div>
+                        </div>
+                        <button type="submit" className="book-btn shimmer" id="form_btn">
+                            <i className="fab fa-whatsapp"></i> {t("form_btn", "WhatsApp पर भेजें")}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    );
+}
