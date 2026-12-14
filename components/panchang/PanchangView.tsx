@@ -133,3 +133,70 @@ export default function PanchangView() {
                                     {formatHindiDate(selected)}{" "}
                                     <span style={{ fontSize: "0.95rem", fontWeight: 600, opacity: 0.9 }}>
                                         (विक्रम संवत् {data.vikramSamvat} | शक संवत् {data.shakaSamvat})
+                                    </span>
+                                </>
+                            ) : (
+                                "लोड हो रहा है..."
+                            )}
+                        </div>
+                        <div style={{ fontSize: "0.92rem", opacity: 0.85, marginTop: 4 }}>
+                            <LiveClock />
+                        </div>
+                    </div>
+
+                    <div className="panchang-controls">
+                        <label htmlFor="panchangDateInput" className="panchang-date-label">
+                            तिथि चुनें:
+                        </label>
+                        <input
+                            id="panchangDateInput"
+                            type="date"
+                            className="panchang-date-input"
+                            min={`${MIN_YEAR}-01-01`}
+                            max={`${MAX_YEAR}-12-31`}
+                            value={pickerValue}
+                            onChange={(e) => onDatePickerChange(e.target.value)}
+                        />
+                        <button
+                            type="button"
+                            className={`panchang-subtab${isToday ? " active" : ""}`}
+                            aria-pressed={isToday}
+                            onClick={resetToToday}
+                        >
+                            <i className="fas fa-rotate-left"></i> आज की तिथि
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="panchang-subtabs">
+                {TABS.map((t) => (
+                    <button
+                        key={t.key}
+                        type="button"
+                        className={`panchang-subtab${tab === t.key ? " active" : ""}`}
+                        aria-pressed={tab === t.key}
+                        onClick={() => setTab(t.key)}
+                    >
+                        <i className={t.icon}></i> {t.label}
+                    </button>
+                ))}
+            </div>
+
+            <div className={panelClass("overview")}>
+                <div className="panchang-cards-grid">
+                    <div className="service-card">
+                        <div className="service-icon"><i className="fas fa-sun"></i></div>
+                        <h3 style={GOLD_HEADING}>सूर्य और चंद्र</h3>
+                        <p style={BOX_TEXT}>
+                            {data && (
+                                <InfoRows
+                                    rows={[
+                                        { label: "सूर्योदय", value: data.sunrise },
+                                        { label: "सूर्यास्त", value: data.sunset },
+                                        { label: "चन्द्रोदय", value: data.moonrise },
+                                        { label: "चन्द्रास्त", value: data.moonset },
+                                        { label: "चन्द्र राशि", value: data.moonSign }
+                                    ]}
+                                />
+                            )}
