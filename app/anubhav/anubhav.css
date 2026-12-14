@@ -59,3 +59,64 @@
 .anubhav-page .timeline-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 1.1rem;
+    margin-top: 1.3rem;
+}
+
+.anubhav-page .timeline-step-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 4px solid var(--gold, #FDCB6E);
+    border-radius: 16px;
+    padding: 1.2rem;
+    line-height: 1.7;
+}
+
+/* 2. Myth vs Shastra */
+.anubhav-page .myth-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 1.3rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1.2rem;
+}
+
+.anubhav-page .myth-side {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.anubhav-page .shastra-side {
+    background: rgba(74, 222, 128, 0.08);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+/* 3. Sanskrit Root Explorer */
+.anubhav-page .root-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0.9rem 0 1.2rem;
+}
+
+.anubhav-page .root-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 203, 110, 0.4);
+    background: rgba(253, 203, 110, 0.12);
+    color: #FDCB6E;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.anubhav-page .root-result-box {
+    background: rgba(253, 203, 110, 0.09);
+    border: 1px solid rgba(253, 203, 110, 0.38);
