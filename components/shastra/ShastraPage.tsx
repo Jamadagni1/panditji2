@@ -230,3 +230,61 @@ export default function ShastraPage() {
                                     type="text"
                                     id="studentName"
                                     className="demo-input"
+                                    placeholder="अपना पूरा नाम लिखें"
+                                    autoComplete="name"
+                                    maxLength={80}
+                                    aria-required="true"
+                                    aria-invalid={nameError ? true : undefined}
+                                    aria-describedby={nameError ? "studentNameError" : undefined}
+                                    ref={nameRef}
+                                    value={studentName}
+                                    onChange={(e) => {
+                                        setStudentName(e.target.value);
+                                        if (nameError) setNameError("");
+                                    }}
+                                />
+                                {nameError && <p id="studentNameError" role="alert" className="form-error">{nameError}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="studentCity" style={{ color: "#FDCB6E", fontWeight: 600 }}>आपका शहर / राज्य</label>
+                                <input
+                                    type="text"
+                                    id="studentCity"
+                                    className="demo-input"
+                                    placeholder="जैसे: हैदराबाद / वाराणसी"
+                                    autoComplete="address-level2"
+                                    maxLength={80}
+                                    value={studentCity}
+                                    onChange={(e) => setStudentCity(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="studentCourse" style={{ color: "#FDCB6E", fontWeight: 600 }}>इच्छित पाठ्यक्रम</label>
+                                <select
+                                    id="studentCourse"
+                                    className="demo-input"
+                                    value={studentCourse}
+                                    onChange={(e) => setStudentCourse(e.target.value)}
+                                >
+                                    {COURSE_OPTIONS.map((opt) => (
+                                        <option key={opt} value={opt}>{opt}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="studentMode" style={{ color: "#FDCB6E", fontWeight: 600 }}>शिक्षण माध्यम</label>
+                                <select
+                                    id="studentMode"
+                                    className="demo-input"
+                                    value={studentMode}
+                                    onChange={(e) => setStudentMode(e.target.value)}
+                                >
+                                    {MODE_OPTIONS.map((opt) => (
+                                        <option key={opt} value={opt}>{opt}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style={{ marginTop: "1.8rem" }}>
+                            <button
