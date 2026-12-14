@@ -193,3 +193,67 @@ export default function AstrologyPage() {
                                 />
                             </div>
                             <div>
+                                <label htmlFor="astroDob" style={goldLabelStyle}>जन्मतिथि (Date of Birth)</label>
+                                <input id="astroDob" type="date" min="1900-01-01" max="2100-12-31" className="astro-input" value={form.dob} onChange={setField("dob")} />
+                            </div>
+                            <div>
+                                <label htmlFor="astroTime" style={goldLabelStyle}>जन्म समय (अनुमानित भी चल सकता है)</label>
+                                <input id="astroTime" type="time" className="astro-input" value={form.time} onChange={setField("time")} />
+                            </div>
+                            <div>
+                                <label htmlFor="astroPlace" style={goldLabelStyle}>जन्म स्थान (शहर / जिला / राज्य)</label>
+                                <input
+                                    id="astroPlace"
+                                    type="text"
+                                    className="astro-input"
+                                    placeholder="जैसे: हैदराबाद, तेलंगाना"
+                                    value={form.place}
+                                    onChange={setField("place")}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="astroTopic" style={goldLabelStyle}>परामर्श का मुख्य विषय</label>
+                                <select id="astroTopic" className="astro-input" value={form.topic} onChange={setField("topic")}>
+                                    {ASTRO_TOPICS.map((topic) => (
+                                        <option key={topic} value={topic}>{topic}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="astroMedium" style={goldLabelStyle}>परामर्श का माध्यम</label>
+                                <select id="astroMedium" className="astro-input" value={form.medium} onChange={setField("medium")}>
+                                    {ASTRO_MEDIUMS.map((medium) => (
+                                        <option key={medium} value={medium}>{medium}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style={{ marginTop: "1.1rem", textAlign: "left" }}>
+                            <label htmlFor="astroQuestion" style={goldLabelStyle}>आपके मुख्य प्रश्न (वैकल्पिक)</label>
+                            <textarea
+                                id="astroQuestion"
+                                className="astro-input"
+                                rows={3}
+                                placeholder="अपने प्रश्न संक्षेप में लिखें (जैसे: करियर में बदलाव कब सही रहेगा, विवाह या परिवार से जुड़ा प्रश्न)..."
+                                value={form.question}
+                                onChange={setField("question")}
+                            />
+                        </div>
+
+                        <div style={{ marginTop: "1.5rem", textAlign: "center" }}>
+                            <button
+                                type="button"
+                                className="book-btn shimmer"
+                                style={{ width: "auto", padding: "1.05rem 2.5rem" }}
+                                onClick={() => window.open(whatsappLink(buildAstroQueryMessage(form)), "_blank")}
+                            >
+                                <i className="fab fa-whatsapp"></i> WhatsApp पर परामर्श अनुरोध भेजें
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
