@@ -1,0 +1,53 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLang } from "@/lib/lang";
+import { CLOSE_MENU_EVENT, sectionLinkProps } from "@/lib/utils";
+import type { Lang } from "@/lib/translations";
+
+const MORE_ITEMS = [
+    { href: "/naamin", icon: "fas fa-baby", id: "more_naamin", fallback: "नामकरण सेवा (Naamin)" },
+    { href: "/shastra", icon: "fas fa-om", id: "more_shastra", fallback: "शास्त्र प्रशिक्षण" },
+    { href: "/yoga", icon: "fas fa-leaf", id: "more_yoga", fallback: "पर्सनल योग ट्रेनर" },
+    { href: "/samagri", icon: "fas fa-shopping-basket", id: "more_samagri", fallback: "पूजा सामग्री" },
+    { href: "/panchang", icon: "fas fa-calendar-alt", id: "more_panchang", fallback: "पंचांग 2026" },
+    { href: "/horoscope", icon: "fas fa-star", id: "more_horoscope", fallback: "राशिफल" },
+    { href: "/astrology", icon: "fas fa-gem", id: "more_astrology", fallback: "ज्योतिष परामर्श" },
+    { href: "/books", icon: "fas fa-book-open", id: "more_books", fallback: "धर्म ग्रंथ" },
+    { href: "/gallery", icon: "fas fa-images", id: "more_gallery", fallback: "गैलरी" },
+    { href: "/tools", icon: "fas fa-tools", id: "more_tools", fallback: "पूजा टूल्स" },
+    { href: "/anubhav", icon: "fas fa-spa", id: "more_anubhav", fallback: "वैदिक अनुभव केंद्र" }
+];
+
+const LANG_OPTIONS: { code: Lang; label: string }[] = [
+    { code: "hi", label: "हिन्दी" },
+    { code: "en", label: "English" }
+];
+
+export default function Navbar() {
+    const { lang, setLang, t } = useLang();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [langOpen, setLangOpen] = useState(false);
+
+    useEffect(() => {
+        const closeOnOutsideClick = (e: MouseEvent) => {
+            const target = e.target as Element;
+            if (!target.closest(".lang-selector")) setLangOpen(false);
+            if (!target.closest(".dropdown")) setMoreOpen(false);
+            if (!target.closest(".navbar")) setMenuOpen(false);
+        };
+        const closeAll = () => {
+            setMenuOpen(false);
+            setMoreOpen(false);
+            setLangOpen(false);
+        };
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") closeAll();
+        };
+        window.addEventListener("click", closeOnOutsideClick);
+        window.addEventListener(CLOSE_MENU_EVENT, closeAll);
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+            window.removeEventListener("click", closeOnOutsideClick);
+            window.removeEventListener(CLOSE_MENU_EVENT, closeAll);
