@@ -274,3 +274,72 @@ body {
 
 .hero-content h1 {
     font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, white 0%, var(--gold) 50%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 2.5rem;
+    position: relative;
+}
+
+.hero-content h1::before {
+    content: 'ॐ';
+    position: absolute;
+    top: -20px;
+    left: -40px;
+    font-size: 3rem;
+    opacity: 0.3;
+    animation: float 4s ease-in-out infinite;
+}
+
+.hero-content p {
+    font-size: 1.4rem;
+    color: #94a3b8;
+    max-width: 550px;
+    margin-bottom: 3.5rem;
+    line-height: 1.8;
+}
+
+.hero-image {
+    perspective: 1000px;
+    width: 100%;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: 40px;
+    box-shadow: var(--shadow-3d);
+    border: 1px solid var(--glass-border);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-image:hover img {
+    transform: rotateY(10deg) rotateX(5deg) scale(1.05);
+}
+
+/* 6. Grids (Stats, Puja, Sanskaar, Pandits) */
+.stats-grid, .puja-grid, .sanskaar-grid, .pandits-grid {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    margin-bottom: 4rem;
+}
+
+.puja-grid, .sanskaar-grid {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    align-items: start; /* कार्ड को जबरन बराबर ऊँचाई तक खींचने से रोकता है */
+}
+
+.pandits-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    align-items: start;
+}
+
+.stat-card, .service-card, .pandit-card, .sanskaar-card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
