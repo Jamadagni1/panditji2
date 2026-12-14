@@ -33,3 +33,37 @@ export default function AnubhavPage() {
             <Reveal />
 
             <section className="section" style={{ paddingTop: "145px", minHeight: "100vh" }}>
+                <div className="container">
+                    <div className="section-header">
+                        <h1 className="section-title">
+                            वैदिक <span style={{ color: "var(--accent, #ff6b35)" }}>अनुभव एवं शास्त्र स्पष्टता</span>
+                        </h1>
+                        <p className="section-subtitle">
+                            केवल बुकिंग नहीं—अनुष्ठान का वास्तविक भाव, भय-मुक्त शास्त्र ज्ञान, संस्कृत शब्द-मूल, परिवार के लिए संस्कार संवाद और पूजा के बाद की सात्विक दिनचर्या।
+                        </p>
+
+                        <div className="exp-nav-pills">
+                            {EXP_PILLS.map((p) => (
+                                <button
+                                    key={p.key}
+                                    type="button"
+                                    className={`exp-pill-btn${tab === p.key ? " active" : ""}`}
+                                    aria-pressed={tab === p.key}
+                                    onClick={() => setTab(p.key)}
+                                >
+                                    <i className={`fas ${p.icon}`}></i> {p.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <TimelinePanel active={tab === "timeline"} />
+                    <MythPanel active={tab === "myth"} />
+                    <SanskritPanel active={tab === "sanskrit"} />
+                    <FamilyPanel active={tab === "family"} />
+                    <PostPujaPanel active={tab === "postpuja"} />
+                </div>
+            </section>
+        </div>
+    );
+}
