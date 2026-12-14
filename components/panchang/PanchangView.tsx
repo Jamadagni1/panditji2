@@ -267,3 +267,69 @@ export default function PanchangView() {
                             <p>
                                 <strong>चयनित तिथि संदर्भ:</strong> {formatHindiDate(selected)} • तिथि:{" "}
                                 <strong>{data.tithi}</strong> • नक्षत्र: <strong>{data.nakshatra}</strong>
+                            </p>
+                            <p style={{ marginTop: 8 }}>
+                                <strong>अनुकूल दिन:</strong> {guide.goodDays}
+                            </p>
+                            <p style={{ marginTop: 8 }}>
+                                <strong>ध्यान रखने योग्य बात:</strong> {guide.tips}
+                            </p>
+                            <p style={{ marginTop: 8, color: GREEN }}>
+                                <strong>दैनिक शुभ समय:</strong> अभिजीत ({data.abhijit}) | अमृत काल ({data.amrit})
+                            </p>
+                            <p style={{ color: RED }}>
+                                <strong>वर्जित काल:</strong> राहुकाल ({data.rahu}) | यमगण्ड ({data.yam})
+                            </p>
+                        </>
+                    )}
+                </div>
+            </div>
+
+            <div className={panelClass("choghadiya")}>
+                <div className="muhurt-selector-box">
+                    <h3 style={{ color: "var(--gold)", marginBottom: 6 }}>
+                        <i className="fas fa-list-ol"></i> दिन का चौघड़िया
+                    </h3>
+                    <p style={{ opacity: 0.85, fontSize: "0.95rem" }}>
+                        {selected &&
+                            `${formatHindiDate(selected)} (${HINDI_DAYS[selected.getDay()]}) — दिन के 8 चौघड़िया`}
+                    </p>
+                    <div className="choghadiya-grid">
+                        {selected &&
+                            getChoghadiyaRows(selected.getDay()).map((row) => (
+                                <div key={row.slot} className="choghadiya-item">
+                                    <div style={{ fontSize: "0.9rem", opacity: 0.85 }}>{row.slot}</div>
+                                    <div
+                                        className={`choghadiya-status-${row.tone}`}
+                                        style={{ fontSize: "1.15rem", margin: "4px 0" }}
+                                    >
+                                        {row.name} चौघड़िया
+                                    </div>
+                                    <div style={{ fontSize: "0.85rem", opacity: 0.9 }}>{row.note}</div>
+                                </div>
+                            ))}
+                    </div>
+                </div>
+            </div>
+
+            <div className="panchang-cta-strip">
+                <div>
+                    <h3 style={{ color: "var(--gold)", marginBottom: 4 }}>
+                        अपनी जन्मकुंडली या विशेष पूजा के लिए सटीक मुहूर्त चाहिए?
+                    </h3>
+                    <p style={{ opacity: 0.88, fontSize: "0.95rem" }}>
+                        हमारे विद्वान ज्योतिषी व कर्मकांड शास्त्री आपकी तिथि, नक्षत्र और स्थान के अनुसार मार्गदर्शन दे सकते हैं।
+                    </p>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                    <Link href="/tools" className="tool-tab" style={{ textDecoration: "none" }}>
+                        <i className="fas fa-scroll"></i> संकल्प बनाएं
+                    </Link>
+                    <button type="button" className="book-btn shimmer" onClick={askMuhurtWhatsApp}>
+                        <i className="fab fa-whatsapp"></i> मुहूर्त परामर्श लें
+                    </button>
+                </div>
+            </div>
+        </>
+    );
+}
