@@ -312,3 +312,65 @@ export default function YogaPage() {
                                             type="button"
                                             className="book-btn shimmer"
                                             style={{
+                                                flex: 1,
+                                                padding: "0.85rem 1rem",
+                                                fontSize: "0.92rem",
+                                                background: item.isHot ? "linear-gradient(135deg, #ea580c, #fb923c)" : "linear-gradient(135deg, #16a34a, #4ade80)",
+                                                color: "#07140d"
+                                            }}
+                                            onClick={() => bookYogaWhatsApp(item.title)}
+                                        >
+                                            <i className="fab fa-whatsapp"></i> डेमो बुक करें
+                                        </button>
+                                        <button type="button" className="yoga-detail-btn" onClick={() => setDetail({ id: item.id, open: true })}>
+                                            <i className="fas fa-info-circle"></i> विवरण
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* HOT YOGA SPECIAL FEATURE SPOTLIGHT */}
+                    <div className="hot-yoga-spotlight">
+                        <div>
+                            <SiteImage imgKey="yoga_hot" alt="Hot Yoga Practice" fallback={HOT_YOGA.fallbackUrl} />
+                        </div>
+                        <div>
+                            <span style={{ display: "inline-block", padding: "5px 14px", borderRadius: "999px", background: "rgba(251, 146, 60, 0.2)", color: "#fb923c", fontWeight: 800, fontSize: "0.82rem", marginBottom: "10px" }}>
+                                <i className="fas fa-fire"></i> विशेष आकर्षण • HOT YOGA
+                            </span>
+                            <h2 style={{ color: "#fb923c", fontSize: "1.9rem", marginBottom: "12px" }}>हॉट योग (Hot Yoga) — गहन डिटॉक्स व लचीलापन</h2>
+                            <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "14px" }}>
+                                नियंत्रित गर्म वातावरण में किए जाने वाले विशेष आसनों का क्रम, जो मांसपेशियों की जकड़न को तेज़ी से खोलता है, पसीने के माध्यम से शरीर का प्राकृतिक डिटॉक्स करता है और कैलोरी बर्न व सहनशक्ति (Stamina) को बढ़ाता है।
+                            </p>
+                            <ul className="yoga-benefits-list">
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> मांसपेशियों का गहरा लचीलापन और जोड़ों की जकड़न में राहत</li>
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> तेज़ मेटाबॉलिज़्म, वजन नियंत्रण और हृदय-श्वसन क्षमता में सुधार</li>
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> प्रशिक्षित योगाचार्य की निगरानी में सुरक्षित श्वास व हाइड्रेशन गाइड</li>
+                            </ul>
+                            <button
+                                type="button"
+                                className="book-btn shimmer"
+                                style={{ padding: "0.95rem 1.8rem", background: "linear-gradient(135deg, #ea580c, #fb923c)" }}
+                                onClick={() => bookYogaWhatsApp("हॉट योग (Hot Yoga)")}
+                            >
+                                <i className="fab fa-whatsapp"></i> हॉट योग सत्र बुक करें
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* INSTRUCTORS SECTION */}
+            <section className="section" style={{ background: "rgba(255,255,255,0.02)" }}>
+                <div className="container">
+                    <h2 style={{ color: "white", marginBottom: "2.5rem", textAlign: "center", fontSize: "2.3rem" }}>
+                        हमारे प्रमाणित <span style={{ color: "#4ade80" }}>योगाचार्य</span>
+                    </h2>
+
+                    <div className="pandits-grid">
+                        <div className="pandit-card">
+                            <div className="pandit-avatar" style={{ background: "linear-gradient(135deg, #16a34a, #4ade80)" }}><i className="fas fa-person-praying"></i></div>
+                            <h3>आचार्य पतंजलि</h3>
+                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i> <span>5.0</span></div>
