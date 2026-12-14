@@ -1,0 +1,62 @@
+.books-page .shastra-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.8rem 0 1.4rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.books-page .shastra-search-input {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(18, 12, 30, 0.9);
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.books-page .shastra-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.books-page .shastra-filter-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.books-page .shastra-filter-btn.active,
+.books-page .shastra-filter-btn:hover {
+    background: var(--accent, #ff6b35);
+    border-color: var(--accent, #ff6b35);
+    color: #fff;
+}
+
+.books-page .shastra-cat-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(253, 203, 110, 0.14);
+    border: 1px solid rgba(253, 203, 110, 0.35);
+    color: var(--gold, #FDCB6E);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.books-page .shastra-count-info {
