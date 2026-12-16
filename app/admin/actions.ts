@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ADMIN_COOKIE, SESSION_MAX_AGE, isAdmin, newSessionToken, passwordMatches } from "@/lib/admin-auth";
 import { deleteRow, updateRow } from "@/lib/supabase";
+import { STATUSES } from "./statuses";
 
-export const STATUSES = ["new", "confirmed", "done", "cancelled"] as const;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 async function requireAdmin() {

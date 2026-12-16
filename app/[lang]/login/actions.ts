@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { AuthError, signIn, signUp } from "@/lib/gotrue";
+import { AuthError, Session, signIn, signUp } from "@/lib/gotrue";
 import { endSession, startSession } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
 
@@ -47,7 +47,7 @@ export async function signup(formData: FormData) {
     if (!name || !EMAIL.test(email) || !PHONE.test(phone)) fail("input");
     if (password.length < 8) fail("weak");
 
-    let session;
+    let session: Session | null = null;
     try {
         session = await signUp(email, password, name, phone);
     } catch (error) {
@@ -55,7 +55,7 @@ export async function signup(formData: FormData) {
         fail(/registered|exists/i.test(error.message) ? "exists" : /password/i.test(error.message) ? "weak" : "failed");
     }
     if (!session) redirect(back(lang, next, { notice: "confirm" }));
-    await startSession(session!);
+    await startSession(session);
     redirect(withLang(lang, next));
 }
 

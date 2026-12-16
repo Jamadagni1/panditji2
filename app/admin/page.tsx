@@ -1,6 +1,7 @@
 import { isAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
-import { STATUSES, deleteBooking, login, logout, updateBooking } from "./actions";
+import { deleteBooking, login, logout, updateBooking } from "./actions";
+import { STATUSES } from "./statuses";
 
 type Booking = {
     id: string;
