@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
+import { useLang } from "@/lib/lang";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
 import TimelinePanel from "@/components/anubhav/TimelinePanel";
@@ -20,14 +21,15 @@ const EXP_PILLS: { key: ExpTab; icon: string; label: string }[] = [
 ];
 
 export default function AnubhavPage() {
+    const { tr } = useLang();
     const [tab, setTab] = useState<ExpTab>("timeline");
 
     return (
         <div className="anubhav-page">
             <SubNavbar>
-                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i> पूजा टूल्स</Link></li>
-                <li><Link className="nav-link" href="/yoga"><i className="fas fa-spa"></i> योग</Link></li>
-                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i>{" "}{tr("पूजा टूल्स")}</Link></li>
+                <li><Link className="nav-link" href="/yoga"><i className="fas fa-spa"></i>{" "}{tr("योग")}</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i>{" "}{tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
             <Reveal />
@@ -36,10 +38,10 @@ export default function AnubhavPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            वैदिक <span style={{ color: "var(--accent, #ff6b35)" }}>अनुभव एवं शास्त्र स्पष्टता</span>
+                            {tr("वैदिक")}{" "}<span style={{ color: "var(--accent, #ff6b35)" }}>{tr("अनुभव एवं शास्त्र स्पष्टता")}</span>
                         </h1>
                         <p className="section-subtitle">
-                            केवल बुकिंग नहीं—अनुष्ठान का वास्तविक भाव, भय-मुक्त शास्त्र ज्ञान, संस्कृत शब्द-मूल, परिवार के लिए संस्कार संवाद और पूजा के बाद की सात्विक दिनचर्या।
+                            {tr("केवल बुकिंग नहीं—अनुष्ठान का वास्तविक भाव, भय-मुक्त शास्त्र ज्ञान, संस्कृत शब्द-मूल, परिवार के लिए संस्कार संवाद और पूजा के बाद की सात्विक दिनचर्या।")}
                         </p>
 
                         <div className="exp-nav-pills">
@@ -51,7 +53,7 @@ export default function AnubhavPage() {
                                     aria-pressed={tab === p.key}
                                     onClick={() => setTab(p.key)}
                                 >
-                                    <i className={`fas ${p.icon}`}></i> {p.label}
+                                    <i className={`fas ${p.icon}`}></i> {tr(p.label)}
                                 </button>
                             ))}
                         </div>

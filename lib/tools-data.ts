@@ -1,6 +1,7 @@
 import { WHATSAPP_NUMBER } from "@/lib/utils";
+import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 
-export const formatRupees = (amount: number): string => `₹ ${amount.toLocaleString("en-IN")}`;
+export const formatRupees = (amount: number, locale = "en-IN"): string => `₹ ${amount.toLocaleString(locale)}`;
 
 export function whatsappShareLink(text: string): string {
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -35,10 +36,10 @@ export const CHECKLIST_DATA: Record<ChecklistPujaKey, { kit: string[]; home: str
     }
 };
 
-export function buildChecklistShareMessage(key: ChecklistPujaKey): string {
+export function buildChecklistShareMessage(key: ChecklistPujaKey, tr: Tr): string {
     const pujaName = CHECKLIST_PUJA_OPTIONS.find((o) => o.value === key)?.label ?? "";
-    const items = CHECKLIST_DATA[key].home.map((it, i) => `${i + 1}. ${it}`).join("\n");
-    return `नमस्ते! *${pujaName}* के लिए घर पर ये ताज़ा सामान लाना है:\n\n${items}\n\n(बाकी पूजा सामग्री Panditji Seva की किट में आएगी)`;
+    const items = CHECKLIST_DATA[key].home.map((it, i) => `${i + 1}. ${tr(it)}`).join("\n");
+    return `${tr("नमस्ते! *{puja}* के लिए घर पर ये ताज़ा सामान लाना है:", { puja: tr(pujaName) })}\n\n${items}\n\n${tr("(बाकी पूजा सामग्री Panditji Seva की किट में आएगी)")}`;
 }
 
 // ---------- 2. Budget calculator ----------
@@ -80,11 +81,29 @@ export function calculateBudgetTotal(values: BudgetValues): number {
     return toAmount(values.puja) + extra + toAmount(values.samagri);
 }
 
-export function buildBudgetBookingMessage(values: BudgetValues): string {
+// English names for the team summary added to non-English WhatsApp messages.
+const CALC_PUJA_EN: Record<string, string> = {
+    "2100": "Satyanarayan Katha",
+    "3100": "Griha Pravesh Puja",
+    "2500": "Rudrabhishek",
+    "5100": "Navagraha Shanti and Havan"
+};
+
+export function buildBudgetBookingMessage(values: BudgetValues, tr: Tr, lang: Lang): string {
     const pujaText = CALC_PUJA_OPTIONS.find((o) => o.value === values.puja)?.label ?? "";
-    const samagriText = values.samagri === "0" ? "नहीं" : "हाँ";
+    const withKit = values.samagri !== "0";
     const total = calculateBudgetTotal(values);
-    return `नमस्ते! मुझे पूजा बुक करनी है:\n• पूजा: ${pujaText}\n• पंडित जी: ${values.pandits}\n• सामग्री किट: ${samagriText}\n• कुल बजट: ${formatRupees(total)}`;
+    let msg = [
+        tr("नमस्ते! मुझे पूजा बुक करनी है:"),
+        `• ${tr("पूजा")}: ${tr(pujaText)}`,
+        `• ${tr("पंडित जी")}: ${Number(values.pandits).toLocaleString(localeOf(lang))}`,
+        `• ${tr("सामग्री किट")}: ${withKit ? tr("हाँ") : tr("नहीं")}`,
+        `• ${tr("कुल बजट")}: ${formatRupees(total, localeOf(lang))}`
+    ].join("\n");
+    if (lang !== "en") {
+        msg += `\n\n[English] Puja booking\nPuja: ${CALC_PUJA_EN[values.puja] ?? values.puja}\nPandits: ${values.pandits}\nSamagri kit: ${withKit ? "yes" : "no"}\nTotal: ${formatRupees(total)}`;
+    }
+    return msg;
 }
 
 // ---------- 3. Sankalp generator ----------

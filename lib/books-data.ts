@@ -1,3 +1,5 @@
+import type { Tr } from "@/lib/i18n/config";
+
 export type ShastraCategory = "vedas" | "upanishads" | "itihasa_gita" | "puranas" | "darshana" | "sahitya";
 export type ShastraFilter = "all" | ShastraCategory;
 
@@ -186,17 +188,16 @@ export const SHASTRA_BOOKS: ShastraBook[] = [
     }
 ];
 
-/** Filters books by category and a free-text query (title, desc, category label, structure). */
-export function filterShastraBooks(query: string, cat: ShastraFilter): ShastraBook[] {
+/** Filters books by category and a free-text query over title, desc, category label and structure, as written or as translated by `tr`. */
+export function filterShastraBooks(query: string, cat: ShastraFilter, tr: Tr): ShastraBook[] {
     const q = query.trim().toLowerCase();
     return SHASTRA_BOOKS.filter((item) => {
         const matchCat = cat === "all" || item.cat === cat;
         const matchQuery =
             !q ||
-            item.title.toLowerCase().includes(q) ||
-            item.desc.toLowerCase().includes(q) ||
-            item.catLabel.toLowerCase().includes(q) ||
-            item.structure.toLowerCase().includes(q);
+            [item.title, item.desc, item.catLabel, item.structure].some(
+                (text) => text.toLowerCase().includes(q) || tr(text).toLowerCase().includes(q)
+            );
         return matchCat && matchQuery;
     });
 }

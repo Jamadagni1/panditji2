@@ -2,7 +2,8 @@
 import { useState } from "react";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
-import Link from "next/link";
+import { useLang } from "@/lib/lang";
+import Link from "@/components/LocalLink";
 import ChecklistPanel from "@/components/tools/ChecklistPanel";
 import BudgetPanel from "@/components/tools/BudgetPanel";
 import SankalpPanel from "@/components/tools/SankalpPanel";
@@ -22,14 +23,15 @@ const TOOL_TABS: { key: ToolTab; icon: string; label: string }[] = [
 ];
 
 export default function ToolsPage() {
+    const { tr } = useLang();
     const [tab, setTab] = useState<ToolTab>("checklist");
 
     return (
         <div className="tools-page">
             <SubNavbar>
-                <li><Link className="nav-link" href="/samagri"><i className="fas fa-shopping-basket"></i> पूजा सामग्री</Link></li>
-                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> गैलरी</Link></li>
-                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+                <li><Link className="nav-link" href="/samagri"><i className="fas fa-shopping-basket"></i> {tr("पूजा सामग्री")}</Link></li>
+                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> {tr("गैलरी")}</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> {tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
             <Reveal />
@@ -38,9 +40,9 @@ export default function ToolsPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            वैदिक <span style={{ color: "var(--accent, #ff6b35)" }}>पूजा टूल्स व गाइड</span>
+                            {tr("वैदिक")} <span style={{ color: "var(--accent, #ff6b35)" }}>{tr("पूजा टूल्स व गाइड")}</span>
                         </h1>
-                        <p className="section-subtitle">पूजा की तैयारी, बजट, संकल्प और शास्त्र-सम्मत जानकारी — सब एक ही जगह।</p>
+                        <p className="section-subtitle">{tr("पूजा की तैयारी, बजट, संकल्प और शास्त्र-सम्मत जानकारी — सब एक ही जगह।")}</p>
                     </div>
 
                     {/* Feature Navigation Tabs */}
@@ -53,7 +55,7 @@ export default function ToolsPage() {
                                 aria-pressed={tab === t.key}
                                 onClick={() => setTab(t.key)}
                             >
-                                <i className={`fas ${t.icon}`}></i> {t.label}
+                                <i className={`fas ${t.icon}`}></i> {tr(t.label)}
                             </button>
                         ))}
                     </div>

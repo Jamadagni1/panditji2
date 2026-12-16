@@ -3,11 +3,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
 import { useLang } from "@/lib/lang";
 import { sectionLinkProps } from "@/lib/utils";
+import { localeOf } from "@/lib/i18n/config";
 
 const STAT_TARGETS = ["2K", "151"];
 
 export default function Hero() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
+    const numberFormat = new Intl.NumberFormat(localeOf(lang));
+    /** Localizes the leading digits of a counter label, keeping any "K" suffix. */
+    const formatCount = (value: string) => value.replace(/^\d+/, (digits) => numberFormat.format(Number(digits)));
     const [counts, setCounts] = useState<string[]>(STAT_TARGETS);
     const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -52,11 +56,11 @@ export default function Hero() {
 
                         <div className="stats-grid">
                             <div className="stat-card">
-                                <span className="stat-number" data-target="2K">{counts[0]}</span>
+                                <span className="stat-number" data-target="2K">{formatCount(counts[0])}</span>
                                 <span className="stat-label" id="stat_pooja">{t("stat_pooja", "सफल पूजा")}</span>
                             </div>
                             <div className="stat-card">
-                                <span className="stat-number" data-target="151">{counts[1]}</span>
+                                <span className="stat-number" data-target="151">{formatCount(counts[1])}</span>
                                 <span className="stat-label" id="stat_pandits">{t("stat_pandits", "पंडित जी")}</span>
                             </div>
                         </div>

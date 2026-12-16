@@ -1,4 +1,5 @@
 import { WHATSAPP_NUMBER } from "@/lib/utils";
+import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 
 export type AstrologerCategory = "vedic" | "marriage" | "numerology";
 export type AstrologerFilter = "all" | AstrologerCategory;
@@ -89,20 +90,53 @@ export function whatsappLink(text: string): string {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
-export function buildAstrologerBookingMessage(name: string, fee: string): string {
-    return `नमस्ते! मुझे *${name}* (${fee}) जी से ज्योतिष परामर्श बुक करना है।`;
+// English names for the team summary added to non-English WhatsApp messages (same order as the lists above).
+const ASTRO_TOPICS_EN = [
+    "Birth chart analysis",
+    "Marriage and horoscope matching",
+    "Career and business guidance",
+    "2027 yearly and transit guidance",
+    "Vastu consultation",
+    "Numerology and Prashna astrology"
+];
+const ASTRO_MEDIUMS_EN = ["Audio call / WhatsApp call", "Video call", "Written / chat guidance"];
+
+export function buildAstrologerBookingMessage({ id, name, fee }: Astrologer, tr: Tr, lang: Lang): string {
+    let msg = tr("नमस्ते! मुझे *{name}* ({fee}) जी से ज्योतिष परामर्श बुक करना है।", { name, fee: tr(fee) });
+    if (lang !== "en") msg += `\n\n[English] Astrology consultation booking: ${id}, ${fee}`;
+    return msg;
 }
 
-export function buildAstroQueryMessage(form: AstroQueryForm): string {
-    const name = form.name.trim() || "जिज्ञासु";
-    const dob = form.dob || "उल्लिखित नहीं";
-    const time = form.time || "उल्लिखित नहीं";
-    const place = form.place.trim() || "उल्लिखित नहीं";
-    const question = form.question.trim();
+/** Formats a date or time input value for the customer's language; returns the raw value if it cannot be parsed. */
+function formatInput(iso: string, raw: string, lang: Lang, options: Intl.DateTimeFormatOptions): string {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? raw : new Intl.DateTimeFormat(localeOf(lang), options).format(date);
+}
 
-    let msg = `नमस्ते! मुझे ज्योतिष परामर्श लेना है:\n• नाम: ${name}\n• जन्मतिथि: ${dob}\n• जन्म समय: ${time}\n• जन्म स्थान: ${place}\n• विषय: ${form.topic}\n• माध्यम: ${form.medium}`;
+export function buildAstroQueryMessage(form: AstroQueryForm, tr: Tr, lang: Lang): string {
+    const name = form.name.trim();
+    const place = form.place.trim();
+    const question = form.question.trim();
+    const missing = tr("उल्लिखित नहीं");
+    const dob = form.dob ? formatInput(`${form.dob}T00:00`, form.dob, lang, { day: "numeric", month: "long", year: "numeric" }) : missing;
+    const time = form.time ? formatInput(`2000-01-01T${form.time}`, form.time, lang, { hour: "numeric", minute: "2-digit" }) : missing;
+
+    let msg = [
+        tr("नमस्ते! मुझे ज्योतिष परामर्श लेना है:"),
+        `• ${tr("नाम")}: ${name || tr("जिज्ञासु")}`,
+        `• ${tr("जन्मतिथि")}: ${dob}`,
+        `• ${tr("जन्म समय")}: ${time}`,
+        `• ${tr("जन्म स्थान")}: ${place || missing}`,
+        `• ${tr("विषय")}: ${tr(form.topic)}`,
+        `• ${tr("माध्यम")}: ${tr(form.medium)}`
+    ].join("\n");
     if (question) {
-        msg += `\n• प्रश्न: ${question}`;
+        msg += `\n• ${tr("प्रश्न")}: ${question}`;
+    }
+    if (lang !== "en") {
+        const topic = ASTRO_TOPICS_EN[ASTRO_TOPICS.indexOf(form.topic)] ?? form.topic;
+        const medium = ASTRO_MEDIUMS_EN[ASTRO_MEDIUMS.indexOf(form.medium)] ?? form.medium;
+        msg += `\n\n[English] Astrology consultation request\nName: ${name || "not given"}\nDOB: ${form.dob || "not given"}\nTime: ${form.time || "not given"}\nPlace: ${place || "not given"}\nTopic: ${topic}\nMode: ${medium}`;
     }
     return msg;
 }

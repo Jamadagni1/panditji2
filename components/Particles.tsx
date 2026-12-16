@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { stripLang } from "@/lib/i18n/config";
 
 type Particle = { x: number; y: number; vx: number; vy: number; radius: number; alpha: number };
 
 export default function Particles() {
     const ref = useRef<HTMLCanvasElement>(null);
     const pathname = usePathname();
-    const enabled = pathname !== "/"; // home uses the video background
+    const enabled = stripLang(pathname) !== "/"; // home uses the video background
     useEffect(() => {
         if (!enabled) return;
         const canvas = ref.current;

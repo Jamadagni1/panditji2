@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
 import { ReactNode } from "react";
 import { useLang } from "@/lib/lang";
 

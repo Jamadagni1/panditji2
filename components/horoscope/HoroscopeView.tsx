@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
-import { formatHindiDate } from "@/lib/panchang-data";
+import { formatLongDate } from "@/lib/panchang-data";
+import { useLang } from "@/lib/lang";
+import { localeOf } from "@/lib/i18n/config";
 import {
     QUARTERS_2027_NOTES,
     ZODIAC_DATA,
@@ -54,6 +56,7 @@ const DOB_BUTTON_STYLE = {
 };
 
 export default function HoroscopeView() {
+    const { lang, tr } = useLang();
     const [mode, setMode] = useState<Mode>("today");
     const [selectedSign, setSelectedSign] = useState<ZodiacKey | null>(null);
     const [dobSign, setDobSign] = useState<ZodiacKey | null>(null);
@@ -86,13 +89,18 @@ export default function HoroscopeView() {
 
     const consultAstroWhatsApp = () => {
         if (!selectedSign || !z) return;
-        const periodText = is2027 ? "2027 वार्षिक राशिफल" : "आज का राशिफल";
-        const msg = `नमस्ते! मुझे *${z.name}* के लिए *${periodText}* और जन्मकुंडली परामर्श के बारे में जानकारी चाहिए।`;
+        const periodText = is2027 ? tr("2027 वार्षिक राशिफल") : tr("आज का राशिफल");
+        const msg = tr("नमस्ते! मुझे *{sign}* के लिए *{period}* और जन्मकुंडली परामर्श के बारे में जानकारी चाहिए।", {
+            sign: tr(z.name),
+            period: periodText
+        });
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     };
 
     const dob = dobSign ? ZODIAC_DATA[dobSign] : null;
-    const quarterNotes = selectedSign ? QUARTERS_2027_NOTES[selectedSign] : "";
+    const quarterNotes = selectedSign ? tr(QUARTERS_2027_NOTES[selectedSign]) : "";
+    // The year is highlighted separately, so the {year} placeholder is left for splitting.
+    const [beforeYear, afterYear = ""] = tr("वर्ष {year} वार्षिक राशिफल").split("{year}");
 
     return (
         <>
@@ -100,24 +108,26 @@ export default function HoroscopeView() {
                 <h1 className="section-title">
                     {is2027 ? (
                         <>
-                            वर्ष <span style={ACCENT}>2027</span> वार्षिक राशिफल
+                            {beforeYear}
+                            <span style={ACCENT}>2027</span>
+                            {afterYear}
                         </>
                     ) : (
                         <>
-                            राशिफल एवं <span style={ACCENT}>2027 वार्षिक फल</span>
+                            {tr("राशिफल एवं")} <span style={ACCENT}>{tr("2027 वार्षिक फल")}</span>
                         </>
                     )}
                 </h1>
                 <p className="section-subtitle">
                     {is2027
-                        ? "सभी 12 राशियों के लिए वर्ष 2027 का करियर, अर्थ, परिवार, स्वास्थ्य और आध्यात्मिक मार्गदर्शन।"
-                        : "अपनी राशि चुनें और देखें दैनिक मार्गदर्शन के साथ वर्ष 2027 का विस्तृत राशिफल।"}
+                        ? tr("सभी 12 राशियों के लिए वर्ष 2027 का करियर, अर्थ, परिवार, स्वास्थ्य और आध्यात्मिक मार्गदर्शन।")
+                        : tr("अपनी राशि चुनें और देखें दैनिक मार्गदर्शन के साथ वर्ष 2027 का विस्तृत राशिफल।")}
                 </p>
                 <div className="horoscope-today-strip">
                     {today && (
                         <>
-                            <i className="fas fa-calendar-check"></i> आज: {formatHindiDate(today)} &nbsp;|&nbsp;{" "}
-                            <i className="fas fa-star"></i> विशेष: वर्ष 2027 वार्षिक राशिफल उपलब्ध
+                            <i className="fas fa-calendar-check"></i> {tr("आज: {date}", { date: formatLongDate(today, localeOf(lang)) })} &nbsp;|&nbsp;{" "}
+                            <i className="fas fa-star"></i> {tr("विशेष: वर्ष 2027 वार्षिक राशिफल उपलब्ध")}
                         </>
                     )}
                 </div>
@@ -129,7 +139,7 @@ export default function HoroscopeView() {
                         aria-pressed={mode === "today"}
                         onClick={() => setMode("today")}
                     >
-                        <i className="fas fa-sun"></i> आज का राशिफल
+                        <i className="fas fa-sun"></i> {tr("आज का राशिफल")}
                     </button>
                     <button
                         type="button"
@@ -137,7 +147,7 @@ export default function HoroscopeView() {
                         aria-pressed={is2027}
                         onClick={() => setMode("2027")}
                     >
-                        <i className="fas fa-wand-sparkles"></i> 2027 वार्षिक राशिफल
+                        <i className="fas fa-wand-sparkles"></i> {tr("2027 वार्षिक राशिफल")}
                     </button>
                 </div>
 
@@ -152,7 +162,7 @@ export default function HoroscopeView() {
                     }}
                 >
                     <label htmlFor="dobZodiacInput" style={{ fontSize: "0.92rem", color: "#cbd5e1" }}>
-                        अपनी जन्मतिथि से राशि जानें:
+                        {tr("अपनी जन्मतिथि से राशि जानें:")}
                     </label>
                     <input
                         type="date"
@@ -164,9 +174,9 @@ export default function HoroscopeView() {
                     />
                     {dob && dobSign && (
                         <span style={{ fontSize: "0.92rem", color: "#4ade80", fontWeight: 700 }}>
-                            आपकी राशि: {dob.symbol} {dob.name}
+                            {tr("आपकी राशि:")} {dob.symbol} {tr(dob.name)}
                             <button type="button" onClick={() => showHoroscope(dobSign)} style={DOB_BUTTON_STYLE}>
-                                राशिफल देखें
+                                {tr("राशिफल देखें")}
                             </button>
                         </span>
                     )}
@@ -178,10 +188,10 @@ export default function HoroscopeView() {
                     <div className="horoscope-detail-header">
                         <div>
                             <h2 style={{ color: "var(--gold, #FDCB6E)", fontSize: "2rem", marginBottom: 4 }}>
-                                {z.symbol} {z.name} — {periodLabel}
+                                {z.symbol} {tr(z.name)} — {tr(periodLabel)}
                             </h2>
                             <span style={{ fontSize: "0.9rem", color: "#cbd5e1" }}>
-                                राशि स्वामी: {z.lord} | तत्व: {z.element}
+                                {tr("राशि स्वामी: {lord} | तत्व: {element}", { lord: tr(z.lord), element: tr(z.element) })}
                             </span>
                         </div>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -191,7 +201,7 @@ export default function HoroscopeView() {
                                 aria-pressed={mode === "today"}
                                 onClick={() => setMode("today")}
                             >
-                                आज
+                                {tr("आज")}
                             </button>
                             <button
                                 type="button"
@@ -213,16 +223,16 @@ export default function HoroscopeView() {
                             textAlign: "left"
                         }}
                     >
-                        {period.summary}
+                        {tr(period.summary)}
                     </p>
 
                     <div className="horoscope-pillars-grid">
                         {PILLARS.map((p) => (
                             <div key={p.key} className="horoscope-pillar-box">
                                 <h4>
-                                    <i className={p.icon}></i> {p.title}
+                                    <i className={p.icon}></i> {tr(p.title)}
                                 </h4>
-                                <p>{period[p.key]}</p>
+                                <p>{tr(period[p.key])}</p>
                             </div>
                         ))}
                     </div>
@@ -232,23 +242,23 @@ export default function HoroscopeView() {
                         style={{ marginBottom: "1.2rem", borderColor: "rgba(253, 203, 110, 0.35)" }}
                     >
                         <h4>
-                            <i className="fas fa-om"></i> आध्यात्मिक व सात्विक सुझाव
+                            <i className="fas fa-om"></i> {tr("आध्यात्मिक व सात्विक सुझाव")}
                         </h4>
-                        <p>{period.remedy}</p>
+                        <p>{tr(period.remedy)}</p>
                     </div>
 
                     <div className="horoscope-lucky-strip">
                         <div>
-                            <strong style={{ color: GOLD }}>शुभ रंग:</strong>
-                            <div style={{ marginTop: 4 }}>{z.color}</div>
+                            <strong style={{ color: GOLD }}>{tr("शुभ रंग:")}</strong>
+                            <div style={{ marginTop: 4 }}>{tr(z.color)}</div>
                         </div>
                         <div>
-                            <strong style={{ color: GOLD }}>शुभ अंक:</strong>
+                            <strong style={{ color: GOLD }}>{tr("शुभ अंक:")}</strong>
                             <div style={{ marginTop: 4 }}>{z.number}</div>
                         </div>
                         <div>
-                            <strong style={{ color: GOLD }}>अनुकूल दिन:</strong>
-                            <div style={{ marginTop: 4 }}>{z.day}</div>
+                            <strong style={{ color: GOLD }}>{tr("अनुकूल दिन")}:</strong>
+                            <div style={{ marginTop: 4 }}>{tr(z.day)}</div>
                         </div>
                     </div>
 
@@ -263,7 +273,7 @@ export default function HoroscopeView() {
                             style={QUARTER_TOGGLE_STYLE}
                         >
                             <span>
-                                <i className="fas fa-calendar-alt"></i> वर्ष 2027 तिमाही झलक (Q1 – Q4) — क्लिक करके देखें
+                                <i className="fas fa-calendar-alt"></i> {tr("वर्ष 2027 तिमाही झलक (Q1 – Q4) — क्लिक करके देखें")}
                             </span>
                             <i className={quartersOpen ? "fas fa-chevron-up" : "fas fa-chevron-down"}></i>
                         </button>
@@ -312,7 +322,7 @@ export default function HoroscopeView() {
                             style={{ width: "auto", padding: "0.95rem 2rem" }}
                             onClick={consultAstroWhatsApp}
                         >
-                            <i className="fab fa-whatsapp"></i> विस्तृत कुंडली / 2027 परामर्श लें
+                            <i className="fab fa-whatsapp"></i> {tr("विस्तृत कुंडली / 2027 परामर्श लें")}
                         </button>
                         <button
                             type="button"
@@ -324,7 +334,7 @@ export default function HoroscopeView() {
                                 background: "rgba(255,255,255,0.12)"
                             }}
                         >
-                            <i className="fas fa-arrow-left"></i> सभी राशियों पर वापस जाएं
+                            <i className="fas fa-arrow-left"></i> {tr("सभी राशियों पर वापस जाएं")}
                         </button>
                     </div>
                 </div>
@@ -352,13 +362,13 @@ export default function HoroscopeView() {
                             }}
                         >
                             <h3>
-                                {item.symbol} {item.name}
+                                {item.symbol} {tr(item.name)}
                             </h3>
                             <span className="zodiac-meta-sub">
-                                स्वामी: {item.lord} • {item.element}
+                                {tr("स्वामी: {lord}", { lord: tr(item.lord) })} • {tr(item.element)}
                             </span>
                             <span className="zodiac-year-pill">
-                                {is2027 ? "2027 वार्षिक फल देखें" : "आज व 2027 फल देखें"}
+                                {is2027 ? tr("2027 वार्षिक फल देखें") : tr("आज व 2027 फल देखें")}
                             </span>
                         </div>
                     );

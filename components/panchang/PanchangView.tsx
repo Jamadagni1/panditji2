@@ -1,18 +1,19 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
 import {
-    HINDI_DAYS,
     MUHURT_ACTIVITIES,
     MUHURT_GUIDES,
     MuhurtActivityKey,
     computePanchangData,
-    formatHindiDate,
     formatISODate,
+    formatLongDate,
     getChoghadiyaRows
 } from "@/lib/panchang-data";
+import { useLang } from "@/lib/lang";
+import { localeOf } from "@/lib/i18n/config";
 
 type Tab = "overview" | "muhurt" | "choghadiya";
 
@@ -36,7 +37,7 @@ function InfoRows({ rows }: { rows: InfoRow[] }) {
     return (
         <>
             {rows.map((row, i) => (
-                <Fragment key={row.label}>
+                <Fragment key={i}>
                     {i > 0 && <br />}
                     <span style={row.color ? { color: row.color } : undefined}>
                         <strong>{row.label}:</strong> {row.value}
@@ -48,12 +49,13 @@ function InfoRows({ rows }: { rows: InfoRow[] }) {
 }
 
 function LiveClock() {
+    const { lang, tr } = useLang();
     const [clock, setClock] = useState("");
 
     useEffect(() => {
         const updateClock = () =>
             setClock(
-                new Date().toLocaleTimeString("hi-IN", {
+                new Date().toLocaleTimeString(localeOf(lang), {
                     hour: "2-digit",
                     minute: "2-digit",
                     second: "2-digit",
@@ -63,16 +65,17 @@ function LiveClock() {
         updateClock();
         const id = window.setInterval(updateClock, 1000);
         return () => window.clearInterval(id);
-    }, []);
+    }, [lang]);
 
     return clock ? (
         <>
-            <i className="far fa-clock"></i> वर्तमान समय: {clock}
+            <i className="far fa-clock"></i> {tr("वर्तमान समय: {time}", { time: clock })}
         </>
     ) : null;
 }
 
 export default function PanchangView() {
+    const { lang, tr } = useLang();
     const [selected, setSelected] = useState<Date | null>(null);
     const [pickerValue, setPickerValue] = useState("");
     const [tab, setTab] = useState<Tab>("overview");
@@ -105,23 +108,26 @@ export default function PanchangView() {
 
     const askMuhurtWhatsApp = () => {
         if (!selected) return;
-        const dateText = formatHindiDate(selected);
         const actName = MUHURT_ACTIVITIES.find((a) => a.key === activity)?.label ?? "मुहूर्त";
-        const msg = `नमस्ते! मुझे *${dateText}* के संदर्भ में *${actName}* के लिए सटीक मुहूर्त व परामर्श चाहिए।`;
+        const msg = tr("नमस्ते! मुझे *{date}* के संदर्भ में *{activity}* के लिए सटीक मुहूर्त व परामर्श चाहिए।", {
+            date: formatLongDate(selected, localeOf(lang)),
+            activity: tr(actName)
+        });
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     };
 
     const panelClass = (key: Tab) => `panchang-panel${tab === key ? " active" : ""}`;
     const guide = MUHURT_GUIDES[activity];
+    const dateText = selected ? formatLongDate(selected, localeOf(lang)) : "";
 
     return (
         <>
             <div className="section-header">
                 <h1 className="section-title">
-                    विस्तृत <span style={{ color: "var(--accent, #ff6b35)" }}>पंचांग एवं मुहूर्त</span>
+                    {tr("विस्तृत")} <span style={{ color: "var(--accent, #ff6b35)" }}>{tr("पंचांग एवं मुहूर्त")}</span>
                 </h1>
                 <p className="section-subtitle">
-                    वर्तमान दिन की तिथि, वार, नक्षत्र, योग, करण, शुभ-अशुभ काल और कार्य अनुसार मुहूर्त मार्गदर्शन।
+                    {tr("वर्तमान दिन की तिथि, वार, नक्षत्र, योग, करण, शुभ-अशुभ काल और कार्य अनुसार मुहूर्त मार्गदर्शन।")}
                 </p>
 
                 <div className="panchang-hero-bar">
@@ -130,13 +136,16 @@ export default function PanchangView() {
                             <i className="fas fa-calendar-day"></i>{" "}
                             {selected && data ? (
                                 <>
-                                    {formatHindiDate(selected)}{" "}
+                                    {dateText}{" "}
                                     <span style={{ fontSize: "0.95rem", fontWeight: 600, opacity: 0.9 }}>
-                                        (विक्रम संवत् {data.vikramSamvat} | शक संवत् {data.shakaSamvat})
+                                        {tr("(विक्रम संवत् {vikram} | शक संवत् {shaka})", {
+                                            vikram: data.vikramSamvat,
+                                            shaka: data.shakaSamvat
+                                        })}
                                     </span>
                                 </>
                             ) : (
-                                "लोड हो रहा है..."
+                                tr("लोड हो रहा है...")
                             )}
                         </div>
                         <div style={{ fontSize: "0.92rem", opacity: 0.85, marginTop: 4 }}>
@@ -146,7 +155,7 @@ export default function PanchangView() {
 
                     <div className="panchang-controls">
                         <label htmlFor="panchangDateInput" className="panchang-date-label">
-                            तिथि चुनें:
+                            {tr("तिथि चुनें:")}
                         </label>
                         <input
                             id="panchangDateInput"
@@ -163,7 +172,7 @@ export default function PanchangView() {
                             aria-pressed={isToday}
                             onClick={resetToToday}
                         >
-                            <i className="fas fa-rotate-left"></i> आज की तिथि
+                            <i className="fas fa-rotate-left"></i> {tr("आज की तिथि")}
                         </button>
                     </div>
                 </div>
@@ -178,7 +187,7 @@ export default function PanchangView() {
                         aria-pressed={tab === t.key}
                         onClick={() => setTab(t.key)}
                     >
-                        <i className={t.icon}></i> {t.label}
+                        <i className={t.icon}></i> {tr(t.label)}
                     </button>
                 ))}
             </div>
@@ -187,16 +196,16 @@ export default function PanchangView() {
                 <div className="panchang-cards-grid">
                     <div className="service-card">
                         <div className="service-icon"><i className="fas fa-sun"></i></div>
-                        <h3 style={GOLD_HEADING}>सूर्य और चंद्र</h3>
+                        <h3 style={GOLD_HEADING}>{tr("सूर्य और चंद्र")}</h3>
                         <p style={BOX_TEXT}>
                             {data && (
                                 <InfoRows
                                     rows={[
-                                        { label: "सूर्योदय", value: data.sunrise },
-                                        { label: "सूर्यास्त", value: data.sunset },
-                                        { label: "चन्द्रोदय", value: data.moonrise },
-                                        { label: "चन्द्रास्त", value: data.moonset },
-                                        { label: "चन्द्र राशि", value: data.moonSign }
+                                        { label: tr("सूर्योदय"), value: data.sunrise },
+                                        { label: tr("सूर्यास्त"), value: data.sunset },
+                                        { label: tr("चन्द्रोदय"), value: data.moonrise },
+                                        { label: tr("चन्द्रास्त"), value: data.moonset },
+                                        { label: tr("चन्द्र राशि"), value: tr(data.moonSign) }
                                     ]}
                                 />
                             )}
@@ -205,16 +214,16 @@ export default function PanchangView() {
 
                     <div className="service-card">
                         <div className="service-icon"><i className="fas fa-om"></i></div>
-                        <h3 style={GOLD_HEADING}>पंचांग विवरण</h3>
+                        <h3 style={GOLD_HEADING}>{tr("पंचांग विवरण")}</h3>
                         <p style={BOX_TEXT}>
                             {data && (
                                 <InfoRows
                                     rows={[
-                                        { label: "तिथि", value: data.tithi },
-                                        { label: "पक्ष", value: data.paksha },
-                                        { label: "नक्षत्र", value: data.nakshatra },
-                                        { label: "योग", value: data.yoga },
-                                        { label: "करण", value: data.karana }
+                                        { label: tr("तिथि"), value: tr(data.tithi) },
+                                        { label: tr("पक्ष"), value: tr(data.paksha) },
+                                        { label: tr("नक्षत्र"), value: tr(data.nakshatra) },
+                                        { label: tr("योग"), value: tr(data.yoga) },
+                                        { label: tr("करण"), value: tr(data.karana) }
                                     ]}
                                 />
                             )}
@@ -223,16 +232,16 @@ export default function PanchangView() {
 
                     <div className="service-card">
                         <div className="service-icon"><i className="fas fa-hourglass-half"></i></div>
-                        <h3 style={GOLD_HEADING}>शुभ-अशुभ समय</h3>
+                        <h3 style={GOLD_HEADING}>{tr("शुभ-अशुभ समय")}</h3>
                         <p style={BOX_TEXT}>
                             {data && (
                                 <InfoRows
                                     rows={[
-                                        { label: "अभिजीत मुहूर्त", value: data.abhijit, color: GREEN },
-                                        { label: "अमृत काल", value: data.amrit, color: GREEN },
-                                        { label: "राहुकाल", value: data.rahu, color: RED },
-                                        { label: "यमगण्ड", value: data.yam, color: RED },
-                                        { label: "गुलिक काल", value: data.gulik, color: YELLOW }
+                                        { label: tr("अभिजीत मुहूर्त"), value: data.abhijit, color: GREEN },
+                                        { label: tr("अमृत काल"), value: data.amrit, color: GREEN },
+                                        { label: tr("राहुकाल"), value: data.rahu, color: RED },
+                                        { label: tr("यमगण्ड"), value: data.yam, color: RED },
+                                        { label: tr("गुलिक काल"), value: data.gulik, color: YELLOW }
                                     ]}
                                 />
                             )}
@@ -244,7 +253,7 @@ export default function PanchangView() {
             <div className={panelClass("muhurt")}>
                 <div className="muhurt-selector-box">
                     <h3 style={{ color: "var(--gold)" }}>
-                        <i className="fas fa-compass"></i> किस कार्य के लिए मुहूर्त देखना चाहते हैं?
+                        <i className="fas fa-compass"></i> {tr("किस कार्य के लिए मुहूर्त देखना चाहते हैं?")}
                     </h3>
                     <div className="muhurt-pill-group">
                         {MUHURT_ACTIVITIES.map((a) => (
@@ -255,7 +264,7 @@ export default function PanchangView() {
                                 aria-pressed={activity === a.key}
                                 onClick={() => setActivity(a.key)}
                             >
-                                {a.label}
+                                {tr(a.label)}
                             </button>
                         ))}
                     </div>
@@ -263,22 +272,24 @@ export default function PanchangView() {
                 <div className="muhurt-detail-card">
                     {selected && data && (
                         <>
-                            <h3 style={{ color: "var(--gold)", marginBottom: 10 }}>{guide.title}</h3>
+                            <h3 style={{ color: "var(--gold)", marginBottom: 10 }}>{tr(guide.title)}</h3>
                             <p>
-                                <strong>चयनित तिथि संदर्भ:</strong> {formatHindiDate(selected)} • तिथि:{" "}
-                                <strong>{data.tithi}</strong> • नक्षत्र: <strong>{data.nakshatra}</strong>
+                                <strong>{tr("चयनित तिथि संदर्भ:")}</strong> {dateText} • {tr("तिथि")}:{" "}
+                                <strong>{tr(data.tithi)}</strong> • {tr("नक्षत्र")}: <strong>{tr(data.nakshatra)}</strong>
                             </p>
                             <p style={{ marginTop: 8 }}>
-                                <strong>अनुकूल दिन:</strong> {guide.goodDays}
+                                <strong>{tr("अनुकूल दिन")}:</strong> {tr(guide.goodDays)}
                             </p>
                             <p style={{ marginTop: 8 }}>
-                                <strong>ध्यान रखने योग्य बात:</strong> {guide.tips}
+                                <strong>{tr("ध्यान रखने योग्य बात:")}</strong> {tr(guide.tips)}
                             </p>
                             <p style={{ marginTop: 8, color: GREEN }}>
-                                <strong>दैनिक शुभ समय:</strong> अभिजीत ({data.abhijit}) | अमृत काल ({data.amrit})
+                                <strong>{tr("दैनिक शुभ समय:")}</strong>{" "}
+                                {tr("अभिजीत ({abhijit}) | अमृत काल ({amrit})", { abhijit: data.abhijit, amrit: data.amrit })}
                             </p>
                             <p style={{ color: RED }}>
-                                <strong>वर्जित काल:</strong> राहुकाल ({data.rahu}) | यमगण्ड ({data.yam})
+                                <strong>{tr("वर्जित काल:")}</strong>{" "}
+                                {tr("राहुकाल ({rahu}) | यमगण्ड ({yam})", { rahu: data.rahu, yam: data.yam })}
                             </p>
                         </>
                     )}
@@ -288,11 +299,10 @@ export default function PanchangView() {
             <div className={panelClass("choghadiya")}>
                 <div className="muhurt-selector-box">
                     <h3 style={{ color: "var(--gold)", marginBottom: 6 }}>
-                        <i className="fas fa-list-ol"></i> दिन का चौघड़िया
+                        <i className="fas fa-list-ol"></i> {tr("दिन का चौघड़िया")}
                     </h3>
                     <p style={{ opacity: 0.85, fontSize: "0.95rem" }}>
-                        {selected &&
-                            `${formatHindiDate(selected)} (${HINDI_DAYS[selected.getDay()]}) — दिन के 8 चौघड़िया`}
+                        {selected && tr("{date} — दिन के 8 चौघड़िया", { date: dateText })}
                     </p>
                     <div className="choghadiya-grid">
                         {selected &&
@@ -303,9 +313,9 @@ export default function PanchangView() {
                                         className={`choghadiya-status-${row.tone}`}
                                         style={{ fontSize: "1.15rem", margin: "4px 0" }}
                                     >
-                                        {row.name} चौघड़िया
+                                        {tr("{name} चौघड़िया", { name: tr(row.name) })}
                                     </div>
-                                    <div style={{ fontSize: "0.85rem", opacity: 0.9 }}>{row.note}</div>
+                                    <div style={{ fontSize: "0.85rem", opacity: 0.9 }}>{tr(row.note)}</div>
                                 </div>
                             ))}
                     </div>
@@ -315,18 +325,18 @@ export default function PanchangView() {
             <div className="panchang-cta-strip">
                 <div>
                     <h3 style={{ color: "var(--gold)", marginBottom: 4 }}>
-                        अपनी जन्मकुंडली या विशेष पूजा के लिए सटीक मुहूर्त चाहिए?
+                        {tr("अपनी जन्मकुंडली या विशेष पूजा के लिए सटीक मुहूर्त चाहिए?")}
                     </h3>
                     <p style={{ opacity: 0.88, fontSize: "0.95rem" }}>
-                        हमारे विद्वान ज्योतिषी व कर्मकांड शास्त्री आपकी तिथि, नक्षत्र और स्थान के अनुसार मार्गदर्शन दे सकते हैं।
+                        {tr("हमारे विद्वान ज्योतिषी व कर्मकांड शास्त्री आपकी तिथि, नक्षत्र और स्थान के अनुसार मार्गदर्शन दे सकते हैं।")}
                     </p>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                     <Link href="/tools" className="tool-tab" style={{ textDecoration: "none" }}>
-                        <i className="fas fa-scroll"></i> संकल्प बनाएं
+                        <i className="fas fa-scroll"></i> {tr("संकल्प बनाएं")}
                     </Link>
                     <button type="button" className="book-btn shimmer" onClick={askMuhurtWhatsApp}>
-                        <i className="fab fa-whatsapp"></i> मुहूर्त परामर्श लें
+                        <i className="fab fa-whatsapp"></i> {tr("मुहूर्त परामर्श लें")}
                     </button>
                 </div>
             </div>

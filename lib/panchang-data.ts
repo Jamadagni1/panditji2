@@ -39,9 +39,6 @@ export const MUHURT_ACTIVITIES: { key: MuhurtActivityKey; label: string }[] = [
 // Entries keyed by YYYY-MM-DD override the computed values for that date.
 export const CUSTOM_PANCHANG_OVERRIDES: Record<string, Partial<PanchangData>> = {};
 
-export const HINDI_DAYS = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
-export const HINDI_MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
-
 export const TITHIS = [
     "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी",
     "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा / अमावस्या"
@@ -133,12 +130,8 @@ export function formatISODate(dateObj: Date): string {
     return `${y}-${m}-${d}`;
 }
 
-export function formatHindiDate(dateObj: Date): string {
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    const monthName = HINDI_MONTHS[dateObj.getMonth()];
-    const year = dateObj.getFullYear();
-    const weekDay = HINDI_DAYS[dateObj.getDay()];
-    return `${day} ${monthName} ${year}, ${weekDay}`;
+export function formatLongDate(dateObj: Date, locale: string): string {
+    return new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(dateObj);
 }
 
 export function computePanchangData(dateObj: Date): PanchangData {

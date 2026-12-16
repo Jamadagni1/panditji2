@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
 import { CLOSE_MENU_EVENT, sectionLinkProps } from "@/lib/utils";
-import type { Lang } from "@/lib/translations";
+import { LANGS, langInfo } from "@/lib/i18n/config";
 
 const MORE_ITEMS = [
     { href: "/naamin", icon: "fas fa-baby", id: "more_naamin", fallback: "नामकरण सेवा (Naamin)" },
@@ -19,13 +19,8 @@ const MORE_ITEMS = [
     { href: "/anubhav", icon: "fas fa-spa", id: "more_anubhav", fallback: "वैदिक अनुभव केंद्र" }
 ];
 
-const LANG_OPTIONS: { code: Lang; label: string }[] = [
-    { code: "hi", label: "हिन्दी" },
-    { code: "en", label: "English" }
-];
-
 export default function Navbar() {
-    const { lang, setLang, t } = useLang();
+    const { lang, setLang, t, tr } = useLang();
     const [menuOpen, setMenuOpen] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
@@ -65,7 +60,7 @@ export default function Navbar() {
                 <button
                     type="button"
                     className="mobile-menu"
-                    aria-label="मेनू"
+                    aria-label={tr("मेनू")}
                     aria-expanded={menuOpen}
                     aria-controls="navMenu"
                     onClick={() => setMenuOpen((o) => !o)}
@@ -130,21 +125,22 @@ export default function Navbar() {
                                 onClick={() => setLangOpen((o) => !o)}
                             >
                                 <i className="fas fa-globe"></i>
-                                <span>{lang === "hi" ? "हिन्दी" : "English"}</span>
+                                <span>{langInfo(lang).name}</span>
                                 <i className="fas fa-chevron-down"></i>
                             </button>
                             <ul className={`lang-dropdown${langOpen ? " active" : ""}`} id="langDropdown">
-                                {LANG_OPTIONS.map((opt) => (
+                                {LANGS.map((opt) => (
                                     <li key={opt.code}>
                                         <button
                                             type="button"
+                                            lang={opt.code}
                                             aria-pressed={lang === opt.code}
                                             onClick={() => {
                                                 setLang(opt.code);
                                                 setLangOpen(false);
                                             }}
                                         >
-                                            {opt.label}
+                                            {opt.name}
                                         </button>
                                     </li>
                                 ))}

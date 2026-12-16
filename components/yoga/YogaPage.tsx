@@ -1,11 +1,13 @@
 "use client";
 import { FormEvent, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
+import { useLang } from "@/lib/lang";
 import Reveal from "@/components/Reveal";
 import SubNavbar from "@/components/SubNavbar";
 import SiteImage from "@/components/gallery/SiteImage";
 import { useDialog } from "@/components/gallery/useDialog";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
+import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 
 type Category = "fitness" | "traditional" | "healing";
 type Filter = "all" | Category;
@@ -187,11 +189,37 @@ function openWhatsApp(message: string) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 }
 
-function bookYogaWhatsApp(styleTitle: string) {
-    openWhatsApp(`नमस्ते! मुझे *${styleTitle}* की पर्सनल डेमो क्लास बुक करनी है।`);
+/** English names of the option values, for the team summary under a translated message. */
+const ENGLISH: Record<string, string> = {
+    "हॉट योग (Hot Yoga)": "Hot Yoga",
+    "पारंपरिक हठ योग": "Traditional Hatha Yoga",
+    "ध्यान एवं प्राणायाम": "Meditation & Pranayama",
+    "थेरेप्यूटिक (चिकित्सा) योग": "Therapeutic Yoga",
+    "योग निद्रा (Yogic Sleep)": "Yoga Nidra",
+    "योग निद्रा (Deep Relaxation)": "Yoga Nidra (Deep Relaxation)",
+    "अष्टांग एवं पावर योग": "Ashtanga & Power Yoga",
+    "सूर्य नमस्कार एवं प्रातः साधना": "Surya Namaskar & Morning Practice",
+    "गर्भावस्था (Prenatal) एवं महिला योग": "Prenatal & Women's Yoga",
+    "ऑनलाइन लाइव (1-on-1)": "Online live (1-on-1)",
+    "घर पर विज़िट (Home Visit)": "Home visit",
+    "ग्रुप बैच": "Group batch",
+    "सुबह 06:00 - 08:00 AM": "Morning 06:00 - 08:00 AM",
+    "सुबह 08:00 - 10:00 AM": "Morning 08:00 - 10:00 AM",
+    "शाम 05:00 - 07:00 PM": "Evening 05:00 - 07:00 PM",
+    "रात्रि 07:00 - 09:00 PM": "Night 07:00 - 09:00 PM"
+};
+
+const withSummary = (message: string, lang: Lang, summary: string) =>
+    lang === "en" ? message : `${message}\n\n[English] ${summary}`;
+
+function bookYogaWhatsApp(styleTitle: string, lang: Lang, tr: Tr) {
+    const message = tr("नमस्ते! मुझे *{style}* की पर्सनल डेमो क्लास बुक करनी है।", { style: tr(styleTitle) });
+    openWhatsApp(withSummary(message, lang, `Demo class request: ${ENGLISH[styleTitle] ?? styleTitle}`));
 }
 
 export default function YogaPage() {
+    const { lang, tr } = useLang();
+    const rating = (value: number) => new Intl.NumberFormat(localeOf(lang), { minimumFractionDigits: 1 }).format(value);
     const [filter, setFilter] = useState<Filter>("all");
     const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
     const [userName, setUserName] = useState("");
@@ -217,53 +245,59 @@ export default function YogaPage() {
             return;
         }
         setNameError("");
-        openWhatsApp(
-            `नमस्ते! मुझे पर्सनल योग क्लास बुक करनी है:\n• नाम: ${name}\n• योग विधा: ${style}\n• माध्यम: ${mode}\n• पसंदीदा समय: ${time}`
-        );
+        const message = [
+            tr("नमस्ते! मुझे पर्सनल योग क्लास बुक करनी है:"),
+            `• ${tr("नाम")}: ${name}`,
+            `• ${tr("योग विधा")}: ${tr(style)}`,
+            `• ${tr("माध्यम")}: ${tr(mode)}`,
+            `• ${tr("पसंदीदा समय")}: ${tr(time)}`
+        ].join("\n");
+        const summary = `Personal yoga class request. Name: ${name}; Style: ${ENGLISH[style]}; Mode: ${ENGLISH[mode]}; Preferred time: ${ENGLISH[time]}`;
+        openWhatsApp(withSummary(message, lang, summary));
     };
 
     return (
         <div className="yoga-page">
             <Reveal />
             <SubNavbar>
-                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> गैलरी</Link></li>
-                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i> पूजा टूल्स</Link></li>
-                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i>{" "}{tr("गैलरी")}</Link></li>
+                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i>{" "}{tr("पूजा टूल्स")}</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i>{" "}{tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
             {/* HERO SECTION */}
             <section className="section" style={{ paddingTop: "145px", paddingBottom: "40px" }}>
                 <div className="container">
                     <div className="section-header">
-                        <h1 className="section-title">पर्सनल <span style={{ color: "#4ade80" }}>योग एवं ध्यान</span> केंद्र</h1>
-                        <p className="section-subtitle">शास्त्रीय हठ योग, हॉट योग (Hot Yoga), प्राणायाम, योग निद्रा और चिकित्सा योग — प्रमाणित योगाचार्यों के मार्गदर्शन में घर पर या ऑनलाइन लाइव सत्र।</p>
+                        <h1 className="section-title">{tr("पर्सनल")}{" "}<span style={{ color: "#4ade80" }}>{tr("योग एवं ध्यान")}</span>{" "}{tr("केंद्र")}</h1>
+                        <p className="section-subtitle">{tr("शास्त्रीय हठ योग, हॉट योग (Hot Yoga), प्राणायाम, योग निद्रा और चिकित्सा योग — प्रमाणित योगाचार्यों के मार्गदर्शन में घर पर या ऑनलाइन लाइव सत्र।")}</p>
 
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "1.5rem" }}>
                             <a href="#yogaBookingSection" className="book-btn shimmer" style={{ textDecoration: "none", padding: "0.95rem 2rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}>
-                                <i className="fas fa-calendar-check"></i> निःशुल्क ट्रायल क्लास बुक करें
+                                <i className="fas fa-calendar-check"></i>{" "}{tr("निःशुल्क ट्रायल क्लास बुक करें")}
                             </a>
                             <a href="#yogaProgramsSection" className="yoga-detail-btn" style={{ textDecoration: "none", padding: "0.95rem 1.8rem" }}>
-                                <i className="fas fa-spa"></i> सभी योग प्रकार देखें
+                                <i className="fas fa-spa"></i>{" "}{tr("सभी योग प्रकार देखें")}
                             </a>
                         </div>
                     </div>
 
                     <div className="yoga-stats-bar">
                         <div className="yoga-stat-card">
-                            <h3>8+ विधाएँ</h3>
-                            <p>हठ, हॉट योग, अष्टांग, चिकित्सा व योग निद्रा</p>
+                            <h3>{tr("8+ विधाएँ")}</h3>
+                            <p>{tr("हठ, हॉट योग, अष्टांग, चिकित्सा व योग निद्रा")}</p>
                         </div>
                         <div className="yoga-stat-card">
-                            <h3>1-on-1 ध्यान</h3>
-                            <p>आपके शरीर और स्वास्थ्य के अनुसार अभ्यास</p>
+                            <h3>{tr("1-on-1 ध्यान")}</h3>
+                            <p>{tr("आपके शरीर और स्वास्थ्य के अनुसार अभ्यास")}</p>
                         </div>
                         <div className="yoga-stat-card">
-                            <h3>घर / ऑनलाइन</h3>
-                            <p>सुबह 5:30 से रात 9:00 तक लचीला समय</p>
+                            <h3>{tr("घर / ऑनलाइन")}</h3>
+                            <p>{tr("सुबह 5:30 से रात 9:00 तक लचीला समय")}</p>
                         </div>
                         <div className="yoga-stat-card">
-                            <h3>YCB प्रमाणित</h3>
-                            <p>अनुभवी एवं शास्त्रीय योग प्रशिक्षक</p>
+                            <h3>{tr("YCB प्रमाणित")}</h3>
+                            <p>{tr("अनुभवी एवं शास्त्रीय योग प्रशिक्षक")}</p>
                         </div>
                     </div>
                 </div>
@@ -272,7 +306,7 @@ export default function YogaPage() {
             {/* ALL YOGA STYLES SECTION */}
             <section id="yogaProgramsSection" className="section" style={{ paddingTop: "15px" }}>
                 <div className="container">
-                    <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid #4ade80", paddingLeft: "15px" }}>विभिन्न योग विधाएँ एवं अभ्यास</h2>
+                    <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid #4ade80", paddingLeft: "15px" }}>{tr("विभिन्न योग विधाएँ एवं अभ्यास")}</h2>
 
                     <div className="yoga-filter-bar">
                         {FILTERS.map((f) => (
@@ -283,7 +317,7 @@ export default function YogaPage() {
                                 aria-pressed={filter === f.key}
                                 onClick={() => setFilter(f.key)}
                             >
-                                {f.label}
+                                {tr(f.label)}
                             </button>
                         ))}
                     </div>
@@ -294,17 +328,17 @@ export default function YogaPage() {
                                 <div className="yoga-img-wrap">
                                     <SiteImage
                                         imgKey={item.imgKey}
-                                        alt={item.title}
+                                        alt={tr(item.title)}
                                         fallback={item.fallbackUrl}
                                     />
-                                    <span className={`yoga-badge${item.isHot ? " hot-badge" : ""}`}>{item.isHot && <i className="fas fa-fire-flame-curved"></i>} {item.badge}</span>
+                                    <span className={`yoga-badge${item.isHot ? " hot-badge" : ""}`}>{item.isHot && <i className="fas fa-fire-flame-curved"></i>} {tr(item.badge)}</span>
                                 </div>
                                 <div className="yoga-card-body">
-                                    <h3 style={{ fontSize: "1.42rem", marginBottom: "10px", color: item.isHot ? "#fb923c" : "#4ade80" }}>{item.title}</h3>
-                                    <p style={{ color: "#cbd5e1", marginBottom: "14px", lineHeight: 1.65 }}>{item.desc}</p>
+                                    <h3 style={{ fontSize: "1.42rem", marginBottom: "10px", color: item.isHot ? "#fb923c" : "#4ade80" }}>{tr(item.title)}</h3>
+                                    <p style={{ color: "#cbd5e1", marginBottom: "14px", lineHeight: 1.65 }}>{tr(item.desc)}</p>
                                     <ul className="yoga-benefits-list">
                                         {item.benefits.map((b) => (
-                                            <li key={b}><i className="fas fa-check-circle"></i>{b}</li>
+                                            <li key={b}><i className="fas fa-check-circle"></i>{tr(b)}</li>
                                         ))}
                                     </ul>
                                     <div className="yoga-btn-group">
@@ -318,12 +352,12 @@ export default function YogaPage() {
                                                 background: item.isHot ? "linear-gradient(135deg, #ea580c, #fb923c)" : "linear-gradient(135deg, #16a34a, #4ade80)",
                                                 color: "#07140d"
                                             }}
-                                            onClick={() => bookYogaWhatsApp(item.title)}
+                                            onClick={() => bookYogaWhatsApp(item.title, lang, tr)}
                                         >
-                                            <i className="fab fa-whatsapp"></i> डेमो बुक करें
+                                            <i className="fab fa-whatsapp"></i>{" "}{tr("डेमो बुक करें")}
                                         </button>
                                         <button type="button" className="yoga-detail-btn" onClick={() => setDetail({ id: item.id, open: true })}>
-                                            <i className="fas fa-info-circle"></i> विवरण
+                                            <i className="fas fa-info-circle"></i>{" "}{tr("विवरण")}
                                         </button>
                                     </div>
                                 </div>
@@ -334,28 +368,28 @@ export default function YogaPage() {
                     {/* HOT YOGA SPECIAL FEATURE SPOTLIGHT */}
                     <div className="hot-yoga-spotlight">
                         <div>
-                            <SiteImage imgKey="yoga_hot" alt="Hot Yoga Practice" fallback={HOT_YOGA.fallbackUrl} />
+                            <SiteImage imgKey="yoga_hot" alt={tr("Hot Yoga Practice")} fallback={HOT_YOGA.fallbackUrl} />
                         </div>
                         <div>
                             <span style={{ display: "inline-block", padding: "5px 14px", borderRadius: "999px", background: "rgba(251, 146, 60, 0.2)", color: "#fb923c", fontWeight: 800, fontSize: "0.82rem", marginBottom: "10px" }}>
-                                <i className="fas fa-fire"></i> विशेष आकर्षण • HOT YOGA
+                                <i className="fas fa-fire"></i>{" "}{tr("विशेष आकर्षण • HOT YOGA")}
                             </span>
-                            <h2 style={{ color: "#fb923c", fontSize: "1.9rem", marginBottom: "12px" }}>हॉट योग (Hot Yoga) — गहन डिटॉक्स व लचीलापन</h2>
+                            <h2 style={{ color: "#fb923c", fontSize: "1.9rem", marginBottom: "12px" }}>{tr("हॉट योग (Hot Yoga) — गहन डिटॉक्स व लचीलापन")}</h2>
                             <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "14px" }}>
-                                नियंत्रित गर्म वातावरण में किए जाने वाले विशेष आसनों का क्रम, जो मांसपेशियों की जकड़न को तेज़ी से खोलता है, पसीने के माध्यम से शरीर का प्राकृतिक डिटॉक्स करता है और कैलोरी बर्न व सहनशक्ति (Stamina) को बढ़ाता है।
+                                {tr("नियंत्रित गर्म वातावरण में किए जाने वाले विशेष आसनों का क्रम, जो मांसपेशियों की जकड़न को तेज़ी से खोलता है, पसीने के माध्यम से शरीर का प्राकृतिक डिटॉक्स करता है और कैलोरी बर्न व सहनशक्ति (Stamina) को बढ़ाता है।")}
                             </p>
                             <ul className="yoga-benefits-list">
-                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> मांसपेशियों का गहरा लचीलापन और जोड़ों की जकड़न में राहत</li>
-                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> तेज़ मेटाबॉलिज़्म, वजन नियंत्रण और हृदय-श्वसन क्षमता में सुधार</li>
-                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i> प्रशिक्षित योगाचार्य की निगरानी में सुरक्षित श्वास व हाइड्रेशन गाइड</li>
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i>{" "}{tr("मांसपेशियों का गहरा लचीलापन और जोड़ों की जकड़न में राहत")}</li>
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i>{" "}{tr("तेज़ मेटाबॉलिज़्म, वजन नियंत्रण और हृदय-श्वसन क्षमता में सुधार")}</li>
+                                <li><i className="fas fa-fire-alt" style={{ color: "#fb923c" }}></i>{" "}{tr("प्रशिक्षित योगाचार्य की निगरानी में सुरक्षित श्वास व हाइड्रेशन गाइड")}</li>
                             </ul>
                             <button
                                 type="button"
                                 className="book-btn shimmer"
                                 style={{ padding: "0.95rem 1.8rem", background: "linear-gradient(135deg, #ea580c, #fb923c)" }}
-                                onClick={() => bookYogaWhatsApp("हॉट योग (Hot Yoga)")}
+                                onClick={() => bookYogaWhatsApp(HOT_YOGA.title, lang, tr)}
                             >
-                                <i className="fab fa-whatsapp"></i> हॉट योग सत्र बुक करें
+                                <i className="fab fa-whatsapp"></i>{" "}{tr("हॉट योग सत्र बुक करें")}
                             </button>
                         </div>
                     </div>
@@ -366,21 +400,21 @@ export default function YogaPage() {
             <section className="section" style={{ background: "rgba(255,255,255,0.02)" }}>
                 <div className="container">
                     <h2 style={{ color: "white", marginBottom: "2.5rem", textAlign: "center", fontSize: "2.3rem" }}>
-                        हमारे प्रमाणित <span style={{ color: "#4ade80" }}>योगाचार्य</span>
+                        {tr("हमारे प्रमाणित")}{" "}<span style={{ color: "#4ade80" }}>{tr("योगाचार्य")}</span>
                     </h2>
 
                     <div className="pandits-grid">
                         <div className="pandit-card">
                             <div className="pandit-avatar" style={{ background: "linear-gradient(135deg, #16a34a, #4ade80)" }}><i className="fas fa-person-praying"></i></div>
                             <h3>आचार्य पतंजलि</h3>
-                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i> <span>5.0</span></div>
-                            <p>15+ वर्ष का अनुभव। पारंपरिक हठ योग, हॉट योग और अष्टांग योग विशेषज्ञ। आयुष मंत्रालय (YCB) से प्रमाणित।</p>
+                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i> <span>{rating(5)}</span></div>
+                            <p>{tr("15+ वर्ष का अनुभव। पारंपरिक हठ योग, हॉट योग और अष्टांग योग विशेषज्ञ। आयुष मंत्रालय (YCB) से प्रमाणित।")}</p>
                         </div>
                         <div className="pandit-card">
                             <div className="pandit-avatar" style={{ background: "linear-gradient(135deg, #16a34a, #4ade80)" }}><i className="fas fa-spa"></i></div>
                             <h3>योगिनी सौम्या</h3>
-                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star-half-alt"></i> <span>4.9</span></div>
-                            <p>चिकित्सा योग, योग निद्रा, गर्भावस्था (Prenatal) योग और तनाव प्रबंधन में विशेष योग्यता।</p>
+                            <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star-half-alt"></i> <span>{rating(4.9)}</span></div>
+                            <p>{tr("चिकित्सा योग, योग निद्रा, गर्भावस्था (Prenatal) योग और तनाव प्रबंधन में विशेष योग्यता।")}</p>
                         </div>
                     </div>
                 </div>
@@ -390,18 +424,18 @@ export default function YogaPage() {
             <section id="yogaBookingSection" className="section" style={{ paddingTop: "30px" }}>
                 <div className="container">
                     <div className="yoga-booking-panel">
-                        <h2 style={{ color: "#4ade80", fontSize: "1.85rem", marginBottom: "8px" }}><i className="fas fa-leaf"></i> अपनी पर्सनल योग क्लास शेड्यूल करें</h2>
-                        <p style={{ color: "#cbd5e1" }}>अपना लक्ष्य और पसंदीदा समय चुनें — हमारे योगाचार्य आपसे संपर्क कर निःशुल्क डेमो सत्र तय करेंगे।</p>
+                        <h2 style={{ color: "#4ade80", fontSize: "1.85rem", marginBottom: "8px" }}><i className="fas fa-leaf"></i>{" "}{tr("अपनी पर्सनल योग क्लास शेड्यूल करें")}</h2>
+                        <p style={{ color: "#cbd5e1" }}>{tr("अपना लक्ष्य और पसंदीदा समय चुनें — हमारे योगाचार्य आपसे संपर्क कर निःशुल्क डेमो सत्र तय करेंगे।")}</p>
 
                         <form noValidate onSubmit={submitBookingForm}>
                         <div className="yoga-form-grid">
                             <div>
-                                <label htmlFor="yogaUserName" style={{ color: "#4ade80", fontWeight: 600 }}>आपका नाम</label>
+                                <label htmlFor="yogaUserName" style={{ color: "#4ade80", fontWeight: 600 }}>{tr("आपका नाम")}</label>
                                 <input
                                     type="text"
                                     id="yogaUserName"
                                     className="yoga-input"
-                                    placeholder="अपना नाम लिखें"
+                                    placeholder={tr("अपना नाम लिखें")}
                                     autoComplete="name"
                                     maxLength={80}
                                     aria-required="true"
@@ -414,29 +448,29 @@ export default function YogaPage() {
                                         if (nameError) setNameError("");
                                     }}
                                 />
-                                {nameError && <p id="yogaNameError" role="alert" className="yoga-field-error">{nameError}</p>}
+                                {nameError && <p id="yogaNameError" role="alert" className="yoga-field-error">{tr(nameError)}</p>}
                             </div>
                             <div>
-                                <label htmlFor="yogaStyleSelect" style={{ color: "#4ade80", fontWeight: 600 }}>योग विधा चुनें</label>
+                                <label htmlFor="yogaStyleSelect" style={{ color: "#4ade80", fontWeight: 600 }}>{tr("योग विधा चुनें")}</label>
                                 <select id="yogaStyleSelect" className="yoga-input" value={style} onChange={(e) => setStyle(e.target.value)}>
                                     {STYLE_OPTIONS.map((o) => (
-                                        <option key={o} value={o}>{o}</option>
+                                        <option key={o} value={o}>{tr(o)}</option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="yogaModeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>कक्षा का माध्यम</label>
+                                <label htmlFor="yogaModeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>{tr("कक्षा का माध्यम")}</label>
                                 <select id="yogaModeSelect" className="yoga-input" value={mode} onChange={(e) => setMode(e.target.value)}>
                                     {MODE_OPTIONS.map((o) => (
-                                        <option key={o} value={o}>{o}</option>
+                                        <option key={o} value={o}>{tr(o)}</option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="yogaTimeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>पसंदीदा समय</label>
+                                <label htmlFor="yogaTimeSelect" style={{ color: "#4ade80", fontWeight: 600 }}>{tr("पसंदीदा समय")}</label>
                                 <select id="yogaTimeSelect" className="yoga-input" value={time} onChange={(e) => setTime(e.target.value)}>
                                     {TIME_OPTIONS.map((o) => (
-                                        <option key={o} value={o}>{o}</option>
+                                        <option key={o} value={o}>{tr(o)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -448,7 +482,7 @@ export default function YogaPage() {
                                 className="book-btn shimmer"
                                 style={{ padding: "1.05rem 2.4rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}
                             >
-                                <i className="fab fa-whatsapp"></i> WhatsApp पर डेमो बुक करें
+                                <i className="fab fa-whatsapp"></i>{" "}{tr("WhatsApp पर डेमो बुक करें")}
                             </button>
                         </div>
                         </form>
@@ -466,29 +500,29 @@ export default function YogaPage() {
                     aria-labelledby="yogaModalTitle"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <button type="button" className="yoga-modal-close" onClick={closeDetail} aria-label="बंद करें">&times;</button>
+                    <button type="button" className="yoga-modal-close" onClick={closeDetail} aria-label={tr("बंद करें")}>&times;</button>
                     <div id="yogaModalBody">
                         {activeItem && (
                             <>
-                                <span style={{ display: "inline-block", padding: "4px 12px", borderRadius: "999px", background: "rgba(74,222,128,0.15)", color: "#4ade80", fontWeight: 700, fontSize: "0.82rem", marginBottom: "10px" }}>{activeItem.badge}</span>
-                                <h2 id="yogaModalTitle" style={{ color: "#4ade80", fontSize: "1.65rem", marginBottom: "10px" }}>{activeItem.title}</h2>
-                                <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1rem" }}>{activeItem.desc}</p>
-                                <h4 style={{ color: "#4ade80", marginBottom: "6px" }}><i className="fas fa-heart"></i> प्रमुख लाभ:</h4>
+                                <span style={{ display: "inline-block", padding: "4px 12px", borderRadius: "999px", background: "rgba(74,222,128,0.15)", color: "#4ade80", fontWeight: 700, fontSize: "0.82rem", marginBottom: "10px" }}>{tr(activeItem.badge)}</span>
+                                <h2 id="yogaModalTitle" style={{ color: "#4ade80", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(activeItem.title)}</h2>
+                                <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1rem" }}>{tr(activeItem.desc)}</p>
+                                <h4 style={{ color: "#4ade80", marginBottom: "6px" }}><i className="fas fa-heart"></i>{" "}{tr("प्रमुख लाभ:")}</h4>
                                 <ul style={{ color: "#cbd5e1", lineHeight: 1.85, paddingLeft: "20px", marginBottom: "1rem" }}>
                                     {activeItem.benefits.map((b) => (
-                                        <li key={b}>{b}</li>
+                                        <li key={b}>{tr(b)}</li>
                                     ))}
                                 </ul>
                                 <p style={{ padding: "12px 14px", borderRadius: "12px", background: "rgba(74, 222, 128, 0.1)", borderLeft: "4px solid #4ade80", marginBottom: "1.4rem" }}>
-                                    <strong style={{ color: "#4ade80" }}>प्रमुख आसन एवं अभ्यास:</strong> {activeItem.asanas}
+                                    <strong style={{ color: "#4ade80" }}>{tr("प्रमुख आसन एवं अभ्यास:")}</strong> {tr(activeItem.asanas)}
                                 </p>
                                 <button
                                     type="button"
                                     className="book-btn shimmer"
                                     style={{ width: "100%", padding: "0.95rem", background: "linear-gradient(135deg, #16a34a, #4ade80)", color: "#06140c" }}
-                                    onClick={() => bookYogaWhatsApp(activeItem.title)}
+                                    onClick={() => bookYogaWhatsApp(activeItem.title, lang, tr)}
                                 >
-                                    <i className="fab fa-whatsapp"></i> इस योग सत्र के लिए डेमो बुक करें
+                                    <i className="fab fa-whatsapp"></i>{" "}{tr("इस योग सत्र के लिए डेमो बुक करें")}
                                 </button>
                             </>
                         )}

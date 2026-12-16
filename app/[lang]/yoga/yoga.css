@@ -1,0 +1,309 @@
+.yoga-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.yoga-stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 16px;
+    padding: 1.1rem;
+    text-align: center;
+    backdrop-filter: blur(12px);
+}
+
+.yoga-stat-card h3 {
+    color: #4ade80;
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.yoga-stat-card p {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+}
+
+.yoga-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 2.2rem;
+}
+
+.yoga-filter-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.yoga-filter-btn.active,
+.yoga-filter-btn:hover {
+    background: linear-gradient(135deg, #16a34a, #4ade80);
+    border-color: #4ade80;
+    color: #0b1610;
+    font-weight: 700;
+}
+
+.yoga-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 2rem;
+}
+
+.yoga-program-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: start;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.yoga-program-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(74, 222, 128, 0.55);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.yoga-program-card.hot-yoga-highlight {
+    border-color: rgba(251, 146, 60, 0.55);
+    background: linear-gradient(180deg, rgba(251, 146, 60, 0.08), rgba(255, 255, 255, 0.04));
+}
+
+.yoga-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 225px;
+    overflow: hidden;
+    background: #141c18;
+}
+
+.yoga-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.yoga-program-card:hover .yoga-img-wrap img {
+    transform: scale(1.05);
+}
+
+.yoga-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: rgba(12, 22, 16, 0.85);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    backdrop-filter: blur(6px);
+}
+
+.yoga-badge.hot-badge {
+    color: #fb923c;
+    border-color: rgba(251, 146, 60, 0.6);
+}
+
+.yoga-card-body {
+    padding: 1.7rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.yoga-benefits-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.3rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+}
+
+.yoga-benefits-list li i {
+    color: #4ade80;
+    margin-inline-end: 7px;
+}
+
+.yoga-btn-group {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.yoga-detail-btn {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    background: rgba(74, 222, 128, 0.1);
+    color: #4ade80;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.yoga-detail-btn:hover {
+    background: rgba(74, 222, 128, 0.22);
+}
+
+/* Hot Yoga Special Spotlight */
+.hot-yoga-spotlight {
+    margin-top: 3rem;
+    padding: 2.2rem;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(234, 88, 12, 0.16), rgba(251, 191, 36, 0.08));
+    border: 1px solid rgba(251, 146, 60, 0.45);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 2rem;
+    align-items: center;
+}
+
+.hot-yoga-spotlight img {
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+    border-radius: 18px;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+}
+
+/* Booking Form Box */
+.yoga-booking-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    border-radius: 22px;
+    padding: 2.2rem;
+    margin-top: 1.5rem;
+}
+
+.yoga-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.yoga-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(14, 20, 18, 0.9);
+    color: #fff;
+    font-size: 0.95rem;
+    margin-top: 6px;
+}
+
+/* Modal */
+.yoga-modal {
+    display: flex;
+    position: fixed;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    inset: 0;
+    background: rgba(6, 12, 9, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    padding: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.yoga-modal.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.yoga-modal.open .yoga-modal-card {
+    transform: none;
+}
+
+.yoga-modal-card {
+    width: 100%;
+    max-width: 660px;
+    background: #101b16;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    border-radius: 22px;
+    padding: 2rem;
+    color: #fff;
+    max-height: 88vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(16px) scale(0.97);
+    transition: transform 0.3s ease;
+}
+
+.yoga-modal-close {
+    float: right;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/* Focus, validation, responsive and motion tweaks (scoped under .yoga-page where the element is page-level) */
+.yoga-page :focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 3px;
+}
+
+.yoga-field-error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+.yoga-modal-close:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.hot-yoga-spotlight > div,
+.yoga-program-card {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .yoga-input { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+    .yoga-modal { padding: 1rem; }
+    .yoga-modal-card,
+    .yoga-booking-panel { padding: 1.4rem 1.1rem; }
+    .hot-yoga-spotlight { padding: 1.4rem 1.1rem; }
+    .yoga-filter-btn { font-size: 0.85rem; padding: 8px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yoga-modal,
+    .yoga-modal-card { transition: none; }
+}

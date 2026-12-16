@@ -29,7 +29,7 @@ html {
 }
 
 body {
-    font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Inter', var(--script-font, 'Noto Sans Devanagari'), 'Noto Sans Devanagari', sans-serif;
     background: var(--dark);
     color: #e2e8f0;
     overflow-x: hidden;
@@ -224,7 +224,7 @@ body {
 .dropdown-content a:hover, .lang-dropdown li:hover {
     background: var(--glass);
     color: white;
-    padding-left: 25px;
+    padding-inline-start: 25px;
 }
 
 .lang-dropdown button {
@@ -346,7 +346,7 @@ body {
     border: 1px solid var(--glass-border);
     border-radius: 20px;
     padding: 1.5rem 1.25rem;
-    text-align: left;
+    text-align: start;
     height: auto;
     min-height: 0;
     align-self: start;
@@ -699,7 +699,7 @@ body {
 
 .footer-links ul li a:hover {
     color: var(--gold);
-    padding-left: 8px;
+    padding-inline-start: 8px;
 }
 
 .footer-contact p {
@@ -770,7 +770,7 @@ body {
 }
 
 .address-container input {
-    padding-right: 55px !important;
+    padding-inline-end: 55px !important;
 }
 
 .locate-me-btn {
@@ -912,12 +912,12 @@ body {
         background: transparent;
         border: none;
         box-shadow: none;
-        padding-left: 1.5rem;
+        padding-inline-start: 1.5rem;
         margin-top: 10px;
     }
-    .lang-item { margin-left: 0; margin-top: 1rem; width: 100%; }
+    .lang-item { margin-inline-start: 0; margin-top: 1rem; width: 100%; }
 
-    .location-selector { margin-left: auto; margin-right: 15px; padding: 6px 12px; }
+    .location-selector { margin-inline-start: auto; margin-inline-end: 15px; padding: 6px 12px; }
     .location-selector span { display: none; }
 
     .hero { min-height: auto; padding-top: 120px; padding-bottom: 60px; }
@@ -980,7 +980,7 @@ body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    text-align: left;
+    text-align: start;
     height: auto !important;
     align-self: start;
 }
@@ -1351,7 +1351,7 @@ select.demo-input {
     box-sizing: border-box;
     width: 100%;
     min-height: 46px;
-    padding-right: 40px !important;
+    padding-inline-end: 40px !important;
     cursor: pointer;
     font-family: inherit;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FDCB6E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") !important;
@@ -1373,4 +1373,10 @@ select.demo-input option {
     outline: none;
     border-color: var(--gold);
     box-shadow: 0 0 0 3px rgba(253, 203, 110, 0.18);
+}
+
+/* 14 languages do not fit on screen at once. */
+.lang-dropdown {
+    max-height: 60vh;
+    overflow-y: auto;
 }

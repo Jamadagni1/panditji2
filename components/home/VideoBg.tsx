@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/lang";
 
 export default function VideoBg() {
+    const { tr } = useLang();
     const videoRef = useRef<HTMLVideoElement>(null);
     const [muted, setMuted] = useState(true);
 
@@ -39,8 +41,8 @@ export default function VideoBg() {
                 type="button"
                 className="mute-btn"
                 onClick={toggle}
-                title="आवाज़ चालू/बंद करें"
-                aria-label={muted ? "आवाज़ चालू करें" : "आवाज़ बंद करें"}
+                title={tr("आवाज़ चालू/बंद करें")}
+                aria-label={tr(muted ? "आवाज़ चालू करें" : "आवाज़ बंद करें")}
             >
                 <i className={muted ? "fas fa-volume-mute" : "fas fa-volume-up"}></i>
             </button>

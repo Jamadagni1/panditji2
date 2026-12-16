@@ -1,7 +1,9 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
 import Reveal from "@/components/Reveal";
 import SubNavbar from "@/components/SubNavbar";
+import { useLang } from "@/lib/lang";
+import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import SiteImage from "@/components/gallery/SiteImage";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
 
@@ -98,42 +100,52 @@ const SAMAGRI_ITEMS = [
     }
 ];
 
-function orderSamagri(itemName: string, price: string) {
-    const msg = `नमस्ते! मुझे "${itemName}" (₹ ${price}) ऑर्डर करनी है। कृपया उपलब्धता बताएं।`;
+const formatPrice = (lang: Lang, price: string) => new Intl.NumberFormat(localeOf(lang)).format(Number(price.replace(/,/g, "")));
+
+function orderSamagri(tr: Tr, lang: Lang, item: (typeof SAMAGRI_ITEMS)[number]) {
+    let msg = tr('नमस्ते! मुझे "{item}" (₹ {price}) ऑर्डर करनी है। कृपया उपलब्धता बताएं।', {
+        item: tr(item.name),
+        price: formatPrice(lang, item.price)
+    });
+    if (lang !== "en") {
+        const kit = item.img.replace("-kit.jpg", "");
+        msg += `\n\n---\nEnglish summary: Samagri order, kit no. ${item.no} (${kit}), price INR ${item.price}. Please confirm availability.`;
+    }
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 }
 
 export default function SamagriPage() {
+    const { lang, tr } = useLang();
     return (
         <div className="samagri-page">
             <Reveal />
             <SubNavbar>
-                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> इमेज गैलरी</Link></li>
-                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+                <li><Link className="nav-link" href="/gallery"><i className="fas fa-images"></i> {tr("इमेज गैलरी")}</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> {tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
             <section className="section" style={{ paddingTop: "140px", minHeight: "100vh" }}>
                 <div className="container">
                     <div className="section-header">
-                        <h1 className="section-title">शुद्ध <span style={{ color: "var(--accent)" }}>पूजा सामग्री</span></h1>
-                        <p className="section-subtitle">बाज़ार की मिलावट से दूर, वैदिक ग्रंथों के अनुसार तैयार की गई 100% शुद्ध और संपूर्ण 10 प्रकार की पूजा सामग्री किट्स सीधे आपके घर।</p>
+                        <h1 className="section-title">{tr("शुद्ध")} <span style={{ color: "var(--accent)" }}>{tr("पूजा सामग्री")}</span></h1>
+                        <p className="section-subtitle">{tr("बाज़ार की मिलावट से दूर, वैदिक ग्रंथों के अनुसार तैयार की गई 100% शुद्ध और संपूर्ण 10 प्रकार की पूजा सामग्री किट्स सीधे आपके घर।")}</p>
                     </div>
 
                     <div className="samagri-grid">
                         {SAMAGRI_ITEMS.map((item) => (
                             <div key={item.no} className="pandit-card samagri-card">
-                                <SiteImage imgKey={item.img} alt={item.alt} className="samagri-img" />
+                                <SiteImage imgKey={item.img} alt={tr(item.alt)} className="samagri-img" />
                                 <div className="samagri-body">
-                                    <span className="puja-tag">{item.tag}</span>
-                                    <h3>{`${item.no}. ${item.name}`}</h3>
-                                    <p>{item.desc}</p>
-                                    <div className="samagri-price">₹ {item.price}</div>
+                                    <span className="puja-tag">{tr(item.tag)}</span>
+                                    <h3>{`${new Intl.NumberFormat(localeOf(lang)).format(item.no)}. ${tr(item.name)}`}</h3>
+                                    <p>{tr(item.desc)}</p>
+                                    <div className="samagri-price">₹ {formatPrice(lang, item.price)}</div>
                                     <button
                                         type="button"
                                         className="book-btn shimmer samagri-btn"
-                                        onClick={() => orderSamagri(item.name, item.price)}
+                                        onClick={() => orderSamagri(tr, lang, item)}
                                     >
-                                        <i className="fab fa-whatsapp"></i> अभी ऑर्डर करें
+                                        <i className="fab fa-whatsapp"></i> {tr("अभी ऑर्डर करें")}
                                     </button>
                                 </div>
                             </div>

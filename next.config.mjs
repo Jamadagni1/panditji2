@@ -2,6 +2,8 @@
 const nextConfig = {
     reactStrictMode: true,
     poweredByHeader: false,
-    output: "standalone"
+    output: "standalone",
+    compress: true,
+    images: { formats: ["image/avif", "image/webp"] }
 };
 export default nextConfig;

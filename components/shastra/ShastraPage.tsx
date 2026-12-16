@@ -3,7 +3,8 @@ import { FormEvent, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
 import { useDialog } from "@/components/gallery/useDialog";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
-import { COURSES_DATA, SUTRA_SAMPLES, CourseCat, SutraKey } from "./shastra-data";
+import { useLang } from "@/lib/lang";
+import { COURSES_DATA, SUTRA_SAMPLES, Course, CourseCat, SutraKey } from "./shastra-data";
 
 type CourseFilter = "all" | CourseCat;
 
@@ -32,15 +33,32 @@ const COURSE_OPTIONS = [
 
 const MODE_OPTIONS = ["ऑनलाइन लाइव कक्षा", "ऑफलाइन आवासीय परिसर"];
 
+// English names for the team summary added to non-English WhatsApp messages.
+const COURSE_EN: Record<string, string> = {
+    sambhashan: "Spoken Sanskrit",
+    panini_vyakaran: "Paninian Grammar",
+    karmakanda: "Karmakanda and Priesthood",
+    jyotish: "Vedic Astrology and Panchang",
+    vedanta_gita: "Vedanta, Gita and Upanishads",
+    sahitya_kavya: "Sanskrit Literature and Poetry"
+};
+const COURSE_OPTIONS_EN = [
+    "Spoken Sanskrit",
+    "Paninian Grammar (Ashtadhyayi)",
+    "Karmakanda and Priesthood",
+    "Predictive and Siddhanta Astrology",
+    "Vedanta, Gita and Upanishads",
+    "Sanskrit Literature and Poetry",
+    "Residential Gurukul (Offline Campus)"
+];
+const MODE_OPTIONS_EN = ["Online live class", "Offline residential campus"];
+
 function openWhatsApp(message: string) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 }
 
-function enrollCourseWhatsApp(courseTitle: string) {
-    openWhatsApp(`नमस्ते! मुझे *${courseTitle}* पाठ्यक्रम में प्रवेश / निःशुल्क डेमो कक्षा की जानकारी चाहिए।`);
-}
-
 export default function ShastraPage() {
+    const { lang, tr } = useLang();
     const [courseFilter, setCourseFilter] = useState<CourseFilter>("all");
     const [sutraKey, setSutraKey] = useState<SutraKey>("maheshwara");
     const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
@@ -58,6 +76,12 @@ export default function ShastraPage() {
     const closeDetail = () => setDetail((d) => (d ? { ...d, open: false } : d));
     useDialog(detail?.open ?? false, modalRef, closeDetail);
 
+    const enrollCourseWhatsApp = (course: Course) => {
+        let message = tr("नमस्ते! मुझे *{course}* पाठ्यक्रम में प्रवेश / निःशुल्क डेमो कक्षा की जानकारी चाहिए।", { course: tr(course.title) });
+        if (lang !== "en") message += `\n\n[English] Admission / free demo enquiry: ${COURSE_EN[course.id] ?? course.id}`;
+        openWhatsApp(message);
+    };
+
     const submitAdmissionWhatsApp = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const name = studentName.trim();
@@ -67,10 +91,20 @@ export default function ShastraPage() {
             return;
         }
         setNameError("");
-        const city = studentCity.trim() || "उल्लिखित नहीं";
-        openWhatsApp(
-            `नमस्ते! मुझे संस्कृत एवं शास्त्र प्रशिक्षण के लिए आवेदन करना है:\n• नाम: ${name}\n• शहर: ${city}\n• पाठ्यक्रम: ${studentCourse}\n• माध्यम: ${studentMode}`
-        );
+        const city = studentCity.trim();
+        let message = [
+            tr("नमस्ते! मुझे संस्कृत एवं शास्त्र प्रशिक्षण के लिए आवेदन करना है:"),
+            `• ${tr("नाम")}: ${name}`,
+            `• ${tr("शहर")}: ${city || tr("उल्लिखित नहीं")}`,
+            `• ${tr("पाठ्यक्रम")}: ${tr(studentCourse)}`,
+            `• ${tr("माध्यम")}: ${tr(studentMode)}`
+        ].join("\n");
+        if (lang !== "en") {
+            const course = COURSE_OPTIONS_EN[COURSE_OPTIONS.indexOf(studentCourse)];
+            const mode = MODE_OPTIONS_EN[MODE_OPTIONS.indexOf(studentMode)];
+            message += `\n\n[English] Course application\nName: ${name}\nCity: ${city || "not given"}\nCourse: ${course}\nMode: ${mode}`;
+        }
+        openWhatsApp(message);
     };
 
     return (
@@ -82,38 +116,38 @@ export default function ShastraPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            संस्कृत एवं शास्त्र <span style={{ color: "var(--accent)" }}>प्रशिक्षण पीठ</span>
+                            {tr("संस्कृत एवं शास्त्र")} <span style={{ color: "var(--accent)" }}>{tr("प्रशिक्षण पीठ")}</span>
                         </h1>
                         <p className="section-subtitle">
-                            देवभाषा संस्कृत, पाणिनीय व्याकरण, वैदिक कर्मकांड, ज्योतिष और भारतीय दर्शन का प्रामाणिक शिक्षण — ऑनलाइन लाइव कक्षाओं एवं आवासीय गुरुकुल मार्गदर्शन के साथ।
+                            {tr("देवभाषा संस्कृत, पाणिनीय व्याकरण, वैदिक कर्मकांड, ज्योतिष और भारतीय दर्शन का प्रामाणिक शिक्षण — ऑनलाइन लाइव कक्षाओं एवं आवासीय गुरुकुल मार्गदर्शन के साथ।")}
                         </p>
 
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "1.6rem" }}>
                             <a href="#demoAdmissionSection" className="book-btn shimmer" style={{ textDecoration: "none", padding: "0.95rem 2rem" }}>
-                                <i className="fas fa-graduation-cap"></i> निःशुल्क डेमो कक्षा बुक करें
+                                <i className="fas fa-graduation-cap"></i> {tr("निःशुल्क डेमो कक्षा बुक करें")}
                             </a>
                             <a href="#coursesSection" className="syllabus-outline-btn" style={{ textDecoration: "none", padding: "0.95rem 1.8rem" }}>
-                                <i className="fas fa-layer-group"></i> सभी पाठ्यक्रम देखें
+                                <i className="fas fa-layer-group"></i> {tr("सभी पाठ्यक्रम देखें")}
                             </a>
                         </div>
                     </div>
 
                     <div className="academy-highlights">
                         <div className="highlight-pill-card">
-                            <h3>100% लाइव</h3>
-                            <p>आचार्यों के साथ सीधा संवाद व शंका समाधान</p>
+                            <h3>{tr("100% लाइव")}</h3>
+                            <p>{tr("आचार्यों के साथ सीधा संवाद व शंका समाधान")}</p>
                         </div>
                         <div className="highlight-pill-card">
-                            <h3>शून्य से शिखर</h3>
-                            <p>बिना पूर्व ज्ञान के भी सरल क्रमबद्ध शिक्षण</p>
+                            <h3>{tr("शून्य से शिखर")}</h3>
+                            <p>{tr("बिना पूर्व ज्ञान के भी सरल क्रमबद्ध शिक्षण")}</p>
                         </div>
                         <div className="highlight-pill-card">
-                            <h3>शास्त्र-प्रमाणित</h3>
-                            <p>पाणिनीय व गुरुकुल परंपरा पर आधारित पाठ्यक्रम</p>
+                            <h3>{tr("शास्त्र-प्रमाणित")}</h3>
+                            <p>{tr("पाणिनीय व गुरुकुल परंपरा पर आधारित पाठ्यक्रम")}</p>
                         </div>
                         <div className="highlight-pill-card">
-                            <h3>प्रमाण-पत्र</h3>
-                            <p>पाठ्यक्रम पूर्ण होने पर संस्थागत प्रमाण-पत्र</p>
+                            <h3>{tr("प्रमाण-पत्र")}</h3>
+                            <p>{tr("पाठ्यक्रम पूर्ण होने पर संस्थागत प्रमाण-पत्र")}</p>
                         </div>
                     </div>
                 </div>
@@ -123,7 +157,7 @@ export default function ShastraPage() {
             <section id="coursesSection" className="section" style={{ paddingTop: "10px" }}>
                 <div className="container">
                     <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
-                        प्रमुख पाठ्यक्रम (Courses)
+                        {tr("प्रमुख पाठ्यक्रम (Courses)")}
                     </h2>
 
                     <div className="course-filter-bar">
@@ -135,7 +169,7 @@ export default function ShastraPage() {
                                 aria-pressed={courseFilter === f.cat}
                                 onClick={() => setCourseFilter(f.cat)}
                             >
-                                {f.label}
+                                {tr(f.label)}
                             </button>
                         ))}
                     </div>
@@ -148,26 +182,26 @@ export default function ShastraPage() {
                                 style={{ textAlign: "left", padding: "2rem", display: "flex", flexDirection: "column" }}
                             >
                                 <div className="course-meta-tags">
-                                    <span className="course-tag"><i className="far fa-clock"></i> {course.duration}</span>
-                                    <span className="course-tag">{course.level}</span>
-                                    <span className="course-tag">{course.mode}</span>
+                                    <span className="course-tag"><i className="far fa-clock"></i> {tr(course.duration)}</span>
+                                    <span className="course-tag">{tr(course.level)}</span>
+                                    <span className="course-tag">{tr(course.mode)}</span>
                                 </div>
                                 <div className="service-icon" style={{ margin: "0 0 1.2rem 0" }}>
                                     <i className={`fas ${course.icon}`}></i>
                                 </div>
-                                <h3 style={{ color: "var(--gold)", fontSize: "1.42rem", marginBottom: "10px" }}>{course.title}</h3>
-                                <p style={{ color: "#cbd5e1", lineHeight: 1.65, marginBottom: "20px" }}>{course.desc}</p>
+                                <h3 style={{ color: "var(--gold)", fontSize: "1.42rem", marginBottom: "10px" }}>{tr(course.title)}</h3>
+                                <p style={{ color: "#cbd5e1", lineHeight: 1.65, marginBottom: "20px" }}>{tr(course.desc)}</p>
                                 <div className="course-btn-row">
                                     <button
                                         type="button"
                                         className="book-btn"
                                         style={{ padding: "0.75rem 1.3rem", fontSize: "0.92rem" }}
-                                        onClick={() => enrollCourseWhatsApp(course.title)}
+                                        onClick={() => enrollCourseWhatsApp(course)}
                                     >
-                                        <i className="fab fa-whatsapp"></i> प्रवेश लें
+                                        <i className="fab fa-whatsapp"></i> {tr("प्रवेश लें")}
                                     </button>
                                     <button type="button" className="syllabus-outline-btn" onClick={() => setDetail({ id: course.id, open: true })}>
-                                        <i className="fas fa-list-check"></i> पाठ्यक्रम देखें
+                                        <i className="fas fa-list-check"></i> {tr("पाठ्यक्रम देखें")}
                                     </button>
                                 </div>
                             </div>
@@ -180,10 +214,10 @@ export default function ShastraPage() {
             <section className="section" style={{ background: "rgba(255,255,255,0.02)", paddingTop: "40px", paddingBottom: "40px" }}>
                 <div className="container">
                     <h2 style={{ color: "white", marginBottom: "0.8rem", fontSize: "1.9rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
-                        कक्षा की एक झलक: सूत्र एवं मंत्र स्वाध्याय
+                        {tr("कक्षा की एक झलक: सूत्र एवं मंत्र स्वाध्याय")}
                     </h2>
                     <p style={{ color: "#cbd5e1", marginBottom: "1rem" }}>
-                        देखें कि हमारी कक्षाओं में व्याकरण सूत्रों और वैदिक मंत्रों को किस प्रकार सरल और वैज्ञानिक ढंग से पढ़ाया जाता है:
+                        {tr("देखें कि हमारी कक्षाओं में व्याकरण सूत्रों और वैदिक मंत्रों को किस प्रकार सरल और वैज्ञानिक ढंग से पढ़ाया जाता है:")}
                     </p>
 
                     <div className="sutra-showcase">
@@ -196,7 +230,7 @@ export default function ShastraPage() {
                                     aria-pressed={sutraKey === tab.key}
                                     onClick={() => setSutraKey(tab.key)}
                                 >
-                                    {tab.label}
+                                    {tr(tab.label)}
                                 </button>
                             ))}
                         </div>
@@ -217,20 +251,20 @@ export default function ShastraPage() {
                         }}
                     >
                         <i className="fas fa-university" style={{ fontSize: "3rem", color: "var(--gold)", marginBottom: "0.8rem" }}></i>
-                        <h2 style={{ fontSize: "2rem", color: "white", marginBottom: "0.8rem" }}>निःशुल्क डेमो कक्षा एवं परिसर प्रवेश</h2>
+                        <h2 style={{ fontSize: "2rem", color: "white", marginBottom: "0.8rem" }}>{tr("निःशुल्क डेमो कक्षा एवं परिसर प्रवेश")}</h2>
                         <p style={{ color: "#cbd5e1", fontSize: "1.08rem", lineHeight: 1.75, maxWidth: "780px", margin: "0 auto" }}>
-                            ऑनलाइन लाइव बैच या आवासीय गुरुकुल परिसर (Offline Campus) में प्रवेश लेने से पहले अपनी रुचि का विषय चुनें और हमारे आचार्यों से सीधा मार्गदर्शन प्राप्त करें।
+                            {tr("ऑनलाइन लाइव बैच या आवासीय गुरुकुल परिसर (Offline Campus) में प्रवेश लेने से पहले अपनी रुचि का विषय चुनें और हमारे आचार्यों से सीधा मार्गदर्शन प्राप्त करें।")}
                         </p>
 
                         <form noValidate onSubmit={submitAdmissionWhatsApp}>
                         <div className="demo-form-grid">
                             <div>
-                                <label htmlFor="studentName" style={{ color: "#FDCB6E", fontWeight: 600 }}>छात्र / जिज्ञासु का नाम</label>
+                                <label htmlFor="studentName" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("छात्र / जिज्ञासु का नाम")}</label>
                                 <input
                                     type="text"
                                     id="studentName"
                                     className="demo-input"
-                                    placeholder="अपना पूरा नाम लिखें"
+                                    placeholder={tr("अपना पूरा नाम लिखें")}
                                     autoComplete="name"
                                     maxLength={80}
                                     aria-required="true"
@@ -243,15 +277,15 @@ export default function ShastraPage() {
                                         if (nameError) setNameError("");
                                     }}
                                 />
-                                {nameError && <p id="studentNameError" role="alert" className="form-error">{nameError}</p>}
+                                {nameError && <p id="studentNameError" role="alert" className="form-error">{tr(nameError)}</p>}
                             </div>
                             <div>
-                                <label htmlFor="studentCity" style={{ color: "#FDCB6E", fontWeight: 600 }}>आपका शहर / राज्य</label>
+                                <label htmlFor="studentCity" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("आपका शहर / राज्य")}</label>
                                 <input
                                     type="text"
                                     id="studentCity"
                                     className="demo-input"
-                                    placeholder="जैसे: हैदराबाद / वाराणसी"
+                                    placeholder={tr("जैसे: हैदराबाद / वाराणसी")}
                                     autoComplete="address-level2"
                                     maxLength={80}
                                     value={studentCity}
@@ -259,7 +293,7 @@ export default function ShastraPage() {
                                 />
                             </div>
                             <div>
-                                <label htmlFor="studentCourse" style={{ color: "#FDCB6E", fontWeight: 600 }}>इच्छित पाठ्यक्रम</label>
+                                <label htmlFor="studentCourse" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("इच्छित पाठ्यक्रम")}</label>
                                 <select
                                     id="studentCourse"
                                     className="demo-input"
@@ -267,12 +301,12 @@ export default function ShastraPage() {
                                     onChange={(e) => setStudentCourse(e.target.value)}
                                 >
                                     {COURSE_OPTIONS.map((opt) => (
-                                        <option key={opt} value={opt}>{opt}</option>
+                                        <option key={opt} value={opt}>{tr(opt)}</option>
                                     ))}
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="studentMode" style={{ color: "#FDCB6E", fontWeight: 600 }}>शिक्षण माध्यम</label>
+                                <label htmlFor="studentMode" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("शिक्षण माध्यम")}</label>
                                 <select
                                     id="studentMode"
                                     className="demo-input"
@@ -280,7 +314,7 @@ export default function ShastraPage() {
                                     onChange={(e) => setStudentMode(e.target.value)}
                                 >
                                     {MODE_OPTIONS.map((opt) => (
-                                        <option key={opt} value={opt}>{opt}</option>
+                                        <option key={opt} value={opt}>{tr(opt)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -292,7 +326,7 @@ export default function ShastraPage() {
                                 className="book-btn shimmer"
                                 style={{ width: "auto", padding: "1.1rem 2.6rem" }}
                             >
-                                <i className="fab fa-whatsapp"></i> निःशुल्क डेमो / प्रवेश के लिए भेजें
+                                <i className="fab fa-whatsapp"></i> {tr("निःशुल्क डेमो / प्रवेश के लिए भेजें")}
                             </button>
                         </div>
                         </form>
@@ -310,33 +344,33 @@ export default function ShastraPage() {
                     aria-labelledby="syllabusModalTitle"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <button type="button" className="syllabus-close" onClick={closeDetail} aria-label="बंद करें">
+                    <button type="button" className="syllabus-close" onClick={closeDetail} aria-label={tr("बंद करें")}>
                         &times;
                     </button>
                     {modalCourse && (
                         <>
                             <div className="course-meta-tags">
-                                <span className="course-tag">{modalCourse.duration}</span>
-                                <span className="course-tag">{modalCourse.level}</span>
-                                <span className="course-tag">{modalCourse.mode}</span>
+                                <span className="course-tag">{tr(modalCourse.duration)}</span>
+                                <span className="course-tag">{tr(modalCourse.level)}</span>
+                                <span className="course-tag">{tr(modalCourse.mode)}</span>
                             </div>
-                            <h2 id="syllabusModalTitle" style={{ color: "var(--gold)", fontSize: "1.65rem", marginBottom: "10px" }}>{modalCourse.title}</h2>
-                            <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1.2rem" }}>{modalCourse.desc}</p>
+                            <h2 id="syllabusModalTitle" style={{ color: "var(--gold)", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(modalCourse.title)}</h2>
+                            <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1.2rem" }}>{tr(modalCourse.desc)}</p>
                             <h4 style={{ color: "var(--gold)", marginBottom: "8px" }}>
-                                <i className="fas fa-book-reader"></i> मुख्य पाठ्यक्रम रूपरेखा:
+                                <i className="fas fa-book-reader"></i> {tr("मुख्य पाठ्यक्रम रूपरेखा:")}
                             </h4>
                             <ul style={{ color: "#cbd5e1", lineHeight: 1.9, paddingLeft: "20px", marginBottom: "1.5rem" }}>
                                 {modalCourse.modules.map((m) => (
-                                    <li key={m}>{m}</li>
+                                    <li key={m}>{tr(m)}</li>
                                 ))}
                             </ul>
                             <button
                                 type="button"
                                 className="book-btn shimmer"
                                 style={{ width: "100%", padding: "0.95rem" }}
-                                onClick={() => enrollCourseWhatsApp(modalCourse.title)}
+                                onClick={() => enrollCourseWhatsApp(modalCourse)}
                             >
-                                <i className="fab fa-whatsapp"></i> इस पाठ्यक्रम में प्रवेश / डेमो लें
+                                <i className="fab fa-whatsapp"></i> {tr("इस पाठ्यक्रम में प्रवेश / डेमो लें")}
                             </button>
                         </>
                     )}

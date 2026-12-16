@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocalLink";
+import { useLang } from "@/lib/lang";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
 import { SHASTRA_BOOKS, SHASTRA_FILTERS, ShastraFilter, filterShastraBooks } from "@/lib/books-data";
+import { localeOf } from "@/lib/i18n/config";
 
 export default function BooksPage() {
+    const { lang, tr } = useLang();
     const [cat, setCat] = useState<ShastraFilter>("all");
     const [query, setQuery] = useState("");
     const [openId, setOpenId] = useState<string | null>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
 
-    const filtered = useMemo(() => filterShastraBooks(query, cat), [query, cat]);
+    const filtered = useMemo(() => filterShastraBooks(query, cat, tr), [query, cat, tr]);
     const openBook = SHASTRA_BOOKS.find((b) => b.id === openId) ?? null;
 
     useEffect(() => {
@@ -39,8 +42,8 @@ export default function BooksPage() {
     return (
         <div className="books-page">
             <SubNavbar>
-                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i> पूजा टूल्स</Link></li>
-                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> होम वापस जाएं</Link></li>
+                <li><Link className="nav-link" href="/tools"><i className="fas fa-tools"></i>{" "}{tr("पूजा टूल्स")}</Link></li>
+                <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i>{" "}{tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
             <Reveal />
@@ -49,10 +52,10 @@ export default function BooksPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            पवित्र <span style={{ color: "var(--accent, #ff6b35)" }}>धर्म ग्रंथ एवं शास्त्र</span>
+                            {tr("पवित्र")}{" "}<span style={{ color: "var(--accent, #ff6b35)" }}>{tr("धर्म ग्रंथ एवं शास्त्र")}</span>
                         </h1>
                         <p className="section-subtitle">
-                            वेद, वेदांग, उपनिषद, रामायण, महाभारत, गीता, पुराण, दर्शन और संस्कृत साहित्य का सुव्यवस्थित संग्रह।
+                            {tr("वेद, वेदांग, उपनिषद, रामायण, महाभारत, गीता, पुराण, दर्शन और संस्कृत साहित्य का सुव्यवस्थित संग्रह।")}
                         </p>
                     </div>
 
@@ -61,9 +64,9 @@ export default function BooksPage() {
                         <input
                             type="text"
                             className="shastra-search-input"
-                            placeholder="ग्रंथ, ऋषि, विषय या दर्शन खोजें (जैसे: उपनिषद, न्याय, पंचतंत्र, शिव पुराण)..."
+                            placeholder={tr("ग्रंथ, ऋषि, विषय या दर्शन खोजें (जैसे: उपनिषद, न्याय, पंचतंत्र, शिव पुराण)...")}
                             value={query}
-                            aria-label="ग्रंथ खोजें"
+                            aria-label={tr("ग्रंथ खोजें")}
                             onChange={(e) => setQuery(e.target.value)}
                         />
                         <div className="shastra-filters">
@@ -75,18 +78,18 @@ export default function BooksPage() {
                                     aria-pressed={cat === f.key}
                                     onClick={() => setCat(f.key)}
                                 >
-                                    {f.label}
+                                    {tr(f.label)}
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    <div className="shastra-count-info" aria-live="polite">कुल प्रदर्शित ग्रंथ/संग्रह: {filtered.length}</div>
+                    <div className="shastra-count-info" aria-live="polite">{tr("कुल प्रदर्शित ग्रंथ/संग्रह: {n}", { n: new Intl.NumberFormat(localeOf(lang)).format(filtered.length) })}</div>
 
                     <div className="pandits-grid">
                         {filtered.length === 0 ? (
                             <p style={{ opacity: 0.8, gridColumn: "1 / -1", textAlign: "center" }}>
-                                कोई ग्रंथ नहीं मिला। कृपया खोज शब्द या श्रेणी बदलकर देखें।
+                                {tr("कोई ग्रंथ नहीं मिला। कृपया खोज शब्द या श्रेणी बदलकर देखें।")}
                             </p>
                         ) : (
                             filtered.map((book) => (
@@ -96,12 +99,12 @@ export default function BooksPage() {
                                     style={{ padding: "1.8rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}
                                 >
                                     <div>
-                                        <span className="shastra-cat-badge">{book.catLabel}</span>
+                                        <span className="shastra-cat-badge">{tr(book.catLabel)}</span>
                                         <div className="service-icon" style={{ marginBottom: "0.9rem" }}>
                                             <i className={`fas ${book.icon}`}></i>
                                         </div>
-                                        <h3 style={{ fontSize: "1.3rem", marginBottom: "10px", lineHeight: 1.4 }}>{book.title}</h3>
-                                        <p style={{ color: "#cbd5e1", marginBottom: "18px", lineHeight: 1.65 }}>{book.desc}</p>
+                                        <h3 style={{ fontSize: "1.3rem", marginBottom: "10px", lineHeight: 1.4 }}>{tr(book.title)}</h3>
+                                        <p style={{ color: "#cbd5e1", marginBottom: "18px", lineHeight: 1.65 }}>{tr(book.desc)}</p>
                                     </div>
                                     <button
                                         type="button"
@@ -109,7 +112,7 @@ export default function BooksPage() {
                                         style={{ padding: "0.9rem", width: "100%" }}
                                         onClick={() => setOpenId(book.id)}
                                     >
-                                        <i className="fas fa-book-open"></i> अभी पढ़ें
+                                        <i className="fas fa-book-open"></i>{" "}{tr("अभी पढ़ें")}
                                     </button>
                                 </div>
                             ))
@@ -133,23 +136,24 @@ export default function BooksPage() {
                             type="button"
                             className="shastra-modal-close"
                             onClick={() => setOpenId(null)}
-                            aria-label="बंद करें"
+                            aria-label={tr("बंद करें")}
                         >
                             &times;
                         </button>
                         <div>
-                            <span className="shastra-cat-badge">{openBook.catLabel}</span>
-                            <h2 id="book-modal-title" style={{ color: "var(--gold, #FDCB6E)", fontSize: "1.65rem", marginBottom: "10px" }}>{openBook.title}</h2>
-                            <p style={{ lineHeight: 1.75, color: "#e2e8f0", marginBottom: "1rem" }}>{openBook.desc}</p>
+                            <span className="shastra-cat-badge">{tr(openBook.catLabel)}</span>
+                            <h2 id="book-modal-title" style={{ color: "var(--gold, #FDCB6E)", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(openBook.title)}</h2>
+                            <p style={{ lineHeight: 1.75, color: "#e2e8f0", marginBottom: "1rem" }}>{tr(openBook.desc)}</p>
                             <h4 style={{ color: "#FDCB6E", marginBottom: "6px" }}>
-                                <i className="fas fa-list-ul"></i> प्रमुख विभाजन व विषय-क्रम
+                                <i className="fas fa-list-ul"></i>{" "}{tr("प्रमुख विभाजन व विषय-क्रम")}
                             </h4>
-                            <p style={{ lineHeight: 1.8, color: "#cbd5e1" }}>{openBook.structure}</p>
+                            <p style={{ lineHeight: 1.8, color: "#cbd5e1" }}>{tr(openBook.structure)}</p>
                             <div className="shastra-quote-box">
                                 <strong style={{ color: "var(--gold, #FDCB6E)", display: "block", marginBottom: "4px" }}>
-                                    प्रसिद्ध वचन / सूत्र / श्लोक:
+                                    {tr("प्रसिद्ध वचन / सूत्र / श्लोक:")}
                                 </strong>
-                                <span>{openBook.sample}</span>
+                                {/* Verses stay in the original; the Mahapurana entry is prose, so it is translated. */}
+                                <span>{openBook.id === "mahapuranas_18" ? tr(openBook.sample) : openBook.sample}</span>
                             </div>
                         </div>
                     </div>
