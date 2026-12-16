@@ -1,18 +1,42 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
+import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
 import { PUJA_CARDS, POOJA_VALUES, SANSKAAR_OPTIONS } from "./home/data";
-import { useLocalized } from "./home/localize";
 
 type Props = {
     pooja: string;
     onPoojaChange: (value: string) => void;
 };
 
+type Booking = { name: string; phone: string; pooja: string; address: string; date: string };
+
+/** WhatsApp text in the customer's language, plus an English summary for the team when that is not English. */
+function bookingMessage(tr: Tr, lang: Lang, { name, phone, pooja, address, date }: Booking) {
+    const formatDate = (locale: string) =>
+        new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${date}T00:00:00`));
+
+    let message = [
+        tr("नमस्ते! मैं पूजा बुक करना चाहता हूँ:"),
+        "",
+        tr("*नाम:* {name}", { name }),
+        tr("*फोन:* {phone}", { phone }),
+        tr("*पूजा:* {pooja}", { pooja: tr(pooja) })
+    ].join("\n");
+    if (address) message += `\n${tr("*लोकेशन:* {address}", { address })}`;
+    if (date) message += `\n${tr("*तारीख:* {date}", { date: formatDate(localeOf(lang)) })}`;
+
+    if (lang === "en") return message;
+
+    message += `\n\n---\nEnglish summary: Pooja booking request\nName: ${name}\nPhone: ${phone}\nPooja: ${pooja}`;
+    if (address) message += `\nLocation: ${address}`;
+    if (date) message += `\nDate: ${formatDate(localeOf("en"))}`;
+    return message;
+}
+
 export default function BookingForm({ pooja, onPoojaChange }: Props) {
-    const { t } = useLang();
-    const L = useLocalized();
+    const { lang, t, tr } = useLang();
     const [address, setAddress] = useState("");
     const [locationStatus, setLocationStatus] = useState("");
     const [locating, setLocating] = useState(false);
@@ -74,7 +98,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
         );
     };
 
-    /** Port of script.js booking submit: builds the WhatsApp message and opens wa.me. */
+    /** Port of script.js booking submit: saves the booking, then opens wa.me with the message. */
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
@@ -83,9 +107,20 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
         const poojaType = String(form.get("poojaType") ?? "");
         const date = String(form.get("poojaDate") ?? "");
 
-        let message = `नमस्ते! मैं पूजा बुक करना चाहता हूँ:\n\n*नाम:* ${name}\n*फोन:* ${phone}\n*पूजा:* ${poojaType}`;
-        if (address) message += `\n*लोकेशन:* ${address}`;
-        if (date) message += `\n*तारीख:* ${date}`;
+        const message = bookingMessage(tr, lang, { name, phone, pooja: poojaType, address, date });
+
+        // Save without awaiting, so window.open stays inside the click and is not popup-blocked.
+        // WhatsApp still carries the booking if the save fails.
+        fetch("/api/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fullName: name, phone, poojaType, poojaDate: date, address, lang }),
+            keepalive: true
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error(`booking save ${response.status}`);
+            })
+            .catch((error) => console.error(error));
 
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
     };
@@ -106,6 +141,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                 <input
                                     type="text"
                                     name="fullName"
+                                    maxLength={100}
                                     id="form_name"
                                     placeholder={t("form_name", "पूरा नाम")}
                                     required
@@ -117,6 +153,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     type="text"
                                     id="userAddress"
                                     name="userAddress"
+                                    maxLength={500}
                                     placeholder={t("form_address", "Pooja ka exact pata (Address) dalein...")}
                                     value={address}
                                     onChange={(e) => setAddress(e.target.value)}
@@ -128,8 +165,8 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     className={`locate-me-btn${locating ? " fetching" : ""}`}
                                     onClick={getLocation}
                                     disabled={locating}
-                                    title="Meri location use karein"
-                                    aria-label="Meri location use karein"
+                                    title={tr("Meri location use karein")}
+                                    aria-label={tr("Meri location use karein")}
                                 >
                                     <i className="fas fa-location-arrow"></i>
                                 </button>
@@ -139,7 +176,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                             id="locationStatus"
                             style={{ fontSize: "0.85rem", color: "var(--gold)", marginTop: -15, marginBottom: 20, paddingLeft: 10 }}
                         >
-                            {locationStatus}
+                            {locationStatus && tr(locationStatus)}
                         </div>
                         <div className="form-row">
                             <div className="form-group">
@@ -150,7 +187,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     id="form_phone"
                                     placeholder={t("form_phone", "मोबाइल नंबर")}
                                     pattern="\+?[0-9 ]{10,15}"
-                                    title="कम से कम 10 अंकों का मोबाइल नंबर दर्ज करें"
+                                    title={tr("कम से कम 10 अंकों का मोबाइल नंबर दर्ज करें")}
                                     autoComplete="tel"
                                     required
                                 />
@@ -165,17 +202,17 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     onChange={(e) => onPoojaChange(e.target.value)}
                                 >
                                     <option value="" id="form_select_opt">{t("form_select_opt", "पूजा प्रकार चुनें")}</option>
-                                    <optgroup label="पूजा-पाठ, अनुष्ठान एवं पर्व">
-                                        {PUJA_CARDS.map((card, i) => (
+                                    <optgroup label={tr("पूजा-पाठ, अनुष्ठान एवं पर्व")}>
+                                        {PUJA_CARDS.map((card) => (
                                             <option key={card.name} value={card.name} className="pooja_opt">
-                                                {L("pooja_opts", i, card.name)}
+                                                {tr(card.name)}
                                             </option>
                                         ))}
                                     </optgroup>
-                                    <optgroup label="षोडश (16) संस्कार">
-                                        {SANSKAAR_OPTIONS.map(([value, text], i) => (
+                                    <optgroup label={tr("षोडश (16) संस्कार")}>
+                                        {SANSKAAR_OPTIONS.map(([value, text]) => (
                                             <option key={value} value={value} className="pooja_opt">
-                                                {L("pooja_opts", PUJA_CARDS.length + i, text)}
+                                                {tr(text)}
                                             </option>
                                         ))}
                                     </optgroup>
