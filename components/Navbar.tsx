@@ -1,5 +1,6 @@
 "use client";
 import Link from "@/components/LocalLink";
+import AuthLink from "@/components/AuthLink";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
 import { CLOSE_MENU_EVENT, sectionLinkProps } from "@/lib/utils";
@@ -101,6 +102,7 @@ export default function Navbar() {
                     </li>
 
                     <li><a className="nav-link" id="nav_booking" {...sectionLinkProps("booking")}>{t("nav_booking", "बुकिंग")}</a></li>
+                    <AuthLink />
 
                     <li className="nav-naamin-wrap">
                         <a

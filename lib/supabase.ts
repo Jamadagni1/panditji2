@@ -29,8 +29,9 @@ export async function selectRows<T>(table: string, query = ""): Promise<T[]> {
     return (await rest(`${table}?${query}`, { method: "GET" })).json();
 }
 
-export async function updateRow(table: string, id: string, patch: Record<string, unknown>) {
-    await rest(`${table}?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
+/** `extra` is an additional PostgREST filter, e.g. "user_id=eq.<uuid>", ANDed with the id match. */
+export async function updateRow(table: string, id: string, patch: Record<string, unknown>, extra = "") {
+    await rest(`${table}?id=eq.${encodeURIComponent(id)}${extra && `&${extra}`}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
 }
 
 export async function deleteRow(table: string, id: string) {

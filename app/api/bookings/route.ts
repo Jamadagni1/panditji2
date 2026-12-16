@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { insertRow } from "@/lib/supabase";
+import { currentUser } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
 
 const text = (value: unknown, max: number) => {
@@ -14,6 +15,9 @@ const isDate = (s: string) => {
 };
 
 export async function POST(request: Request) {
+    const user = await currentUser();
+    if (!user) return NextResponse.json({ error: "login required" }, { status: 401 });
+
     let body: Record<string, unknown>;
     try {
         body = Object(await request.json());
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     try {
-        await insertRow("bookings", { full_name, phone, pooja_type, address, pooja_date: date || null, lang });
+        await insertRow("bookings", { full_name, phone, pooja_type, address, pooja_date: date || null, lang, user_id: user.id });
     } catch (error) {
         console.error("booking save failed", error);
         return NextResponse.json({ error: "could not save booking" }, { status: 502 });

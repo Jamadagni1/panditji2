@@ -1,0 +1,20 @@
+.auth-page{max-width:900px;margin:0 auto;padding:120px 16px 60px}
+.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.auth-card{display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:24px}
+.auth-card.focus{border-color:var(--gold)}
+.auth-card h1,.auth-card h2,.account-head h1,.account-bookings h2{margin:0 0 4px;font-size:1.3rem;color:var(--gold)}
+.auth-card input{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+.auth-card .book-btn,.account-page .book-btn{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:600}
+.auth-msg{padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.auth-msg.err{background:rgba(255,80,60,.15);color:#ff9a8a}
+.auth-msg.ok{background:rgba(60,200,110,.15);color:#8fe3ac}
+.account-page{max-width:760px;margin:0 auto;padding:120px 16px 60px}
+.account-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.account-head p{margin:2px 0;opacity:.8}
+.booking-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.booking-item .row{display:flex;justify-content:space-between;gap:8px}
+.booking-item p{margin:4px 0}
+.booking-item .muted{opacity:.7;font-size:.9rem}
+.status-tag{border-radius:999px;padding:2px 12px;font-size:.8rem;background:rgba(255,255,255,.15)}
+.status-tag.confirmed{background:#2f6a3a}.status-tag.done{background:#555}.status-tag.cancelled{background:#6a2f2f}.status-tag.new{background:#2b4a7a}
+.link-btn{background:transparent;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}

@@ -3,6 +3,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
 import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
+import Link from "@/components/LocalLink";
+import { authCopy } from "@/lib/auth-copy";
 import { PUJA_CARDS, POOJA_VALUES, SANSKAAR_OPTIONS } from "./home/data";
 
 type Props = {
@@ -42,6 +44,15 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
     const [locating, setLocating] = useState(false);
     // Set after mount so the server render and client hydration match (no Date in render).
     const [minDate, setMinDate] = useState("");
+    // undefined while checking, null when logged out.
+    const [user, setUser] = useState<{ name: string; phone: string } | null | undefined>(undefined);
+
+    useEffect(() => {
+        fetch("/api/auth/me")
+            .then((r) => r.json())
+            .then((d) => setUser(d.user))
+            .catch(() => setUser(null));
+    }, []);
 
     useEffect(() => {
         const now = new Date();
@@ -126,6 +137,30 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
     };
 
     const knownPooja = POOJA_VALUES.includes(pooja);
+    const copy = authCopy(lang);
+
+    if (!user) {
+        return (
+            <section id="booking" className="booking-section section">
+                <div className="container">
+                    <div className="booking-card">
+                        <div className="section-header">
+                            <h2 className="section-title" id="booking_title">{t("booking_title", "2 मिनट में बुकिंग")}</h2>
+                        </div>
+                        {user === undefined ? (
+                            <p style={{ textAlign: "center" }}>{copy.loading}</p>
+                        ) : (
+                            <div style={{ textAlign: "center" }}>
+                                <p>{copy.loginToBook}</p>
+                                <Link className="book-btn" href="/login?next=%2F%23booking">{copy.login}</Link>{" "}
+                                <Link className="book-btn" href="/login?tab=signup&next=%2F%23booking">{copy.signup}</Link>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section id="booking" className="booking-section section">
@@ -141,6 +176,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                 <input
                                     type="text"
                                     name="fullName"
+                                    defaultValue={user.name}
                                     maxLength={100}
                                     id="form_name"
                                     placeholder={t("form_name", "पूरा नाम")}
@@ -184,6 +220,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                 <input
                                     type="tel"
                                     name="phone"
+                                    defaultValue={user.phone}
                                     id="form_phone"
                                     placeholder={t("form_phone", "मोबाइल नंबर")}
                                     pattern="\+?[0-9 ]{10,15}"
