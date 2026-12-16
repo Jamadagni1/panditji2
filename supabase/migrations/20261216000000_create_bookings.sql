@@ -1,4 +1,4 @@
-create table public.bookings (
+create table if not exists public.bookings (
     id uuid primary key default gen_random_uuid(),
     created_at timestamptz not null default now(),
     full_name text not null check (char_length(full_name) between 1 and 100),
