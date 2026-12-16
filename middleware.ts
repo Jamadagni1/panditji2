@@ -17,4 +17,4 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/((?!api|_next|.*\\..*).*)"] };
+export const config = { matcher: ["/((?!api|admin|_next|.*\\..*).*)"] };

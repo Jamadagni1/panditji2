@@ -1,0 +1,20 @@
+body.admin{margin:0;background:#12100e;color:#f3ece2;font:15px/1.5 system-ui,sans-serif}
+.admin main{max-width:900px;margin:0 auto;padding:24px 16px}
+.admin h1{margin:0;font-size:22px}
+.admin .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.admin .filters,.admin .edit{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.admin input,.admin select{background:#1d1915;color:inherit;border:1px solid #3a322a;border-radius:8px;padding:8px 10px;font:inherit}
+.admin .filters input,.admin .edit input[name=notes]{flex:1;min-width:160px}
+.admin button{background:#d9822b;color:#1a1208;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.admin button.ghost{background:transparent;color:inherit;border:1px solid #3a322a}
+.admin button.danger{background:transparent;color:#ff8a80;border:1px solid #5a2b27;margin-top:4px}
+.admin .card{background:#1a1713;border:1px solid #2e2720;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.admin .card p{margin:4px 0}
+.admin .login{max-width:340px;margin-top:20vh}
+.admin .login form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.admin .top{display:flex;justify-content:space-between;gap:8px}
+.admin .muted{color:#a89c8c;font-size:13px}
+.admin .err{color:#ff8a80}
+.admin a{color:#f0b060}
+.admin .tag{border-radius:999px;padding:2px 10px;font-size:12px;background:#3a322a}
+.admin .tag.new{background:#2b4a7a}.admin .tag.confirmed{background:#2f6a3a}.admin .tag.done{background:#555}.admin .tag.cancelled{background:#6a2f2f}
