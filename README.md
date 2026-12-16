@@ -2,7 +2,12 @@
 
 A bilingual (Hindi / English) web app for booking Vedic pujas and sanskaars with certified pandits, at home or live online. It also bundles a set of devotional tools: panchang, daily horoscope, astrology consultation, puja samagri kits, yoga training, scripture study and more.
 
-Built with **Next.js 15 (App Router)**, **React 19** and **TypeScript**. It has no backend and no database. Bookings and enquiries are composed client-side and handed off to WhatsApp.
+Built with **Next.js 15 (App Router)**, **React 19** and **TypeScript**. Bookings are saved to Supabase through `/api/bookings` and handed off to WhatsApp; enquiries go to WhatsApp only.
+
+## Database setup
+
+1. Run `supabase/migrations/20261216000000_create_bookings.sql` in the Supabase SQL editor.
+2. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` (and in the host's environment variables). See `.env.example`.
 
 ## Features
 
@@ -127,3 +132,7 @@ Without Docker, run the `build` script and then the `start` script on any Node 1
 ## License
 
 No license has been specified yet. All rights reserved by the repository owner until one is added.
+
+## Languages
+
+14 languages under `/<lang>/...` (`lib/i18n/config.ts`). UI text is wrapped in `tr("source text")` or `<T>`; translations live in `lib/i18n/dict/<lang>.json`, keyed by that source text. After adding text, add it to every dictionary and run `npm run check:i18n`. Translations other than the original Hindi are machine-made and not yet reviewed by native speakers. Set `NEXT_PUBLIC_SITE_URL` for correct `hreflang` links.
