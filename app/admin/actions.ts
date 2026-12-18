@@ -3,8 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, isAllowedEmail, newSessionToken, normalizeEmail, passwordLoginMatches } from "@/lib/admin-auth";
-import { AuthError, sendOtp, verifyOtp } from "@/lib/gotrue";
+import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, newSessionToken, passwordLoginMatches } from "@/lib/admin-auth";
 import { deleteRow, insertRow, selectRows, storage, updateRow, upsertRow } from "@/lib/supabase";
 import { resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
 import { ASTROLOGERS } from "@/lib/astrology-data";
@@ -14,7 +13,6 @@ import { STATUSES } from "./statuses";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const KEY = /^[\w.:-]{1,100}$/;
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}$/;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 const MAX_UPLOAD = 5 * 1024 * 1024;
 
@@ -26,49 +24,12 @@ const text = (formData: FormData, name: string) => String(formData.get(name) ?? 
 const withMsg = (path: string, key: "ok" | "err", msg: string) => `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "failed").slice(0, 300);
 
-// ---------- login: email only, one-time code ----------
-
-export async function requestCode(formData: FormData) {
-    const email = normalizeEmail(text(formData, "email"));
-    if (!EMAIL.test(email)) redirect("/admin?err=" + encodeURIComponent("Enter a valid email."));
-    // Same answer for allowed and unknown emails, so the list of admins is not exposed.
-    if (isAllowedEmail(email)) {
-        try {
-            await sendOtp(email);
-        } catch (e) {
-            redirect("/admin?err=" + encodeURIComponent(e instanceof AuthError ? e.message : "Could not send the code."));
-        }
-    }
-    redirect(`/admin?email=${encodeURIComponent(email)}`);
-}
-
-export async function verifyCode(formData: FormData) {
-    const email = normalizeEmail(text(formData, "email"));
-    const code = text(formData, "code").replace(/\s/g, "");
-    const back = `/admin?email=${encodeURIComponent(email)}&err=`;
-    if (!isAllowedEmail(email) || !/^\d{4,10}$/.test(code)) redirect(back + encodeURIComponent("Wrong or expired code."));
-    let verified = "";
-    try {
-        const session = await verifyOtp(email, code);
-        verified = normalizeEmail(session.user.email ?? "");
-    } catch {
-        redirect(back + encodeURIComponent("Wrong or expired code."));
-    }
-    if (verified !== email) redirect(back + encodeURIComponent("Wrong or expired code."));
-    (await cookies()).set(ADMIN_COOKIE, newSessionToken(email), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/admin",
-        maxAge: SESSION_MAX_AGE
-    });
-    redirect("/admin");
-}
+// ---------- login: id + password (admin_users table) ----------
 
 export async function loginPassword(formData: FormData) {
     const user = text(formData, "user");
     await new Promise((r) => setTimeout(r, 600)); // slows down guessing
-    if (!passwordLoginMatches(user, text(formData, "password"))) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
+    if (!(await passwordLoginMatches(user, text(formData, "password")))) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
     (await cookies()).set(ADMIN_COOKIE, newSessionToken(user), {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

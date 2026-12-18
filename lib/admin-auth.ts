@@ -1,50 +1,56 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { selectRows } from "@/lib/supabase";
 
 export const ADMIN_COOKIE = "admin_session";
 const TTL_MS = 12 * 60 * 60 * 1000;
 export const SESSION_MAX_AGE = TTL_MS / 1000;
 
 const secret = () => process.env.ADMIN_SESSION_SECRET ?? process.env.SUPABASE_SECRET_KEY ?? "";
-const sign = (expires: string, email: string) => createHmac("sha256", secret()).update(`admin:${expires}:${email}`).digest("hex");
+const sign = (expires: string, user: string) => createHmac("sha256", secret()).update(`admin:${expires}:${user}`).digest("hex");
 
-export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+export const normalizeUser = (user: string) => user.trim().toLowerCase();
 
-export function isAllowedEmail(email: string): boolean {
-    const allowed = (process.env.ADMIN_EMAILS ?? "").split(",").map(normalizeEmail).filter(Boolean);
-    return allowed.includes(normalizeEmail(email));
+/** Stored in public.admin_users.password_hash as "scrypt$<salt>$<hashHex>" (scrypt, 32 bytes). */
+const DUMMY = `scrypt$00$${"0".repeat(64)}`;
+
+/** Checks id + password against the admin_users table in Supabase. */
+export async function passwordLoginMatches(user: string, password: string): Promise<boolean> {
+    const name = normalizeUser(user);
+    if (!/^[\w.@-]{1,100}$/.test(name) || password.length > 200) return false;
+    let stored = DUMMY;
+    let found = false;
+    try {
+        const rows = await selectRows<{ password_hash: string }>("admin_users", `select=password_hash&username=eq.${encodeURIComponent(name)}&limit=1`);
+        if (rows[0]) {
+            stored = rows[0].password_hash;
+            found = true;
+        }
+    } catch (error) {
+        console.error("admin login lookup failed", error);
+        return false;
+    }
+    const [scheme, salt = "", hash = ""] = stored.split("$");
+    if (scheme !== "scrypt" || !hash) return false;
+    const actual = scryptSync(password, salt, 32);
+    const expected = Buffer.from(hash, "hex");
+    return actual.length === expected.length && timingSafeEqual(actual, expected) && found;
 }
 
-const digest = (v: string) => createHash("sha256").update(v).digest();
-
-/** Id + password login from ADMIN_USER / ADMIN_PASSWORD env (kept out of the repo). */
-export function passwordLoginMatches(user: string, password: string): boolean {
-    const u = process.env.ADMIN_USER;
-    const p = process.env.ADMIN_PASSWORD;
-    if (!u || !p) return false;
-    const a = timingSafeEqual(digest(normalizeEmail(user)), digest(normalizeEmail(u)));
-    const b = timingSafeEqual(digest(password), digest(p));
-    return a && b;
-}
-
-const isPasswordUser = (id: string) => !!process.env.ADMIN_USER && normalizeEmail(id) === normalizeEmail(process.env.ADMIN_USER);
-
-export function newSessionToken(email: string): string {
+export function newSessionToken(user: string): string {
     const expires = String(Date.now() + TTL_MS);
-    const who = Buffer.from(normalizeEmail(email)).toString("base64url");
-    return `${expires}.${who}.${sign(expires, normalizeEmail(email))}`;
+    const name = normalizeUser(user);
+    return `${expires}.${Buffer.from(name).toString("base64url")}.${sign(expires, name)}`;
 }
 
-/** The signed-in admin's email, or null. */
+/** The signed-in admin's id, or null. */
 export async function adminEmail(): Promise<string | null> {
     const token = (await cookies()).get(ADMIN_COOKIE)?.value;
     if (!token || !secret()) return null;
     const [expires, who = "", sig = ""] = token.split(".");
     if (!/^\d+$/.test(expires) || Number(expires) < Date.now()) return null;
-    const email = Buffer.from(who, "base64url").toString();
-    const expected = sign(expires, email);
+    const user = Buffer.from(who, "base64url").toString();
+    const expected = sign(expires, user);
     if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-    return isAllowedEmail(email) || isPasswordUser(email) ? email : null;
+    return user;
 }
-
-export const isAdmin = async () => (await adminEmail()) !== null;

@@ -41,11 +41,6 @@ export async function signUp(email: string, password: string, fullName: string, 
 export const signIn = (email: string, password: string): Promise<Session> =>
     call("token?grant_type=password", { body: { email, password } });
 
-/** Emails a one-time code (the email template must include {{ .Token }}). */
-export const sendOtp = (email: string) => call("otp", { body: { email, create_user: true } });
-
-export const verifyOtp = (email: string, token: string): Promise<Session> => call("verify", { body: { type: "email", email, token } });
-
 export const refreshSession = (refreshToken: string): Promise<Session> =>
     call("token?grant_type=refresh_token", { body: { refresh_token: refreshToken } });
 
