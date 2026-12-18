@@ -150,10 +150,12 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                         {user === undefined ? (
                             <p style={{ textAlign: "center" }}>{copy.loading}</p>
                         ) : (
-                            <div style={{ textAlign: "center" }}>
+                            <div className="booking-gate">
                                 <p>{copy.loginToBook}</p>
-                                <Link className="book-btn" href="/login?next=%2F%23booking">{copy.login}</Link>{" "}
-                                <Link className="book-btn" href="/login?tab=signup&next=%2F%23booking">{copy.signup}</Link>
+                                <div className="booking-gate-actions">
+                                    <Link className="book-btn" href="/login?next=%2F%23booking">{copy.login}</Link>
+                                    <Link className="book-btn" href="/login?tab=signup&next=%2F%23booking">{copy.signup}</Link>
+                                </div>
                             </div>
                         )}
                     </div>
