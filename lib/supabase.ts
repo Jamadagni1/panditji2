@@ -20,7 +20,7 @@ async function rest(path: string, init: { method: string; body?: unknown; prefer
     return response;
 }
 
-export async function insertRow(table: string, row: Record<string, unknown>) {
+export async function insertRow(table: string, row: Record<string, unknown> | Record<string, unknown>[]) {
     await rest(table, { method: "POST", body: row, prefer: "return=minimal" });
 }
 
@@ -30,10 +30,36 @@ export async function selectRows<T>(table: string, query = ""): Promise<T[]> {
 }
 
 /** `extra` is an additional PostgREST filter, e.g. "user_id=eq.<uuid>", ANDed with the id match. */
-export async function updateRow(table: string, id: string, patch: Record<string, unknown>, extra = "") {
-    await rest(`${table}?id=eq.${encodeURIComponent(id)}${extra && `&${extra}`}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
+export async function updateRow(table: string, id: string, patch: Record<string, unknown>, extra = "", pk = "id") {
+    await rest(`${table}?${pk}=eq.${encodeURIComponent(id)}${extra && `&${extra}`}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
 }
 
-export async function deleteRow(table: string, id: string) {
-    await rest(`${table}?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", prefer: "return=minimal" });
+export async function deleteRow(table: string, id: string, pk = "id") {
+    await rest(`${table}?${pk}=eq.${encodeURIComponent(id)}`, { method: "DELETE", prefer: "return=minimal" });
 }
+
+/** Insert, or update the row whose `conflict` column matches. */
+export async function upsertRow(table: string, row: Record<string, unknown>, conflict: string) {
+    await rest(`${table}?on_conflict=${conflict}`, { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=minimal" });
+}
+
+/** Supabase Storage (bucket "media", public). Secret key only. */
+export async function storage(path: string, init: { method: string; body?: BodyInit; contentType?: string }) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SECRET_KEY;
+    if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SECRET_KEY not set");
+    const headers: Record<string, string> = { apikey: key };
+    if (!key.startsWith("sb_")) headers.Authorization = `Bearer ${key}`;
+    if (init.contentType) headers["Content-Type"] = init.contentType;
+    const response = await fetch(`${url.replace(/\/$/, "")}/storage/v1/${path}`, {
+        method: init.method,
+        headers,
+        body: init.body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) throw new Error(`storage ${init.method} ${path} ${response.status}: ${await response.text()}`);
+    return response;
+}
+
+export const mediaUrl = (name: string) => `${process.env.SUPABASE_URL?.replace(/\/$/, "")}/storage/v1/object/public/media/${encodeURIComponent(name)}`;

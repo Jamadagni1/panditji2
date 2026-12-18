@@ -189,9 +189,9 @@ export const SHASTRA_BOOKS: ShastraBook[] = [
 ];
 
 /** Filters books by category and a free-text query over title, desc, category label and structure, as written or as translated by `tr`. */
-export function filterShastraBooks(query: string, cat: ShastraFilter, tr: Tr): ShastraBook[] {
+export function filterShastraBooks(books: ShastraBook[], query: string, cat: ShastraFilter, tr: Tr): ShastraBook[] {
     const q = query.trim().toLowerCase();
-    return SHASTRA_BOOKS.filter((item) => {
+    return books.filter((item) => {
         const matchCat = cat === "all" || item.cat === cat;
         const matchQuery =
             !q ||

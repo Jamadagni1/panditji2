@@ -4,18 +4,18 @@ import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
-import { SHASTRA_BOOKS, SHASTRA_FILTERS, ShastraFilter, filterShastraBooks } from "@/lib/books-data";
+import { SHASTRA_FILTERS, ShastraBook, ShastraFilter, filterShastraBooks } from "@/lib/books-data";
 import { localeOf } from "@/lib/i18n/config";
 
-export default function BooksPage() {
+export default function BooksPage({ items }: { items: ShastraBook[] }) {
     const { lang, tr } = useLang();
     const [cat, setCat] = useState<ShastraFilter>("all");
     const [query, setQuery] = useState("");
     const [openId, setOpenId] = useState<string | null>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
 
-    const filtered = useMemo(() => filterShastraBooks(query, cat, tr), [query, cat, tr]);
-    const openBook = SHASTRA_BOOKS.find((b) => b.id === openId) ?? null;
+    const filtered = useMemo(() => filterShastraBooks(items, query, cat, tr), [items, query, cat, tr]);
+    const openBook = items.find((b) => b.id === openId) ?? null;
 
     useEffect(() => {
         if (!openId) return;

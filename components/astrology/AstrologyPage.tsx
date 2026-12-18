@@ -5,7 +5,7 @@ import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
 import { useLang } from "@/lib/lang";
 import {
-    ASTROLOGERS,
+    Astrologer,
     ASTROLOGER_FILTERS,
     ASTRO_MEDIUMS,
     ASTRO_TOPICS,
@@ -28,14 +28,14 @@ const sectionTitleStyle: CSSProperties = {
 const goldLabelStyle: CSSProperties = { color: "#FDCB6E", fontWeight: 600 };
 const mutedStyle: CSSProperties = { color: "#cbd5e1" };
 
-export default function AstrologyPage() {
+export default function AstrologyPage({ items }: { items: Astrologer[] }) {
     const { lang, tr } = useLang();
     const [filter, setFilter] = useState<AstrologerFilter>("all");
     const [form, setForm] = useState<AstroQueryForm>(EMPTY_ASTRO_FORM);
 
     const astrologers = useMemo(
-        () => ASTROLOGERS.filter((a) => filter === "all" || a.cat === filter),
-        [filter]
+        () => items.filter((a) => filter === "all" || a.cat === filter),
+        [items, filter]
     );
 
     const setField =

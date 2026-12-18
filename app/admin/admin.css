@@ -18,3 +18,32 @@ body.admin{margin:0;background:#12100e;color:#f3ece2;font:15px/1.5 system-ui,san
 .admin a{color:#f0b060}
 .admin .tag{border-radius:999px;padding:2px 10px;font-size:12px;background:#3a322a}
 .admin .tag.new{background:#2b4a7a}.admin .tag.confirmed{background:#2f6a3a}.admin .tag.done{background:#555}.admin .tag.cancelled{background:#6a2f2f}
+
+.admin .shell{display:flex;min-height:100vh}
+.admin .side{width:190px;flex:none;background:#17140f;border-right:1px solid #2e2720;padding:16px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.admin .side strong{padding:4px 10px 12px;font-size:16px}
+.admin .side a{color:inherit;text-decoration:none;padding:7px 10px;border-radius:8px}
+.admin .side a.on,.admin .side a:hover{background:#2a2218;color:#f0b060}
+.admin .side .who{margin-top:auto;padding:8px 10px;word-break:break-all}
+.admin .shell main{flex:1;margin:0;max-width:980px;min-width:0}
+.admin .ok{color:#8fe0a0}
+.admin .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.admin .stat{display:flex;flex-direction:column;text-decoration:none;color:inherit;margin:0}
+.admin .stat b{font-size:28px;color:#f0b060}
+.admin summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.admin .sum{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .rform{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.admin .field{display:flex;flex-direction:column;gap:4px}
+.admin .field.textarea,.admin .field.json{grid-column:1/-1}
+.admin .field span{font-size:13px;color:#a89c8c}
+.admin textarea{background:#1d1915;color:inherit;border:1px solid #3a322a;border-radius:8px;padding:8px 10px;font:inherit;resize:vertical}
+.admin .field.bool{flex-direction:row;align-items:center;gap:8px}
+.admin .rform button{grid-column:1/-1;justify-self:start}
+.admin .actions{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.admin .actions button.ghost{padding:4px 10px}
+.admin button:disabled{opacity:.35;cursor:default}
+.admin .del summary{color:#ff8a80;font-size:13px}
+.admin .media{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.admin .media img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+.admin .media input{width:100%;box-sizing:border-box;margin-top:6px;font-size:12px}
+@media(max-width:700px){.admin .shell{flex-direction:column}.admin .side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap}.admin .side .who{margin:0}}
