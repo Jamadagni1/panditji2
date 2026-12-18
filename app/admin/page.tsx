@@ -2,7 +2,7 @@ import Link from "next/link";
 import { adminEmail } from "@/lib/admin-auth";
 import { RESOURCES } from "@/lib/admin-resources";
 import { selectRows } from "@/lib/supabase";
-import { requestCode, verifyCode } from "./actions";
+import { loginPassword, requestCode, verifyCode } from "./actions";
 import Shell from "./Shell";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function AdminPage({ searchParams }: Props) {
         return (
             <main className="card login">
                 <h1>Admin login</h1>
-                {!process.env.ADMIN_EMAILS && <p className="err">ADMIN_EMAILS is not set on the server.</p>}
+                {!process.env.ADMIN_EMAILS && !process.env.ADMIN_USER && <p className="err">ADMIN_EMAILS / ADMIN_USER not set on the server.</p>}
                 {pending ? (
                     <form action={verifyCode}>
                         <p className="muted">If {pending} is an admin, a code was emailed to it.</p>
@@ -38,6 +38,14 @@ export default async function AdminPage({ searchParams }: Props) {
                     <form action={requestCode}>
                         <input type="email" name="email" placeholder="Admin email" autoComplete="email" required autoFocus />
                         <button type="submit">Email me a code</button>
+                    </form>
+                )}
+                {!pending && (
+                    <form action={loginPassword}>
+                        <p className="muted">or sign in with id + password</p>
+                        <input name="user" placeholder="Id" autoComplete="username" required />
+                        <input type="password" name="password" placeholder="Password" autoComplete="current-password" required />
+                        <button type="submit">Sign in</button>
                     </form>
                 )}
                 {err && <p className="err">{err}</p>}

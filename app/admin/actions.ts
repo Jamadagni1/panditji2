@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, isAllowedEmail, newSessionToken, normalizeEmail } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, isAllowedEmail, newSessionToken, normalizeEmail, passwordLoginMatches } from "@/lib/admin-auth";
 import { AuthError, sendOtp, verifyOtp } from "@/lib/gotrue";
 import { deleteRow, insertRow, selectRows, storage, updateRow, upsertRow } from "@/lib/supabase";
 import { resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
@@ -56,6 +56,20 @@ export async function verifyCode(formData: FormData) {
     }
     if (verified !== email) redirect(back + encodeURIComponent("Wrong or expired code."));
     (await cookies()).set(ADMIN_COOKIE, newSessionToken(email), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/admin",
+        maxAge: SESSION_MAX_AGE
+    });
+    redirect("/admin");
+}
+
+export async function loginPassword(formData: FormData) {
+    const user = text(formData, "user");
+    await new Promise((r) => setTimeout(r, 600)); // slows down guessing
+    if (!passwordLoginMatches(user, text(formData, "password"))) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
+    (await cookies()).set(ADMIN_COOKIE, newSessionToken(user), {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
