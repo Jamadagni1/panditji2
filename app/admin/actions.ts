@@ -29,7 +29,9 @@ const message = (e: unknown) => (e instanceof Error ? e.message : "failed").slic
 export async function loginPassword(formData: FormData) {
     const user = text(formData, "user");
     await new Promise((r) => setTimeout(r, 600)); // slows down guessing
-    if (!(await passwordLoginMatches(user, text(formData, "password")))) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
+    const ok = await passwordLoginMatches(user, text(formData, "password"));
+    if (ok === "setup") redirect("/admin?err=" + encodeURIComponent("Login table missing or unreachable: run the admin_users SQL in Supabase and check SUPABASE_URL / SUPABASE_SECRET_KEY on the server."));
+    if (!ok) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
     (await cookies()).set(ADMIN_COOKIE, newSessionToken(user), {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

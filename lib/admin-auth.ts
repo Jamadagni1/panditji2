@@ -15,7 +15,7 @@ export const normalizeUser = (user: string) => user.trim().toLowerCase();
 const DUMMY = `scrypt$00$${"0".repeat(64)}`;
 
 /** Checks id + password against the admin_users table in Supabase. */
-export async function passwordLoginMatches(user: string, password: string): Promise<boolean> {
+export async function passwordLoginMatches(user: string, password: string): Promise<boolean | "setup"> {
     const name = normalizeUser(user);
     if (!/^[\w.@-]{1,100}$/.test(name) || password.length > 200) return false;
     let stored = DUMMY;
@@ -28,7 +28,7 @@ export async function passwordLoginMatches(user: string, password: string): Prom
         }
     } catch (error) {
         console.error("admin login lookup failed", error);
-        return false;
+        return "setup";
     }
     const [scheme, salt = "", hash = ""] = stored.split("$");
     if (scheme !== "scrypt" || !hash) return false;
