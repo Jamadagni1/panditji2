@@ -2,19 +2,28 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, newSessionToken, passwordLoginMatches } from "@/lib/admin-auth";
 import { deleteRow, insertRow, selectRows, storage, updateRow, upsertRow } from "@/lib/supabase";
 import { resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
 import { ASTROLOGERS } from "@/lib/astrology-data";
 import { SHASTRA_BOOKS } from "@/lib/books-data";
-import { PANDITS } from "@/components/home/data";
+import { PANDITS, PUJA_CARDS, SANSKAARS } from "@/components/home/data";
+import { CONFIG_FIELDS } from "@/lib/site-config-defaults";
+import { baseTexts } from "@/lib/admin-texts";
+import { isLang } from "@/lib/i18n/config";
 import { STATUSES } from "./statuses";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const KEY = /^[\w.:-]{1,100}$/;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 const MAX_UPLOAD = 5 * 1024 * 1024;
+
+/** Drops the cached public content so the site shows the admin's edit right away. */
+function touch() {
+    revalidateTag("content");
+    revalidatePath("/", "layout");
+}
 
 async function requireAdmin() {
     if (!(await adminEmail())) redirect("/admin");
@@ -141,6 +150,7 @@ export async function saveRow(formData: FormData) {
         failure = message(e);
     }
     revalidatePath(path);
+    touch();
     redirect(failure ? withMsg(path, "err", failure) : withMsg(path, "ok", id ? "Saved." : "Added."));
 }
 
@@ -150,6 +160,7 @@ export async function removeRow(formData: FormData) {
     const id = text(formData, "id");
     if (validPk(r, id)) await deleteRow(r.table, id, r.pk);
     revalidatePath(`/admin/${r.key}`);
+    touch();
     redirect(withMsg(`/admin/${r.key}`, "ok", "Deleted."));
 }
 
@@ -169,6 +180,7 @@ export async function moveRow(formData: FormData) {
         }
     }
     revalidatePath(`/admin/${r.key}`);
+    touch();
     redirect(`/admin/${r.key}`);
 }
 
@@ -179,7 +191,9 @@ export async function seedResource(formData: FormData) {
     let rows: Record<string, unknown>[] = [];
     if (r.key === "astrologers") rows = ASTROLOGERS.map((a, n) => ({ slug: a.id, cat: a.cat, avatar: a.avatar, name: a.name, role: a.role, exp: a.exp, fee: a.fee, sort_order: n }));
     else if (r.key === "books") rows = SHASTRA_BOOKS.map((b, n) => ({ slug: b.id, cat: b.cat, cat_label: b.catLabel, icon: b.icon, title: b.title, descr: b.desc, structure: b.structure, sample: b.sample, sort_order: n }));
-    else if (r.key === "pandits") rows = PANDITS.map((p, n) => ({ name: p.name, bio: p.desc, sort_order: n }));
+    else if (r.key === "pandits") rows = PANDITS.map((p, n) => ({ name: p.name, bio: p.desc, avatar: p.avatar, rating: p.rating, sort_order: n }));
+    else if (r.key === "puja-cards") rows = PUJA_CARDS.map((c, n) => ({ tag: c.tag, name: c.name, descr: c.desc, sort_order: n }));
+    else if (r.key === "sanskaars") rows = SANSKAARS.map((c, n) => ({ name: c.name, descr: c.desc, sort_order: n }));
     let result = "Nothing to import.";
     try {
         if (rows.length && (await selectRows(r.table, "select=id&limit=1")).length === 0) {
@@ -190,6 +204,7 @@ export async function seedResource(formData: FormData) {
         redirect(withMsg(`/admin/${r.key}`, "err", message(e)));
     }
     revalidatePath(`/admin/${r.key}`);
+    touch();
     redirect(withMsg(`/admin/${r.key}`, "ok", result));
 }
 
@@ -221,4 +236,63 @@ export async function deleteMedia(formData: FormData) {
     if (/^[\w.-]{1,150}$/.test(name)) await storage(`object/media/${encodeURIComponent(name)}`, { method: "DELETE" });
     revalidatePath("/admin/media");
     redirect(withMsg("/admin/media", "ok", "Deleted."));
+}
+
+// ---------- site info + texts ----------
+
+const CONFIG_CHECK = {
+    tel: /^\+?\d{6,15}$/,
+    digits: /^\d{8,15}$/,
+    email: /^[^\s@]{1,64}@[^\s@]{1,255}$/,
+    link: /^(https?:\/\/\S{1,290}|#|\/[\w./-]{0,290})$/,
+    short: /^.{1,40}$/
+} as const;
+
+export async function saveSiteConfig(formData: FormData) {
+    await requireAdmin();
+    let failure = "";
+    try {
+        const value: Record<string, string> = {};
+        for (const f of CONFIG_FIELDS) {
+            const v = text(formData, f.name).trim();
+            if (!v) continue; // empty = built-in default
+            if (!CONFIG_CHECK[f.kind].test(v)) throw new Error(`${f.label} is not valid.`);
+            value[f.name] = v;
+        }
+        await upsertRow("site_settings", { key: "site_config", value }, "key");
+    } catch (e) {
+        failure = message(e);
+    }
+    touch();
+    redirect(failure ? withMsg("/admin/site", "err", failure) : withMsg("/admin/site", "ok", "Saved. The site updates within a minute."));
+}
+
+/** Saves the texts shown on one page of the text editor. Blank or unchanged = back to the built-in text. */
+export async function saveTexts(formData: FormData) {
+    await requireAdmin();
+    const lang = text(formData, "lang");
+    const back = text(formData, "back");
+    const to = /^\/admin\/texts\?[\w=&%.+-]*$/.test(back) ? back : `/admin/texts?lang=${lang}`;
+    if (!isLang(lang)) redirect("/admin/texts");
+    let failure = "";
+    try {
+        const base = await baseTexts(lang);
+        const rows = await selectRows<{ value: Record<string, Record<string, string>> }>("site_settings", "select=value&key=eq.text_overrides");
+        const all = rows[0]?.value ?? {};
+        const mine = { ...(all[lang] ?? {}) };
+        const count = Math.min(Number(text(formData, "n")) || 0, 200);
+        for (let i = 0; i < count; i++) {
+            const key = text(formData, `k${i}`);
+            if (!(key in base)) continue;
+            const value = text(formData, `v${i}`).replace(/\r\n/g, "\n").trim();
+            if (value.length > 2000) throw new Error("A text is longer than 2000 characters.");
+            if (!value || value === base[key]) delete mine[key];
+            else mine[key] = value;
+        }
+        await upsertRow("site_settings", { key: "text_overrides", value: { ...all, [lang]: mine } }, "key");
+    } catch (e) {
+        failure = message(e);
+    }
+    touch();
+    redirect(withMsg(to, failure ? "err" : "ok", failure || "Saved. The site updates within a minute."));
 }

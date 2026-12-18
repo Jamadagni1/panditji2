@@ -1,11 +1,13 @@
 "use client";
 import { useLang } from "@/lib/lang";
 import { PANDITS } from "./data";
+import { useHomeContent } from "@/lib/site-config";
 import { useLocalized } from "./localize";
 
 export default function Pandits() {
     const { t } = useLang();
     const L = useLocalized();
+    const { pandits } = useHomeContent();
 
     return (
         <section id="pandits" className="section">
@@ -15,19 +17,24 @@ export default function Pandits() {
                     <p className="section-subtitle" id="pandits_subtitle">{t("pandits_subtitle", "अनुभवी ब्राह्मण विद्वान")}</p>
                 </div>
                 <div className="pandits-grid">
-                    {PANDITS.map((p, i) => (
-                        <div className="pandit-card" key={p.name}>
-                            <div className="pandit-avatar"><i className={p.avatar}></i></div>
-                            <h3 className="p_name">{L("p_names", i, p.name)}</h3>
-                            <div className="rating">
-                                {[0, 1, 2, 3, 4].map((s) => (
-                                    <i key={s} className="fas fa-star"></i>
-                                ))}
-                                <span>{p.rating}</span>
-                            </div>
-                            <p className="p_desc">{L("p_descs", i, p.desc)}</p>
+                    {pandits.map((p, i) => {
+                        const builtIn = PANDITS[i]?.name === p.name && PANDITS[i]?.desc === p.desc; // edited rows are shown as typed
+                        return (
+                        <div className="pandit-card" key={`${i}-${p.name}`}>
+                            <div className="pandit-avatar"><i className={p.avatar || "fas fa-om"}></i></div>
+                            <h3 className="p_name">{builtIn ? L("p_names", i, p.name) : p.name}</h3>
+                            {p.rating && (
+                                <div className="rating">
+                                    {[0, 1, 2, 3, 4].map((s) => (
+                                        <i key={s} className="fas fa-star"></i>
+                                    ))}
+                                    <span>{p.rating}</span>
+                                </div>
+                            )}
+                            <p className="p_desc">{builtIn ? L("p_descs", i, p.desc) : p.desc}</p>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </section>

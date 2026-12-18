@@ -83,15 +83,50 @@ export const RESOURCES: Resource[] = [
         seed: true,
         order: "sort_order.asc,created_at.asc",
         search: ["name", "city"],
-        summary: ["name", "city", "experience_years"],
+        summary: ["name", "rating", "bio"],
         fields: [
             { name: "name", label: "Name", type: "text", required: true, max: 100 },
+            { name: "rating", label: "Rating shown on home", type: "text", max: 40, help: "e.g. 4.9 (250+); empty hides the stars" },
+            { name: "avatar", label: "Icon class (Font Awesome)", type: "text", max: 60, initial: "fas fa-om" },
             { name: "city", label: "City", type: "text", max: 100 },
             { name: "languages", label: "Languages", type: "list", help: "Comma separated" },
             { name: "specialties", label: "Specialties", type: "list", help: "Comma separated" },
             { name: "experience_years", label: "Years of experience", type: "number" },
             { name: "photo_url", label: "Photo URL", type: "text", help: "Upload under Media, paste the URL" },
-            { name: "bio", label: "Bio", type: "textarea", max: 2000 },
+            { name: "bio", label: "Short description (shown on home)", type: "textarea", max: 2000 },
+            active
+        ]
+    },
+    {
+        key: "puja-cards",
+        label: "Home: Puja cards",
+        table: "home_puja_cards",
+        sortable: true,
+        seed: true,
+        order: "sort_order.asc,created_at.asc",
+        search: ["name", "descr", "tag"],
+        summary: ["name", "tag"],
+        hint: "The cards in \"पूजा-पाठ, अनुष्ठान एवं पर्व\" on the home page. They also fill the booking form's pooja list.",
+        fields: [
+            { name: "name", label: "Name", type: "text", required: true, max: 200 },
+            { name: "tag", label: "Small tag above the name", type: "text", max: 100 },
+            { name: "descr", label: "Description", type: "textarea", max: 500 },
+            active
+        ]
+    },
+    {
+        key: "sanskaars",
+        label: "Home: 16 Sanskaars",
+        table: "home_sanskaars",
+        sortable: true,
+        seed: true,
+        order: "sort_order.asc,created_at.asc",
+        search: ["name", "descr"],
+        summary: ["name", "descr"],
+        hint: "The sanskaar cards on the home page. They also fill the booking form's sanskaar list.",
+        fields: [
+            { name: "name", label: "Name", type: "text", required: true, max: 200 },
+            { name: "descr", label: "Description", type: "textarea", max: 500 },
             active
         ]
     },

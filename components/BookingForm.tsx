@@ -2,10 +2,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
 import { Lang, Tr, localeOf } from "@/lib/i18n/config";
-import { WHATSAPP_NUMBER } from "@/lib/utils";
+import { useSiteConfig, useHomeContent } from "@/lib/site-config";
 import Link from "@/components/LocalLink";
 import { authCopy } from "@/lib/auth-copy";
-import { PUJA_CARDS, POOJA_VALUES, SANSKAAR_OPTIONS } from "./home/data";
 
 type Props = {
     pooja: string;
@@ -39,6 +38,8 @@ function bookingMessage(tr: Tr, lang: Lang, { name, phone, pooja, address, date 
 
 export default function BookingForm({ pooja, onPoojaChange }: Props) {
     const { lang, t, tr } = useLang();
+    const { whatsapp } = useSiteConfig();
+    const { pujas, sanskaarOptions } = useHomeContent();
     const [address, setAddress] = useState("");
     const [locationStatus, setLocationStatus] = useState("");
     const [locating, setLocating] = useState(false);
@@ -133,10 +134,10 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
             })
             .catch((error) => console.error(error));
 
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, "_blank");
     };
 
-    const knownPooja = POOJA_VALUES.includes(pooja);
+    const knownPooja = pujas.some((c) => c.name === pooja) || sanskaarOptions.some(([value]) => value === pooja);
     const copy = authCopy(lang);
 
     if (!user) {
@@ -242,14 +243,14 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                 >
                                     <option value="" id="form_select_opt">{t("form_select_opt", "पूजा प्रकार चुनें")}</option>
                                     <optgroup label={tr("पूजा-पाठ, अनुष्ठान एवं पर्व")}>
-                                        {PUJA_CARDS.map((card) => (
+                                        {pujas.map((card) => (
                                             <option key={card.name} value={card.name} className="pooja_opt">
                                                 {tr(card.name)}
                                             </option>
                                         ))}
                                     </optgroup>
                                     <optgroup label={tr("षोडश (16) संस्कार")}>
-                                        {SANSKAAR_OPTIONS.map(([value, text]) => (
+                                        {sanskaarOptions.map(([value, text]) => (
                                             <option key={value} value={value} className="pooja_opt">
                                                 {tr(text)}
                                             </option>

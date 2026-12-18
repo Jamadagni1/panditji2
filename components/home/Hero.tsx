@@ -4,15 +4,16 @@ import Reveal from "@/components/Reveal";
 import { useLang } from "@/lib/lang";
 import { sectionLinkProps } from "@/lib/utils";
 import { localeOf } from "@/lib/i18n/config";
-
-const STAT_TARGETS = ["2K", "151"];
+import { useSiteConfig } from "@/lib/site-config";
 
 export default function Hero() {
     const { lang, t } = useLang();
+    const { stat1, stat2, phone_tel } = useSiteConfig();
+    const STAT_TARGETS = [stat1, stat2];
     const numberFormat = new Intl.NumberFormat(localeOf(lang));
     /** Localizes the leading digits of a counter label, keeping any "K" suffix. */
     const formatCount = (value: string) => value.replace(/^\d+/, (digits) => numberFormat.format(Number(digits)));
-    const [counts, setCounts] = useState<string[]>(STAT_TARGETS);
+    const [counts, setCounts] = useState<string[]>([stat1, stat2]);
     const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
     useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -43,7 +44,7 @@ export default function Hero() {
             };
             update();
         });
-    }, []);
+    }, [stat1, stat2]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <>
@@ -56,11 +57,11 @@ export default function Hero() {
 
                         <div className="stats-grid">
                             <div className="stat-card">
-                                <span className="stat-number" data-target="2K">{formatCount(counts[0])}</span>
+                                <span className="stat-number" data-target={stat1}>{formatCount(counts[0])}</span>
                                 <span className="stat-label" id="stat_pooja">{t("stat_pooja", "सफल पूजा")}</span>
                             </div>
                             <div className="stat-card">
-                                <span className="stat-number" data-target="151">{formatCount(counts[1])}</span>
+                                <span className="stat-number" data-target={stat2}>{formatCount(counts[1])}</span>
                                 <span className="stat-label" id="stat_pandits">{t("stat_pandits", "पंडित जी")}</span>
                             </div>
                         </div>
@@ -69,7 +70,7 @@ export default function Hero() {
                             <a className="hero-cta cta-primary shimmer" {...sectionLinkProps("booking")} id="btn_book">
                                 <i className="fab fa-whatsapp"></i> {t("btn_book", "अभी बुक करें")}
                             </a>
-                            <a href="tel:+919413678955" className="hero-cta cta-secondary" id="btn_call">
+                            <a href={`tel:${phone_tel}`} className="hero-cta cta-secondary" id="btn_call">
                                 <i className="fas fa-phone"></i> {t("btn_call", "कॉल करें")}
                             </a>
                         </div>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { LangProvider } from "@/lib/lang";
+import { SiteConfigProvider } from "@/lib/site-config";
+import { getSiteConfig, getTextOverrides } from "@/lib/content";
 import Particles from "@/components/Particles";
 import { LANGS, dirOf, isLang, langInfo } from "@/lib/i18n/config";
 import { loadDictionary } from "@/lib/i18n/load";
@@ -24,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RootLayout({ children, params }: Props & { children: React.ReactNode }) {
     const { lang } = await params;
     if (!isLang(lang)) notFound();
-    const dict = await loadDictionary(lang);
+    const [base, config, overrides] = await Promise.all([loadDictionary(lang), getSiteConfig(), getTextOverrides(lang)]);
+    const dict = { ...base, ...overrides }; // admin text edits win over the built-in dictionary
 
     return (
         <html lang={lang} dir={dirOf(lang)} style={{ "--script-font": `'${langInfo(lang).font}'` } as React.CSSProperties}>
@@ -38,8 +41,10 @@ export default async function RootLayout({ children, params }: Props & { childre
             </head>
             <body>
                 <LangProvider lang={lang} dict={dict}>
-                    <Particles />
-                    {children}
+                    <SiteConfigProvider config={config}>
+                        <Particles />
+                        {children}
+                    </SiteConfigProvider>
                 </LangProvider>
             </body>
         </html>

@@ -5,6 +5,8 @@ import { logout } from "./actions";
 const LINKS = [
     { href: "/admin", label: "Dashboard", key: "" },
     { href: "/admin/bookings", label: "Bookings", key: "bookings" },
+    { href: "/admin/site", label: "Site info", key: "site" },
+    { href: "/admin/texts", label: "Site texts", key: "texts" },
     ...RESOURCES.map((r) => ({ href: `/admin/${r.key}`, label: r.label, key: r.key })),
     { href: "/admin/media", label: "Media", key: "media" }
 ];

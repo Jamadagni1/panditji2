@@ -1,5 +1,5 @@
 /** Server-only: uses the secret key. Never import this from a client component. */
-async function rest(path: string, init: { method: string; body?: unknown; prefer?: string }) {
+async function rest(path: string, init: { method: string; body?: unknown; prefer?: string; revalidate?: number }) {
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SECRET_KEY;
     if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SECRET_KEY not set");
@@ -13,7 +13,8 @@ async function rest(path: string, init: { method: string; body?: unknown; prefer
         method: init.method,
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
-        cache: "no-store",
+        // Public content reads are cached and purged by revalidateTag("content") when the admin saves.
+        ...(init.revalidate ? { next: { revalidate: init.revalidate, tags: ["content"] } } : { cache: "no-store" as const }),
         signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error(`supabase ${init.method} ${path} ${response.status}: ${await response.text()}`);
@@ -25,8 +26,8 @@ export async function insertRow(table: string, row: Record<string, unknown> | Re
 }
 
 /** `query` is a PostgREST query string, e.g. "status=eq.new&order=created_at.desc". */
-export async function selectRows<T>(table: string, query = ""): Promise<T[]> {
-    return (await rest(`${table}?${query}`, { method: "GET" })).json();
+export async function selectRows<T>(table: string, query = "", revalidate?: number): Promise<T[]> {
+    return (await rest(`${table}?${query}`, { method: "GET", revalidate })).json();
 }
 
 /** `extra` is an additional PostgREST filter, e.g. "user_id=eq.<uuid>", ANDed with the id match. */

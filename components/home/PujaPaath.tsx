@@ -1,11 +1,12 @@
 "use client";
 import { useLang } from "@/lib/lang";
-import { PUJA_CARDS } from "./data";
+import { useHomeContent } from "@/lib/site-config";
 
 type Props = { onBook: (title: string) => void };
 
 export default function PujaPaath({ onBook }: Props) {
     const { tr } = useLang();
+    const { pujas } = useHomeContent();
 
     return (
         <section id="puja-paath" className="section">
@@ -16,7 +17,7 @@ export default function PujaPaath({ onBook }: Props) {
                 </div>
 
                 <div className="services-grid puja-grid">
-                    {PUJA_CARDS.map((card, i) => (
+                    {pujas.map((card, i) => (
                         <div className="service-card puja-card" key={card.name}>
                             <span className="puja-tag">{tr(card.tag)}</span>
                             <h3 className="s_name">{tr(card.name)}</h3>

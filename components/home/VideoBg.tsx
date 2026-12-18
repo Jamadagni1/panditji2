@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/lang";
+import { useSiteConfig } from "@/lib/site-config";
 
 export default function VideoBg() {
     const { tr } = useLang();
+    const { video_url } = useSiteConfig();
     const videoRef = useRef<HTMLVideoElement>(null);
     const [muted, setMuted] = useState(true);
 
@@ -32,7 +34,7 @@ export default function VideoBg() {
     return (
         <div className="video-bg-container">
             <video ref={videoRef} id="bgVideoPlayer" loop playsInline preload="metadata" className="bg-video">
-                <source src="/videos/home-page-video.mp4" type="video/mp4" />
+                <source key={video_url} src={video_url} type="video/mp4" />
             </video>
             <div className="video-overlay"></div>
 

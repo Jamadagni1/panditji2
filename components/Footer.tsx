@@ -3,10 +3,12 @@ import { useLang } from "@/lib/lang";
 import { sectionLinkProps } from "@/lib/utils";
 import { FOOTER_LINKS } from "./home/data";
 import { useLocalized } from "./home/localize";
+import { useSiteConfig } from "@/lib/site-config";
 
 export default function Footer() {
     const { t } = useLang();
     const L = useLocalized();
+    const config = useSiteConfig();
 
     return (
         <footer className="footer">
@@ -17,10 +19,10 @@ export default function Footer() {
                     </div>
                     <p id="footer_p">{t("footer_p", "हमारा उद्देश्य शुद्ध वैदिक रीति-रिवाज और पूर्ण निष्ठा के साथ आपके घर में सकारात्मक ऊर्जा का संचार करना है।")}</p>
                     <div className="social-links">
-                        <a href="#"><i className="fab fa-facebook-f"></i></a>
-                        <a href="#"><i className="fab fa-instagram"></i></a>
-                        <a href="#"><i className="fab fa-youtube"></i></a>
-                        <a href="#"><i className="fab fa-whatsapp"></i></a>
+                        <a href={config.facebook} aria-label="Facebook"><i className="fab fa-facebook-f"></i></a>
+                        <a href={config.instagram} aria-label="Instagram"><i className="fab fa-instagram"></i></a>
+                        <a href={config.youtube} aria-label="YouTube"><i className="fab fa-youtube"></i></a>
+                        <a href={`https://wa.me/${config.whatsapp}`} aria-label="WhatsApp"><i className="fab fa-whatsapp"></i></a>
                     </div>
                 </div>
 
@@ -38,8 +40,8 @@ export default function Footer() {
                 <div className="footer-contact">
                     <h3 id="footer_contact_title">{t("footer_contact_title", "संपर्क करें")}</h3>
                     <p><i className="fas fa-map-marker-alt"></i> <span id="f_address">{t("f_address", "हैदराबाद, तेलङ्गाना 500032")}</span></p>
-                    <p><i className="fas fa-phone"></i> +91 9413 6789 55</p>
-                    <p><i className="fas fa-envelope"></i> info@panditjiseva.com</p>
+                    <p><i className="fas fa-phone"></i> {config.phone_display}</p>
+                    <p><i className="fas fa-envelope"></i> {config.email}</p>
                 </div>
             </div>
             <div className="footer-bottom">
