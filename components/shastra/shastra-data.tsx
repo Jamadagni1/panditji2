@@ -126,12 +126,12 @@ function MaheshwaraSample() {
     const { tr } = useLang();
     return (
         <>
-            <h3 style={{ color: "#FDCB6E", marginBottom: "8px" }}>{tr("14 माहेश्वर सूत्र (पाणिनीय वर्णमाला की कुंजी)")}</h3>
-            <p lang="sa" dir="ltr" style={{ fontSize: "1.08rem", color: "#fff" }}>
+            <h3 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", marginBottom: "8px" }}>{tr("14 माहेश्वर सूत्र (पाणिनीय वर्णमाला की कुंजी)")}</h3>
+            <p lang="sa" dir="ltr" style={{ fontFamily: "var(--font-serif)", fontSize: "1.12rem", color: "var(--text)", fontWeight: 600 }}>
                 १. अइउण् । २. ऋऌक् । ३. एओङ् । ४. ऐऔच् । ५. हयवरट् । ६. लण् । ७. ञमङणनम् । ८. झभञ् । ९. घढधष् । १०. जबगडदश् । ११. खफछठथचटतव् । १२. कपय् । १३. शषसर् । १४. हल् ॥
             </p>
-            <p style={{ marginTop: "10px", color: "#cbd5e1", fontSize: "0.95rem" }}>
-                <strong>{tr("कक्षा में कैसे सीखते हैं:")}</strong>{" "}
+            <p style={{ marginTop: "10px", color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+                <strong style={{ color: "var(--text)" }}>{tr("कक्षा में कैसे सीखते हैं:")}</strong>{" "}
                 {rich(tr("इन्हीं 14 सूत्रों से 42 प्रत्याहार (जैसे {ac} = सभी स्वर, {hal} = सभी व्यंजन, {yan} = य् व् र् ल्) बनते हैं, जिससे हज़ारों शब्दों की संधि कुछ ही नियमों में समझ आ जाती है।"), {
                     ac: <em>अच्</em>,
                     hal: <em>हल्</em>,
@@ -146,19 +146,19 @@ function PaniniSample() {
     const { tr } = useLang();
     return (
         <>
-            <h3 style={{ color: "#FDCB6E", marginBottom: "8px" }}>{tr("सूत्र-व्याख्या उदाहरण: “इको यणचि” (अष्टाध्यायी ६.१.७७)")}</h3>
-            <p style={{ color: "#fff" }}>
+            <h3 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", marginBottom: "8px" }}>{tr("सूत्र-व्याख्या उदाहरण: “इको यणचि” (अष्टाध्यायी ६.१.७७)")}</h3>
+            <p style={{ color: "var(--text)" }}>
                 <strong>{tr("पदच्छेद:")}</strong> इकः ({tr("षष्ठी")}) + यण् ({tr("प्रथमा")}) + अचि ({tr("सप्तमी")})
             </p>
-            <p style={{ marginTop: "8px", color: "#cbd5e1", fontSize: "0.95rem" }}>
-                <strong>{tr("सरल अर्थ:")}</strong>{" "}
+            <p style={{ marginTop: "8px", color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+                <strong style={{ color: "var(--text)" }}>{tr("सरल अर्थ:")}</strong>{" "}
                 {rich(tr("यदि {ik} (इ, उ, ऋ, ऌ) के बाद कोई असवर्ण स्वर ({ac}) आए, तो {ik} के स्थान पर क्रमशः {yan} (य्, व्, र्, ल्) हो जाता है।"), {
                     ik: <em>इक्</em>,
                     ac: <em>अच्</em>,
                     yan: <em>यण्</em>
                 })}
                 <br />
-                <strong>{tr("उदाहरण:")}</strong> प्रति + एकम् = प्रत्येकम् | सु + आगतम् = स्वागतम्।
+                <strong style={{ color: "var(--text)" }}>{tr("उदाहरण:")}</strong> प्रति + एकम् = प्रत्येकम् | सु + आगतम् = स्वागतम्।
             </p>
         </>
     );
@@ -168,13 +168,13 @@ function MantraSample() {
     const { tr } = useLang();
     return (
         <>
-            <h3 style={{ color: "#FDCB6E", marginBottom: "8px" }}>{tr("वैदिक उच्चारण नियम (स्वर एवं स्पष्टता)")}</h3>
-            <p lang="sa" dir="ltr" style={{ fontSize: "1.08rem", color: "#fff" }}>
+            <h3 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", marginBottom: "8px" }}>{tr("वैदिक उच्चारण नियम (स्वर एवं स्पष्टता)")}</h3>
+            <p lang="sa" dir="ltr" style={{ fontFamily: "var(--font-serif)", fontSize: "1.12rem", color: "var(--text)", fontWeight: 600 }}>
                 ॐ भद्रं कर्णेभिः शृणुयाम देवा भद्रं पश्येमाक्षभिर्यजत्राः ।<br />
                 स्थिरैरङ्गैस्तुष्टुवांसस्तनूभिर्व्यशेम देवहितं यदायुः ॥
             </p>
-            <p style={{ marginTop: "10px", color: "#cbd5e1", fontSize: "0.95rem" }}>
-                <strong>{tr("प्रशिक्षण विधि:")}</strong> {tr("ह्रस्व-दीर्घ-प्लुत मात्रा, अनुस्वार-विसर्ग के सही उच्चारण-स्थान और सस्वर पाठ का व्यक्तिगत अभ्यास कराया जाता है।")}
+            <p style={{ marginTop: "10px", color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+                <strong style={{ color: "var(--text)" }}>{tr("प्रशिक्षण विधि:")}</strong> {tr("ह्रस्व-दीर्घ-प्लुत मात्रा, अनुस्वार-विसर्ग के सही उच्चारण-स्थान और सस्वर पाठ का व्यक्तिगत अभ्यास कराया जाता है।")}
             </p>
         </>
     );

@@ -34,23 +34,26 @@ export default function AnubhavPage() {
 
             <Reveal />
 
-            <section className="section" style={{ paddingTop: "145px", minHeight: "100vh" }}>
+            <section className="section">
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("वैदिक")}{" "}<span style={{ color: "var(--accent, #ff6b35)" }}>{tr("अनुभव एवं शास्त्र स्पष्टता")}</span>
+                            {tr("वैदिक")}{" "}<span style={{ color: "var(--primary)" }}>{tr("अनुभव एवं शास्त्र स्पष्टता")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("केवल बुकिंग नहीं—अनुष्ठान का वास्तविक भाव, भय-मुक्त शास्त्र ज्ञान, संस्कृत शब्द-मूल, परिवार के लिए संस्कार संवाद और पूजा के बाद की सात्विक दिनचर्या।")}
                         </p>
 
-                        <div className="exp-nav-pills">
+                        <div className="exp-nav-pills" role="tablist">
                             {EXP_PILLS.map((p) => (
                                 <button
                                     key={p.key}
+                                    id={`anubhav-tab-${p.key}`}
                                     type="button"
+                                    role="tab"
                                     className={`exp-pill-btn${tab === p.key ? " active" : ""}`}
-                                    aria-pressed={tab === p.key}
+                                    aria-selected={tab === p.key}
+                                    aria-controls={`anubhav-panel-${p.key}`}
                                     onClick={() => setTab(p.key)}
                                 >
                                     <i className={`fas ${p.icon}`}></i> {tr(p.label)}
@@ -59,11 +62,17 @@ export default function AnubhavPage() {
                         </div>
                     </div>
 
-                    <TimelinePanel active={tab === "timeline"} />
-                    <MythPanel active={tab === "myth"} />
-                    <SanskritPanel active={tab === "sanskrit"} />
-                    <FamilyPanel active={tab === "family"} />
-                    <PostPujaPanel active={tab === "postpuja"} />
+                    <div
+                        role="tabpanel"
+                        id={`anubhav-panel-${tab}`}
+                        aria-labelledby={`anubhav-tab-${tab}`}
+                    >
+                        <TimelinePanel active={tab === "timeline"} />
+                        <MythPanel active={tab === "myth"} />
+                        <SanskritPanel active={tab === "sanskrit"} />
+                        <FamilyPanel active={tab === "family"} />
+                        <PostPujaPanel active={tab === "postpuja"} />
+                    </div>
                 </div>
             </section>
         </div>

@@ -112,21 +112,21 @@ export default function ShastraPage() {
             <Reveal />
 
             {/* HERO SECTION */}
-            <section className="section" style={{ paddingTop: "145px", paddingBottom: "45px" }}>
+            <section className="section shastra-hero">
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("संस्कृत एवं शास्त्र")} <span style={{ color: "var(--accent)" }}>{tr("प्रशिक्षण पीठ")}</span>
+                            {tr("संस्कृत एवं शास्त्र")} <span style={{ color: "var(--primary)" }}>{tr("प्रशिक्षण पीठ")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("देवभाषा संस्कृत, पाणिनीय व्याकरण, वैदिक कर्मकांड, ज्योतिष और भारतीय दर्शन का प्रामाणिक शिक्षण — ऑनलाइन लाइव कक्षाओं एवं आवासीय गुरुकुल मार्गदर्शन के साथ।")}
                         </p>
 
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "1.6rem" }}>
-                            <a href="#demoAdmissionSection" className="book-btn shimmer" style={{ textDecoration: "none", padding: "0.95rem 2rem" }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "24px" }}>
+                            <a href="#demoAdmissionSection" className="book-btn" style={{ textDecoration: "none", padding: "14px 28px" }}>
                                 <i className="fas fa-graduation-cap"></i> {tr("निःशुल्क डेमो कक्षा बुक करें")}
                             </a>
-                            <a href="#coursesSection" className="syllabus-outline-btn" style={{ textDecoration: "none", padding: "0.95rem 1.8rem" }}>
+                            <a href="#coursesSection" className="syllabus-outline-btn" style={{ textDecoration: "none", padding: "14px 26px" }}>
                                 <i className="fas fa-layer-group"></i> {tr("सभी पाठ्यक्रम देखें")}
                             </a>
                         </div>
@@ -154,9 +154,9 @@ export default function ShastraPage() {
             </section>
 
             {/* COURSES SECTION */}
-            <section id="coursesSection" className="section" style={{ paddingTop: "10px" }}>
+            <section id="coursesSection" className="section" style={{ paddingTop: "48px", paddingBottom: "56px" }}>
                 <div className="container">
-                    <h2 style={{ color: "white", marginBottom: "1.2rem", fontSize: "2rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
+                    <h2 style={{ fontFamily: "var(--font-serif)", color: "var(--text)", marginBottom: "20px", fontSize: "clamp(1.5rem, 3vw, 2rem)", borderInlineStart: "4px solid var(--primary)", paddingInlineStart: "14px" }}>
                         {tr("प्रमुख पाठ्यक्रम (Courses)")}
                     </h2>
 
@@ -179,23 +179,23 @@ export default function ShastraPage() {
                             <div
                                 key={course.id}
                                 className="service-card"
-                                style={{ textAlign: "left", padding: "2rem", display: "flex", flexDirection: "column" }}
+                                style={{ textAlign: "start", padding: "26px", display: "flex", flexDirection: "column" }}
                             >
                                 <div className="course-meta-tags">
                                     <span className="course-tag"><i className="far fa-clock"></i> {tr(course.duration)}</span>
                                     <span className="course-tag">{tr(course.level)}</span>
                                     <span className="course-tag">{tr(course.mode)}</span>
                                 </div>
-                                <div className="service-icon" style={{ margin: "0 0 1.2rem 0" }}>
+                                <div className="service-icon" style={{ margin: "0 0 18px 0" }}>
                                     <i className={`fas ${course.icon}`}></i>
                                 </div>
-                                <h3 style={{ color: "var(--gold)", fontSize: "1.42rem", marginBottom: "10px" }}>{tr(course.title)}</h3>
-                                <p style={{ color: "#cbd5e1", lineHeight: 1.65, marginBottom: "20px" }}>{tr(course.desc)}</p>
+                                <h3 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", fontSize: "1.35rem", marginBottom: "10px" }}>{tr(course.title)}</h3>
+                                <p style={{ color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: "20px" }}>{tr(course.desc)}</p>
                                 <div className="course-btn-row">
                                     <button
                                         type="button"
                                         className="book-btn"
-                                        style={{ padding: "0.75rem 1.3rem", fontSize: "0.92rem" }}
+                                        style={{ padding: "11px 18px", fontSize: "0.92rem", minHeight: "44px" }}
                                         onClick={() => enrollCourseWhatsApp(course)}
                                     >
                                         <i className="fab fa-whatsapp"></i> {tr("प्रवेश लें")}
@@ -211,55 +211,64 @@ export default function ShastraPage() {
             </section>
 
             {/* INTERACTIVE SUTRA & MANTRA CORNER */}
-            <section className="section" style={{ background: "rgba(255,255,255,0.02)", paddingTop: "40px", paddingBottom: "40px" }}>
+            <section className="section" style={{ background: "var(--bg)", paddingTop: "56px", paddingBottom: "56px" }}>
                 <div className="container">
-                    <h2 style={{ color: "white", marginBottom: "0.8rem", fontSize: "1.9rem", borderLeft: "4px solid var(--gold)", paddingLeft: "15px" }}>
+                    <h2 style={{ fontFamily: "var(--font-serif)", color: "var(--text)", marginBottom: "10px", fontSize: "clamp(1.45rem, 2.8vw, 1.9rem)", borderInlineStart: "4px solid var(--primary)", paddingInlineStart: "14px" }}>
                         {tr("कक्षा की एक झलक: सूत्र एवं मंत्र स्वाध्याय")}
                     </h2>
-                    <p style={{ color: "#cbd5e1", marginBottom: "1rem" }}>
+                    <p style={{ color: "var(--text-secondary)", marginBottom: "16px" }}>
                         {tr("देखें कि हमारी कक्षाओं में व्याकरण सूत्रों और वैदिक मंत्रों को किस प्रकार सरल और वैज्ञानिक ढंग से पढ़ाया जाता है:")}
                     </p>
 
                     <div className="sutra-showcase">
-                        <div className="sutra-tabs">
+                        <div className="sutra-tabs" role="tablist">
                             {SUTRA_TABS.map((tab) => (
                                 <button
                                     key={tab.key}
+                                    id={`sutra-tab-${tab.key}`}
                                     type="button"
+                                    role="tab"
                                     className={sutraKey === tab.key ? "sutra-tab-btn active" : "sutra-tab-btn"}
-                                    aria-pressed={sutraKey === tab.key}
+                                    aria-selected={sutraKey === tab.key}
+                                    aria-controls={`sutra-panel-${tab.key}`}
                                     onClick={() => setSutraKey(tab.key)}
                                 >
                                     {tr(tab.label)}
                                 </button>
                             ))}
                         </div>
-                        <div className="sutra-display-box">{SUTRA_SAMPLES[sutraKey]}</div>
+                        <div
+                            id={`sutra-panel-${sutraKey}`}
+                            role="tabpanel"
+                            aria-labelledby={`sutra-tab-${sutraKey}`}
+                            className="sutra-display-box"
+                        >
+                            {SUTRA_SAMPLES[sutraKey]}
+                        </div>
                     </div>
                 </div>
             </section>
 
             {/* OFFLINE CAMPUS + FREE DEMO ADMISSION FORM */}
-            <section id="demoAdmissionSection" className="section" style={{ paddingTop: "50px" }}>
+            <section id="demoAdmissionSection" className="section" style={{ paddingTop: "56px", paddingBottom: "72px" }}>
                 <div className="container">
                     <div
                         className="booking-card"
                         style={{
                             textAlign: "center",
-                            borderColor: "var(--gold)",
-                            background: "linear-gradient(135deg, rgba(253, 203, 110, 0.06), rgba(164, 22, 26, 0.06))"
+                            borderTop: "3px solid var(--primary)"
                         }}
                     >
-                        <i className="fas fa-university" style={{ fontSize: "3rem", color: "var(--gold)", marginBottom: "0.8rem" }}></i>
-                        <h2 style={{ fontSize: "2rem", color: "white", marginBottom: "0.8rem" }}>{tr("निःशुल्क डेमो कक्षा एवं परिसर प्रवेश")}</h2>
-                        <p style={{ color: "#cbd5e1", fontSize: "1.08rem", lineHeight: 1.75, maxWidth: "780px", margin: "0 auto" }}>
+                        <i className="fas fa-university" style={{ fontSize: "2.6rem", color: "var(--primary)", marginBottom: "12px" }}></i>
+                        <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem, 3vw, 2rem)", color: "var(--maroon)", marginBottom: "10px" }}>{tr("निःशुल्क डेमो कक्षा एवं परिसर प्रवेश")}</h2>
+                        <p style={{ color: "var(--text-secondary)", fontSize: "1.02rem", lineHeight: 1.7, maxWidth: "740px", margin: "0 auto" }}>
                             {tr("ऑनलाइन लाइव बैच या आवासीय गुरुकुल परिसर (Offline Campus) में प्रवेश लेने से पहले अपनी रुचि का विषय चुनें और हमारे आचार्यों से सीधा मार्गदर्शन प्राप्त करें।")}
                         </p>
 
                         <form noValidate onSubmit={submitAdmissionWhatsApp}>
                         <div className="demo-form-grid">
                             <div>
-                                <label htmlFor="studentName" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("छात्र / जिज्ञासु का नाम")}</label>
+                                <label htmlFor="studentName" style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.92rem" }}>{tr("छात्र / जिज्ञासु का नाम")}</label>
                                 <input
                                     type="text"
                                     id="studentName"
@@ -280,7 +289,7 @@ export default function ShastraPage() {
                                 {nameError && <p id="studentNameError" role="alert" className="form-error">{tr(nameError)}</p>}
                             </div>
                             <div>
-                                <label htmlFor="studentCity" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("आपका शहर / राज्य")}</label>
+                                <label htmlFor="studentCity" style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.92rem" }}>{tr("आपका शहर / राज्य")}</label>
                                 <input
                                     type="text"
                                     id="studentCity"
@@ -293,7 +302,7 @@ export default function ShastraPage() {
                                 />
                             </div>
                             <div>
-                                <label htmlFor="studentCourse" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("इच्छित पाठ्यक्रम")}</label>
+                                <label htmlFor="studentCourse" style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.92rem" }}>{tr("इच्छित पाठ्यक्रम")}</label>
                                 <select
                                     id="studentCourse"
                                     className="demo-input"
@@ -306,7 +315,7 @@ export default function ShastraPage() {
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="studentMode" style={{ color: "#FDCB6E", fontWeight: 600 }}>{tr("शिक्षण माध्यम")}</label>
+                                <label htmlFor="studentMode" style={{ color: "var(--maroon)", fontWeight: 600, fontSize: "0.92rem" }}>{tr("शिक्षण माध्यम")}</label>
                                 <select
                                     id="studentMode"
                                     className="demo-input"
@@ -320,11 +329,11 @@ export default function ShastraPage() {
                             </div>
                         </div>
 
-                        <div style={{ marginTop: "1.8rem" }}>
+                        <div style={{ marginTop: "24px" }}>
                             <button
                                 type="submit"
-                                className="book-btn shimmer"
-                                style={{ width: "auto", padding: "1.1rem 2.6rem" }}
+                                className="book-btn"
+                                style={{ width: "auto", padding: "14px 32px" }}
                             >
                                 <i className="fab fa-whatsapp"></i> {tr("निःशुल्क डेमो / प्रवेश के लिए भेजें")}
                             </button>
@@ -354,20 +363,20 @@ export default function ShastraPage() {
                                 <span className="course-tag">{tr(modalCourse.level)}</span>
                                 <span className="course-tag">{tr(modalCourse.mode)}</span>
                             </div>
-                            <h2 id="syllabusModalTitle" style={{ color: "var(--gold)", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(modalCourse.title)}</h2>
-                            <p style={{ color: "#e2e8f0", lineHeight: 1.75, marginBottom: "1.2rem" }}>{tr(modalCourse.desc)}</p>
-                            <h4 style={{ color: "var(--gold)", marginBottom: "8px" }}>
+                            <h2 id="syllabusModalTitle" style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(modalCourse.title)}</h2>
+                            <p style={{ color: "var(--text)", lineHeight: 1.75, marginBottom: "18px" }}>{tr(modalCourse.desc)}</p>
+                            <h4 style={{ fontFamily: "var(--font-serif)", color: "var(--primary)", marginBottom: "8px" }}>
                                 <i className="fas fa-book-reader"></i> {tr("मुख्य पाठ्यक्रम रूपरेखा:")}
                             </h4>
-                            <ul style={{ color: "#cbd5e1", lineHeight: 1.9, paddingLeft: "20px", marginBottom: "1.5rem" }}>
+                            <ul style={{ color: "var(--text-secondary)", lineHeight: 1.9, paddingInlineStart: "20px", marginBottom: "22px" }}>
                                 {modalCourse.modules.map((m) => (
                                     <li key={m}>{tr(m)}</li>
                                 ))}
                             </ul>
                             <button
                                 type="button"
-                                className="book-btn shimmer"
-                                style={{ width: "100%", padding: "0.95rem" }}
+                                className="book-btn"
+                                style={{ width: "100%", padding: "14px" }}
                                 onClick={() => enrollCourseWhatsApp(modalCourse)}
                             >
                                 <i className="fab fa-whatsapp"></i> {tr("इस पाठ्यक्रम में प्रवेश / डेमो लें")}

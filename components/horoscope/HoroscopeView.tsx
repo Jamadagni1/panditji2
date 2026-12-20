@@ -17,8 +17,8 @@ import {
 
 type Mode = "today" | "2027";
 
-const ACCENT = { color: "var(--accent, #ff6b35)" };
-const GOLD = "#FDCB6E";
+const ACCENT = { color: "var(--primary)" };
+const GOLD = "var(--gold)";
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
 
@@ -33,8 +33,8 @@ const QUARTER_TOGGLE_STYLE = {
     width: "100%",
     background: "none",
     border: "none",
-    color: "#4ade80",
-    fontSize: "1.05rem",
+    color: "var(--success)",
+    fontSize: "1.02rem",
     fontWeight: 700,
     display: "flex",
     justifyContent: "space-between",
@@ -46,11 +46,11 @@ const QUARTER_TOGGLE_STYLE = {
 
 const DOB_BUTTON_STYLE = {
     marginLeft: 8,
-    padding: "4px 10px",
-    borderRadius: 8,
+    padding: "5px 12px",
+    borderRadius: "var(--radius-sm)",
     border: "none",
-    background: GOLD,
-    color: "#140d1f",
+    background: "var(--primary)",
+    color: "#FFFFFF",
     fontWeight: 700,
     cursor: "pointer"
 };
@@ -132,19 +132,21 @@ export default function HoroscopeView() {
                     )}
                 </div>
 
-                <div className="horoscope-mode-bar">
+                <div className="horoscope-mode-bar" role="tablist">
                     <button
                         type="button"
+                        role="tab"
                         className={`horoscope-mode-btn${mode === "today" ? " active" : ""}`}
-                        aria-pressed={mode === "today"}
+                        aria-selected={mode === "today"}
                         onClick={() => setMode("today")}
                     >
                         <i className="fas fa-sun"></i> {tr("आज का राशिफल")}
                     </button>
                     <button
                         type="button"
+                        role="tab"
                         className={`horoscope-mode-btn${is2027 ? " active" : ""}`}
-                        aria-pressed={is2027}
+                        aria-selected={is2027}
                         onClick={() => setMode("2027")}
                     >
                         <i className="fas fa-wand-sparkles"></i> {tr("2027 वार्षिक राशिफल")}
@@ -161,7 +163,7 @@ export default function HoroscopeView() {
                         alignItems: "center"
                     }}
                 >
-                    <label htmlFor="dobZodiacInput" style={{ fontSize: "0.92rem", color: "#cbd5e1" }}>
+                    <label htmlFor="dobZodiacInput" style={{ fontSize: "0.92rem", color: "var(--text-secondary)", fontWeight: 600 }}>
                         {tr("अपनी जन्मतिथि से राशि जानें:")}
                     </label>
                     <input
@@ -173,7 +175,7 @@ export default function HoroscopeView() {
                         onChange={(e) => onDobChange(e.target.value)}
                     />
                     {dob && dobSign && (
-                        <span style={{ fontSize: "0.92rem", color: "#4ade80", fontWeight: 700 }}>
+                        <span style={{ fontSize: "0.92rem", color: "var(--success)", fontWeight: 700 }}>
                             {tr("आपकी राशि:")} {dob.symbol} {tr(dob.name)}
                             <button type="button" onClick={() => showHoroscope(dobSign)} style={DOB_BUTTON_STYLE}>
                                 {tr("राशिफल देखें")}
@@ -187,26 +189,28 @@ export default function HoroscopeView() {
                 <div className="horoscope-detail-card">
                     <div className="horoscope-detail-header">
                         <div>
-                            <h2 style={{ color: "var(--gold, #FDCB6E)", fontSize: "2rem", marginBottom: 4 }}>
+                            <h2 style={{ color: "var(--maroon)", fontSize: "1.9rem", marginBottom: 4 }}>
                                 {z.symbol} {tr(z.name)} — {tr(periodLabel)}
                             </h2>
-                            <span style={{ fontSize: "0.9rem", color: "#cbd5e1" }}>
+                            <span style={{ fontSize: "0.9rem", color: "var(--muted)" }}>
                                 {tr("राशि स्वामी: {lord} | तत्व: {element}", { lord: tr(z.lord), element: tr(z.element) })}
                             </span>
                         </div>
-                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        <div role="tablist" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                             <button
                                 type="button"
+                                role="tab"
                                 className={`horoscope-mode-btn${mode === "today" ? " active" : ""}`}
-                                aria-pressed={mode === "today"}
+                                aria-selected={mode === "today"}
                                 onClick={() => setMode("today")}
                             >
                                 {tr("आज")}
                             </button>
                             <button
                                 type="button"
+                                role="tab"
                                 className={`horoscope-mode-btn${is2027 ? " active" : ""}`}
-                                aria-pressed={is2027}
+                                aria-selected={is2027}
                                 onClick={() => setMode("2027")}
                             >
                                 2027
@@ -216,9 +220,9 @@ export default function HoroscopeView() {
 
                     <p
                         style={{
-                            fontSize: "1.08rem",
+                            fontSize: "1.06rem",
                             lineHeight: 1.85,
-                            color: "#f8fafc",
+                            color: "var(--text)",
                             marginBottom: "1.5rem",
                             textAlign: "left"
                         }}
@@ -239,7 +243,11 @@ export default function HoroscopeView() {
 
                     <div
                         className="horoscope-pillar-box"
-                        style={{ marginBottom: "1.2rem", borderColor: "rgba(253, 203, 110, 0.35)" }}
+                        style={{
+                            marginBottom: "1.2rem",
+                            background: "var(--surface-2)",
+                            borderColor: "var(--border-strong)"
+                        }}
                     >
                         <h4>
                             <i className="fas fa-om"></i> {tr("आध्यात्मिक व सात्विक सुझाव")}
@@ -264,7 +272,7 @@ export default function HoroscopeView() {
 
                     <div
                         className="horoscope-pillar-box"
-                        style={{ marginTop: "1.1rem", borderColor: "rgba(74, 222, 128, 0.35)" }}
+                        style={{ marginTop: "1.1rem", borderColor: "rgba(21, 128, 61, 0.3)" }}
                     >
                         <button
                             type="button"
@@ -283,7 +291,7 @@ export default function HoroscopeView() {
                                 style={{
                                     marginTop: "0.9rem",
                                     paddingTop: "0.8rem",
-                                    borderTop: "1px solid rgba(255,255,255,0.12)"
+                                    borderTop: "1px solid var(--border)"
                                 }}
                             >
                                 <p>{quarterNotes}</p>
@@ -299,11 +307,12 @@ export default function HoroscopeView() {
                                         <div
                                             key={chunk}
                                             style={{
-                                                background: "rgba(74, 222, 128, 0.08)",
-                                                border: "1px solid rgba(74, 222, 128, 0.25)",
-                                                borderRadius: 12,
+                                                background: "var(--success-soft)",
+                                                border: "1px solid rgba(21, 128, 61, 0.25)",
+                                                borderRadius: "var(--radius-sm)",
                                                 padding: "0.8rem",
                                                 fontSize: "0.88rem",
+                                                color: "var(--text)",
                                                 lineHeight: 1.55
                                             }}
                                         >
@@ -318,7 +327,7 @@ export default function HoroscopeView() {
                     <div className="horoscope-footer-actions">
                         <button
                             type="button"
-                            className="book-btn shimmer"
+                            className="book-btn"
                             style={{ width: "auto", padding: "0.95rem 2rem" }}
                             onClick={consultAstroWhatsApp}
                         >
@@ -331,7 +340,9 @@ export default function HoroscopeView() {
                             style={{
                                 width: "auto",
                                 padding: "0.95rem 2rem",
-                                background: "rgba(255,255,255,0.12)"
+                                background: "var(--surface)",
+                                color: "var(--text)",
+                                borderColor: "var(--border-strong)"
                             }}
                         >
                             <i className="fas fa-arrow-left"></i> {tr("सभी राशियों पर वापस जाएं")}

@@ -13,10 +13,10 @@ export default function SanskritPanel({ active }: { active: boolean }) {
     return (
         <div className={`exp-panel${active ? " active" : ""}`}>
             <div className="exp-card-box">
-                <h2 style={{ color: "var(--gold, #FDCB6E)", marginBottom: "6px" }}>
+                <h2>
                     <i className="fas fa-language"></i>{" "}{tr("संस्कृत शब्द-मूल व नाम अर्थ एक्सप्लोरर")}
                 </h2>
-                <p style={{ color: "#cbd5e1" }}>
+                <p className="exp-lead">
                     {tr("किसी नाम या वैदिक शब्द के पीछे छिपी संस्कृत धातु, व्युत्पत्ति-भाव और जीवन-प्रेरणा समझें:")}
                 </p>
 
@@ -28,7 +28,7 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                     ))}
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "1.2rem" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "20px" }}>
                     <input
                         type="text"
                         className="exp-input"
@@ -42,8 +42,8 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                         href="https://naamin.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="book-btn shimmer"
-                        style={{ textDecoration: "none", width: "auto", padding: "0.8rem 1.5rem" }}
+                        className="book-btn"
+                        style={{ textDecoration: "none", width: "auto", padding: "12px 22px" }}
                     >
                         <i className="fas fa-wand-sparkles"></i>{" "}{tr("Naamin पर 1 लाख+ नाम खोजें")}
                     </a>
@@ -52,19 +52,19 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                 <div className="root-result-box">
                     {result.kind === "none" ? (
                         <>
-                            <h3 style={{ color: "#FDCB6E", marginBottom: "6px" }}>{tr('शब्द: "{word}"', { word: result.word })}</h3>
-                            <p>
-                                {beforeSite}<strong>Naamin (naamin.com)</strong>{afterSite}
+                            <h3>{tr('शब्द: "{word}"', { word: result.word })}</h3>
+                            <p style={{ color: "var(--text-secondary)" }}>
+                                {beforeSite}<strong style={{ color: "var(--maroon)" }}>Naamin (naamin.com)</strong>{afterSite}
                             </p>
                         </>
                     ) : (
                         <>
-                            <h3 style={{ color: "#FDCB6E", marginBottom: "6px" }}>
+                            <h3>
                                 {tr(result.kind === "example" ? "उदाहरण: {word}" : "शब्द: {word}", { word: result.key })}
                             </h3>
-                            <p><strong>{tr("धातु व व्युत्पत्ति:")}</strong> {tr(result.entry.root)}</p>
-                            <p><strong>{tr("शास्त्रीय अर्थ:")}</strong> {tr(result.entry.meaning)}</p>
-                            <p><strong>{tr("जीवन-प्रेरणा:")}</strong> {tr(result.entry.lifeValue)}</p>
+                            <p><strong style={{ color: "var(--maroon)" }}>{tr("धातु व व्युत्पत्ति:")}</strong> {tr(result.entry.root)}</p>
+                            <p><strong style={{ color: "var(--maroon)" }}>{tr("शास्त्रीय अर्थ:")}</strong> {tr(result.entry.meaning)}</p>
+                            <p><strong style={{ color: "var(--maroon)" }}>{tr("जीवन-प्रेरणा:")}</strong> {tr(result.entry.lifeValue)}</p>
                         </>
                     )}
                 </div>

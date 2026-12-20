@@ -10,10 +10,10 @@ export default function TimelinePanel({ active }: { active: boolean }) {
     return (
         <div className={`exp-panel${active ? " active" : ""}`}>
             <div className="exp-card-box">
-                <h2 style={{ color: "var(--gold, #FDCB6E)", marginBottom: "6px" }}>
+                <h2>
                     <i className="fas fa-route"></i>{" "}{tr("संकल्प से पूर्णाहुति तक — अनुष्ठान भाव व भूमिका गाइड")}
                 </h2>
-                <p style={{ color: "#cbd5e1", marginBottom: "1rem" }}>
+                <p className="exp-lead" style={{ marginBottom: "16px" }}>
                     {tr("पूजा चुनें और जानें कि किस चरण में परिवार के सदस्यों की क्या भूमिका रहे और मन का भाव कैसा हो:")}
                 </p>
 
@@ -33,12 +33,12 @@ export default function TimelinePanel({ active }: { active: boolean }) {
                 <div className="timeline-grid">
                     {TIMELINE_GUIDES[puja].map((s) => (
                         <div key={s.stage} className="timeline-step-card">
-                            <h4 style={{ color: "var(--gold, #FDCB6E)", marginBottom: "6px" }}>{tr(s.stage)}</h4>
-                            <p style={{ fontSize: "0.9rem", color: "#4ade80", marginBottom: "6px" }}>
+                            <h4>{tr(s.stage)}</h4>
+                            <p style={{ fontSize: "0.92rem", color: "var(--success)", marginBottom: "6px" }}>
                                 <strong>{tr("भाव:")}</strong> {tr(s.bhava)}
                             </p>
-                            <p style={{ fontSize: "0.92rem", color: "#e2e8f0" }}>
-                                <strong>{tr("परिवार की भूमिका:")}</strong> {tr(s.role)}
+                            <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}>
+                                <strong style={{ color: "var(--text)" }}>{tr("परिवार की भूमिका:")}</strong> {tr(s.role)}
                             </p>
                         </div>
                     ))}

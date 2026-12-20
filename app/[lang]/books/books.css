@@ -1,25 +1,57 @@
+/* ============================================================================
+   Books — Editorial Sacred Heritage Library Theme
+   Scoped strictly under .books-page.
+   ============================================================================ */
+
+.books-page {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.books-page > .section {
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 64px;
+    background: var(--bg);
+    min-height: 100vh;
+}
+
 .books-page .shastra-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
     justify-content: space-between;
     align-items: center;
-    margin: 1.8rem 0 1.4rem;
-    padding: 1.1rem 1.3rem;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 28px 0 20px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
 }
 
 .books-page .shastra-search-input {
     flex: 1 1 260px;
     min-width: 0;
+    min-height: 44px;
     padding: 10px 15px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(18, 12, 30, 0.9);
-    color: #fff;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    color: var(--text);
     font-size: 0.95rem;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.books-page .shastra-search-input::placeholder {
+    color: var(--muted);
+}
+
+.books-page .shastra-search-input:focus {
+    background-color: var(--surface);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+    outline: none;
 }
 
 .books-page .shastra-filters {
@@ -30,39 +62,72 @@
 
 .books-page .shastra-filter-btn {
     padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
+    min-height: 38px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
-.books-page .shastra-filter-btn.active,
 .books-page .shastra-filter-btn:hover {
-    background: var(--accent, #ff6b35);
-    border-color: var(--accent, #ff6b35);
-    color: #fff;
+    background: var(--surface-2);
+    border-color: var(--primary);
+    color: var(--maroon);
+}
+
+.books-page .shastra-filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
 }
 
 .books-page .shastra-cat-badge {
     display: inline-block;
     padding: 4px 11px;
-    border-radius: 999px;
-    background: rgba(253, 203, 110, 0.14);
-    border: 1px solid rgba(253, 203, 110, 0.35);
-    color: var(--gold, #FDCB6E);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--maroon);
     font-size: 0.78rem;
     font-weight: 700;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .books-page .shastra-count-info {
-    margin-bottom: 1.2rem;
+    margin-bottom: 18px;
     font-size: 0.92rem;
-    opacity: 0.85;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+/* Book cards aligned as clean editorial catalog cards */
+.books-page .pandits-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.books-page .pandit-card {
+    text-align: start;
+    align-items: stretch;
+    padding: 26px;
+    border-top: 3px solid var(--primary);
+}
+
+/* Book card icon */
+.books-page .service-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius);
+    font-size: 1.3rem;
+    color: var(--primary);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
 }
 
 /* Reader Modal */
@@ -70,10 +135,9 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(8, 5, 16, 0.86);
-    backdrop-filter: blur(8px);
+    background: rgba(36, 22, 16, 0.58);
     z-index: 9999;
-    padding: 1.5rem;
+    padding: 24px;
     overflow-y: auto;
     align-items: center;
     justify-content: center;
@@ -86,12 +150,12 @@
 .books-page .shastra-modal-box {
     width: 100%;
     max-width: 720px;
-    background: #181126;
-    border: 1px solid rgba(253, 203, 110, 0.45);
-    border-radius: 22px;
-    padding: 2rem;
-    color: #fff;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    color: var(--text);
+    box-shadow: var(--shadow-md);
     position: relative;
     max-height: 88vh;
     overflow-y: auto;
@@ -101,48 +165,40 @@
     position: sticky;
     top: 0;
     float: right;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    color: #fff;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 1.2rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+    font-size: 1.25rem;
+    line-height: 1;
     cursor: pointer;
+    transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.books-page .shastra-modal-close:hover {
+    background: var(--maroon);
+    border-color: var(--maroon);
+    color: #FFFAF3;
 }
 
 .books-page .shastra-quote-box {
-    margin-top: 1.2rem;
-    padding: 1.1rem 1.2rem;
-    border-radius: 14px;
-    background: rgba(253, 203, 110, 0.1);
-    border-inline-start: 4px solid var(--gold, #FDCB6E);
-    line-height: 1.8;
-}
-
-/* Book card icon (the .service-icon wrapper had no styles) */
-.books-page .service-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    font-size: 1.35rem;
-    color: var(--gold, #FDCB6E);
-    background: linear-gradient(135deg, rgba(253, 203, 110, 0.18), rgba(255, 107, 53, 0.12));
-    border: 1px solid rgba(253, 203, 110, 0.4);
-    box-shadow: 0 8px 22px rgba(253, 203, 110, 0.12);
-}
-
-/* Cards never force overflow on narrow screens */
-.books-page .pandits-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    margin-top: 20px;
+    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid var(--primary);
+    line-height: 1.85;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
 }
 
 .books-page button:focus-visible,
 .books-page input:focus-visible {
-    outline: 2px solid var(--gold, #FDCB6E);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 
@@ -153,16 +209,16 @@
 }
 
 @keyframes books-modal-rise {
-    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: none; }
 }
 
 .books-page .shastra-modal.open {
-    animation: books-modal-fade 0.25s ease;
+    animation: books-modal-fade 0.2s var(--ease);
 }
 
 .books-page .shastra-modal.open .shastra-modal-box {
-    animation: books-modal-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: books-modal-rise 0.25s var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,13 +228,19 @@
     }
 }
 
+@media (max-width: 768px) {
+    .books-page .shastra-search-input {
+        font-size: 16px;
+    }
+}
+
 @media (max-width: 480px) {
     .books-page .shastra-modal {
-        padding: 0.75rem;
+        padding: 12px;
     }
 
     .books-page .shastra-modal-box {
-        padding: 1.25rem;
-        border-radius: 18px;
+        padding: 22px 18px;
+        border-radius: var(--radius);
     }
 }

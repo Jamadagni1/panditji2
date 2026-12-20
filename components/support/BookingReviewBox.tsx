@@ -20,7 +20,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
 
     if (done) {
         return (
-            <p className="muted" style={{ marginTop: "0.65rem", color: "#4ade80" }} role="status">
+            <p className="muted" style={{ marginTop: "0.65rem", color: "var(--success)" }} role="status">
                 {isHi
                     ? "धन्यवाद! आपकी समीक्षा स्वीकृति के लिए दर्ज कर ली गई है।"
                     : "Thank you! Your review has been submitted for approval."}
@@ -118,7 +118,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 placeholder={isHi ? "पूजा सेवा का आपका अनुभव..." : "Share your experience with the ritual service..."}
                 style={{ padding: "0.5rem 0.7rem", borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "inherit" }}
             />
-            {error && <p className="muted" style={{ color: "#f87171" }} role="alert">{error}</p>}
+            {error && <p className="muted" style={{ color: "var(--danger)" }} role="alert">{error}</p>}
             <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
                 <button type="submit" className="link-btn" disabled={submitting}>
                     {submitting ? (isHi ? "भेज रहे हैं..." : "Submitting...") : isHi ? "समीक्षा भेजें" : "Submit Review"}

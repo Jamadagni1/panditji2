@@ -29,12 +29,12 @@ export default function QaPanel({ active }: { active: boolean }) {
             />
             <div className="qa-list">
                 {items.length === 0 ? (
-                    <p style={{ opacity: 0.7 }}>{tr("कोई मिलता-जुलता सवाल नहीं मिला।")}</p>
+                    <p style={{ color: "var(--muted)" }}>{tr("कोई मिलता-जुलता सवाल नहीं मिला।")}</p>
                 ) : (
                     items.map((item) => (
                         <div key={item.q} className="qa-card">
                             <h4>
-                                <i className="fas fa-lightbulb" style={{ color: "#FDCB6E" }}></i> {tr(item.q)}
+                                <i className="fas fa-lightbulb" style={{ color: "var(--gold)" }}></i> {tr(item.q)}
                             </h4>
                             <p>{tr(item.a)}</p>
                         </div>

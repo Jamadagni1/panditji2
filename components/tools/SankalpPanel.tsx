@@ -21,6 +21,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
     const [values, setValues] = useState<SankalpValues>(EMPTY_SANKALP);
     /** Snapshot of the trimmed values at the time the card was generated. */
     const [card, setCard] = useState<SankalpValues | null>(null);
+    const [copyStatus, setCopyStatus] = useState<{ tone: "success" | "warning"; text: string } | null>(null);
     const cardTextRef = useRef<HTMLDivElement>(null);
     const [introStart, introEnd] = tr("जो विवरण ज्ञात हो वह भरें; बाकी बॉक्स खाली छोड़ दें तो वहाँ {blank} ही रहेगा।").split("{blank}");
 
@@ -34,11 +35,13 @@ export default function SankalpPanel({ active }: { active: boolean }) {
             Object.entries(values).map(([k, v]) => [k, v.trim()])
         ) as SankalpValues;
         setCard(snapshot);
+        setCopyStatus(null);
     };
 
     const clearAll = () => {
         setValues(EMPTY_SANKALP);
         setCard(null);
+        setCopyStatus(null);
     };
 
     const plainText = (): string => cardTextRef.current?.innerText.trim() ?? "";
@@ -60,10 +63,10 @@ export default function SankalpPanel({ active }: { active: boolean }) {
         try {
             if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
             await navigator.clipboard.writeText(text);
-            alert(tr("संकल्प पाठ कॉपी हो गया है।"));
+            setCopyStatus({ tone: "success", text: tr("संकल्प पाठ कॉपी हो गया है।") });
         } catch {
             selectCardText();
-            alert(tr("कॉपी नहीं हो सका। पाठ चुन लिया गया है, कृपया स्वयं कॉपी करें।"));
+            setCopyStatus({ tone: "warning", text: tr("कॉपी नहीं हो सका। पाठ चुन लिया गया है, कृपया स्वयं कॉपी करें।") });
         }
     };
 
@@ -76,7 +79,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
     return (
         <div className={`tool-panel${active ? " active" : ""}`}>
             <h2 className="tool-heading">{tr("3. मेरा संकल्प कार्ड (सभी विवरण बॉक्स)")}</h2>
-            <p style={{ marginBottom: "1.2rem", opacity: 0.85 }}>
+            <p style={{ marginBottom: "1.2rem", color: "var(--text-secondary)" }}>
                 {introStart}<code>{BLANK}</code>{introEnd}
             </p>
 
@@ -97,7 +100,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
             </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "1.2rem" }}>
-                <button type="button" className="book-btn shimmer" onClick={generate}>
+                <button type="button" className="book-btn" onClick={generate}>
                     <i className="fas fa-magic"></i> {tr("संकल्प कार्ड बनाएं")}
                 </button>
                 <button type="button" className="tool-tab" onClick={clearAll}>
@@ -107,10 +110,10 @@ export default function SankalpPanel({ active }: { active: boolean }) {
 
             {card && (
                 <div className="sankalp-card" style={{ display: "block" }}>
-                    <h3 style={{ color: "#FDCB6E", marginBottom: "12px" }}>
-                        <i className="fas fa-om"></i> {tr("आपका पूजा संकल्प")}
+                    <h3 style={{ color: "var(--maroon)", marginBottom: "12px" }}>
+                        <i className="fas fa-om" style={{ color: "var(--primary)" }}></i> {tr("आपका पूजा संकल्प")}
                     </h3>
-                    <div ref={cardTextRef} lang="sa" dir="ltr" style={{ lineHeight: 1.9, fontSize: "1rem" }}>
+                    <div ref={cardTextRef} lang="sa" dir="ltr" style={{ lineHeight: 1.9, fontSize: "1rem", color: "var(--text)" }}>
                         <p>
                             ॐ तत्सत् श्रीब्रह्मणो द्वितीयपरार्धे श्रीश्वेतवाराहकल्पे वैवस्वतमन्वन्तरे अष्टाविंशतितमे कलियुगे कलिप्रथमचरणे जम्बूद्वीपे भारतवर्षे भरतखण्डे आर्यावर्तैकदेशान्तर्गते पुण्यप्रदेशे {filled(card.city)} नगरे {filled(card.place)} स्थाने प्रवर्तमानस्याद्यब्रह्मणो द्वितीयपरार्धे श्रीश्वेतवाराहकल्पे वैवस्वतमन्वन्तरे अष्टाविंशतितमे कलियुगे कलिप्रथमचरणे {filled(card.samvatsara)} नाम संवत्सरे {filled(card.ayana)} अयने {filled(card.ritu)} ऋतौ {filled(card.masa)} मासे {filled(card.paksha)} पक्षे {filled(card.tithi)} तिथौ {filled(card.vasara)} वासरे {filled(card.nakshatra)} नक्षत्रे {filled(card.yoga)} योगे {filled(card.karana)} करणे एवं गुणविशेषणविशिष्टायां शुभपुण्यतिथौ।
                         </p>
@@ -119,7 +122,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
                         </p>
                     </div>
                     {!card.gotra && (
-                        <p style={{ fontSize: "0.85rem", color: "#FDCB6E", marginTop: "10px" }}>
+                        <p style={{ fontSize: "0.85rem", color: "var(--gold)", marginTop: "10px", fontWeight: 600 }}>
                             {tr("*शास्त्र नियम: यदि अपना गोत्र ज्ञात न हो, तो महर्षि कश्यप (कश्यप गोत्र) का उच्चारण करना सर्वमान्य है।")}
                         </p>
                     )}
@@ -127,10 +130,16 @@ export default function SankalpPanel({ active }: { active: boolean }) {
                         <button type="button" className="tool-tab" onClick={copyText}>
                             <i className="fas fa-copy"></i> {tr("पाठ कॉपी करें")}
                         </button>
-                        <button type="button" className="book-btn shimmer" onClick={shareWhatsApp}>
+                        <button type="button" className="book-btn" onClick={shareWhatsApp}>
                             <i className="fab fa-whatsapp"></i> {tr("WhatsApp पर भेजें")}
                         </button>
                     </div>
+                    {copyStatus && (
+                        <div className={`sankalp-status ${copyStatus.tone}`} role="status">
+                            <i className={`fas ${copyStatus.tone === "success" ? "fa-check-circle" : "fa-circle-info"}`}></i>
+                            <span>{copyStatus.text}</span>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

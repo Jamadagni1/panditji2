@@ -174,7 +174,7 @@ export default function PanditBookingPage() {
                     <div className="pb-hero-actions">
                         <button
                             type="button"
-                            className="book-btn shimmer"
+                            className="book-btn"
                             style={{ padding: "0.85rem 1.75rem", fontSize: "0.95rem" }}
                             onClick={() => scrollToElement("pandit-booking-form")}
                         >

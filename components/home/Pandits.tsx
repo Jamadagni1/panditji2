@@ -19,15 +19,22 @@ export default function Pandits() {
                 <div className="pandits-grid">
                     {pandits.map((p, i) => {
                         const builtIn = PANDITS[i]?.name === p.name && PANDITS[i]?.desc === p.desc; // edited rows are shown as typed
+                        const ratingValue = p.rating ? parseFloat(p.rating) : NaN;
                         return (
                         <div className="pandit-card" key={`${i}-${p.name}`}>
-                            <div className="pandit-avatar"><i className={p.avatar || "fas fa-om"}></i></div>
+                            <div className="pandit-avatar"><i className={p.avatar || "fas fa-om"} aria-hidden="true"></i></div>
                             <h3 className="p_name">{builtIn ? L("p_names", i, p.name) : p.name}</h3>
-                            {p.rating && (
-                                <div className="rating">
-                                    {[0, 1, 2, 3, 4].map((s) => (
-                                        <i key={s} className="fas fa-star"></i>
-                                    ))}
+                            {p.rating && !Number.isNaN(ratingValue) && (
+                                <div className="rating" aria-label={`${p.rating} / 5`}>
+                                    {[0, 1, 2, 3, 4].map((s) => {
+                                        const iconClass =
+                                            ratingValue >= s + 0.75
+                                                ? "fas fa-star"
+                                                : ratingValue >= s + 0.25
+                                                  ? "fas fa-star-half-alt"
+                                                  : "far fa-star";
+                                        return <i key={s} className={iconClass} aria-hidden="true"></i>;
+                                    })}
                                     <span>{p.rating}</span>
                                 </div>
                             )}

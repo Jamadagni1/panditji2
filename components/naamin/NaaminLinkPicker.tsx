@@ -17,12 +17,12 @@ export default function NaaminLinkPicker() {
                 <a href={finalUrl} target="_blank" rel="noopener noreferrer" className="naamin-url-pill">
                     <i className="fas fa-globe"></i>
                     <span>{pillText}</span>
-                    <i className="fas fa-arrow-up-right-from-square" style={{ fontSize: "0.95rem" }}></i>
+                    <i className="fas fa-arrow-up-right-from-square naamin-pill-ext"></i>
                 </a>
             </div>
 
             <div className="naamin-action-row">
-                <a id="naaminDirectLink" href={finalUrl} target="_blank" rel="noopener noreferrer" className="naamin-main-btn shimmer">
+                <a id="naaminDirectLink" href={finalUrl} target="_blank" rel="noopener noreferrer" className="naamin-main-btn">
                     <i className="fas fa-external-link-alt"></i> {tr("Naamin खोलें")}
                 </a>
 

@@ -1,13 +1,38 @@
 "use client";
+import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
-import { sectionLinkProps } from "@/lib/utils";
-import { FOOTER_LINKS } from "./home/data";
-import { useLocalized } from "./home/localize";
 import { useSiteConfig } from "@/lib/site-config";
+
+const SERVICE_LINKS: [string, string, string][] = [
+    ["/pandit-booking", "more_pandit_booking", "पंडित बुकिंग"],
+    ["/online-puja", "more_online_puja", "ऑनलाइन व मंदिर पूजा"],
+    ["/kundli-matching", "footer_kundli", "कुंडली व विवाह मिलान"],
+    ["/events", "footer_events", "कथा व धार्मिक आयोजन"],
+    ["/pilgrimage", "footer_pilgrimage", "तीर्थ यात्रा व दर्शन"],
+    ["/services", "more_services", "सभी सेवाएं"],
+    ["/categories", "more_categories", "सभी श्रेणियां"]
+];
+
+const CUSTOMER_PARTNER_LINKS: [string, string, string][] = [
+    ["/about", "more_about", "हमारे बारे में"],
+    ["/track-booking", "more_track_booking", "बुकिंग ट्रैक करें"],
+    ["/cart", "more_cart", "कार्ट"],
+    ["/become-a-partner", "footer_become_partner", "पार्टनर बनें"],
+    ["/vendor", "more_vendor", "वेंडर रजिस्ट्रेशन"]
+];
+
+const SUPPORT_LEGAL_LINKS: [string, string, string][] = [
+    ["/contact", "footer_contact_page", "संपर्क करें"],
+    ["/support", "footer_support", "सहायता व शिकायत"],
+    ["/faq", "footer_faq", "सामान्य प्रश्न (FAQ)"],
+    ["/terms", "footer_terms", "नियम व शर्तें"],
+    ["/privacy", "footer_privacy", "गोपनीयता नीति"],
+    ["/refund-policy", "footer_refund", "रिफंड नीति"],
+    ["/shipping-policy", "footer_shipping", "शिपिंग व डिलीवरी"]
+];
 
 export default function Footer() {
     const { t } = useLang();
-    const L = useLocalized();
     const config = useSiteConfig();
 
     return (
@@ -27,11 +52,33 @@ export default function Footer() {
                 </div>
 
                 <div className="footer-links">
-                    <h3 id="footer_links_title">{t("footer_links_title", "त्वरित लिंक")}</h3>
+                    <h3 id="footer_services_title">{t("footer_services_title", "सेवाएं")}</h3>
                     <ul>
-                        {FOOTER_LINKS.map(([sectionId, fallback], i) => (
-                            <li key={sectionId}>
-                                <a {...sectionLinkProps(sectionId)} className="f_link">{L("f_links", i, fallback)}</a>
+                        {SERVICE_LINKS.map(([href, id, fallback]) => (
+                            <li key={href}>
+                                <Link href={href} className="f_link">{t(id, fallback)}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="footer-links">
+                    <h3 id="footer_partners_title">{t("footer_partners_title", "ग्राहक व पार्टनर")}</h3>
+                    <ul>
+                        {CUSTOMER_PARTNER_LINKS.map(([href, id, fallback]) => (
+                            <li key={href}>
+                                <Link href={href} className="f_link">{t(id, fallback)}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="footer-links">
+                    <h3 id="footer_support_title">{t("footer_support_title", "सहायता व नीतियां")}</h3>
+                    <ul>
+                        {SUPPORT_LEGAL_LINKS.map(([href, id, fallback]) => (
+                            <li key={href}>
+                                <Link href={href} className="f_link">{t(id, fallback)}</Link>
                             </li>
                         ))}
                     </ul>

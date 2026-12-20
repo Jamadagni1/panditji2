@@ -10,10 +10,10 @@ export default function PostPujaPanel({ active }: { active: boolean }) {
     return (
         <div className={`exp-panel${active ? " active" : ""}`}>
             <div className="exp-card-box">
-                <h2 style={{ color: "var(--gold, #FDCB6E)", marginBottom: "6px" }}>
+                <h2>
                     <i className="fas fa-leaf"></i> {tr("अनुष्ठान के बाद की सात्विक दिनचर्या (Post-Puja & Yoga Reset)")}
                 </h2>
-                <p style={{ color: "#cbd5e1", marginBottom: "1rem" }}>
+                <p className="exp-lead" style={{ marginBottom: "16px" }}>
                     {tr("अपनी वर्तमान स्थिति चुनें — पूजा, हवन या व्यस्त सप्ताह के बाद मन और शरीर को शांत रखने का सरल क्रम:")}
                 </p>
 
@@ -33,10 +33,10 @@ export default function PostPujaPanel({ active }: { active: boolean }) {
                 <div className="reset-grid">
                     {POST_PUJA_RESET_DATA[situation].map((item) => (
                         <div key={item.title} className="reset-box">
-                            <h4 style={{ color: "#4ade80", marginBottom: "6px" }}>
+                            <h4>
                                 <i className="fas fa-spa"></i> {tr(item.title)}
                             </h4>
-                            <p style={{ color: "#e2e8f0", fontSize: "0.94rem" }}>{tr(item.desc)}</p>
+                            <p style={{ color: "var(--text-secondary)", fontSize: "0.94rem" }}>{tr(item.desc)}</p>
                         </div>
                     ))}
                 </div>

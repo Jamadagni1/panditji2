@@ -1,11 +1,89 @@
 /* Tools page: scoped to .tools-page (wrapper in ToolsPage) */
+.tools-page {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.tools-page .tools-section {
+    background: var(--bg);
+    padding-top: calc(var(--nav-h) + 32px);
+    min-height: 100vh;
+}
+
 @keyframes tools-panel-in {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
 }
 
 .tools-page .tool-panel.active {
-    animation: tools-panel-in 0.35s ease;
+    animation: tools-panel-in 0.25s var(--ease);
+}
+
+.tools-page .tool-panel label {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 0.94rem;
+}
+
+.tools-page .tool-panel p,
+.tools-page .checklist-ul li,
+.tools-page .audio-card p,
+.tools-page .companion-item p,
+.tools-page .qa-card p {
+    color: var(--text-secondary);
+}
+
+.tools-page .checklist-box h3,
+.tools-page .audio-card h3 {
+    font-family: var(--font-serif);
+    color: var(--maroon);
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.tools-page .checklist-box h3 i {
+    color: var(--primary);
+    margin-inline-end: 4px;
+}
+
+.tools-page .sankalp-card code {
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    color: var(--maroon);
+    font-size: 0.92em;
+}
+
+.tools-page .tool-panel code {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    color: var(--maroon);
+}
+
+.tools-page .sankalp-status {
+    margin-top: 0.85rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tools-page .sankalp-status.success {
+    background: var(--success-soft);
+    border: 1px solid rgba(21, 128, 61, 0.25);
+    color: var(--success);
+}
+
+.tools-page .sankalp-status.warning {
+    background: var(--warning-soft);
+    border: 1px solid rgba(161, 98, 7, 0.28);
+    color: var(--warning);
 }
 
 /* Grid tracks shrink on 360px screens instead of overflowing the panel */
@@ -15,10 +93,14 @@
     grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
 
+.tools-page .tool-input::placeholder {
+    color: var(--muted);
+}
+
 .tools-page button:focus-visible,
 .tools-page input:focus-visible,
 .tools-page select:focus-visible {
-    outline: 2px solid var(--gold, #FDCB6E);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 

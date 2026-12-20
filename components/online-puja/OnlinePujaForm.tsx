@@ -370,7 +370,7 @@ export default function OnlinePujaForm({
 
                             <div className="op-confirm-actions">
                                 <a
-                                    className="book-btn shimmer"
+                                    className="book-btn"
                                     href={buildWhatsappUrl(confirmation)}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -725,7 +725,7 @@ export default function OnlinePujaForm({
                                 </div>
                             )}
 
-                            <button type="submit" className="book-btn shimmer op-submit-btn" disabled={submitting || !selectedPkg}>
+                            <button type="submit" className="book-btn op-submit-btn" disabled={submitting || !selectedPkg}>
                                 <i className={submitting ? "fas fa-spinner fa-spin" : "fas fa-hands-praying"} aria-hidden="true"></i>
                                 <span>{submitting ? tr("Submitting Request...") : tr("Request Online Puja Booking")}</span>
                             </button>

@@ -57,13 +57,13 @@ export default function BudgetPanel({ active }: { active: boolean }) {
             <div className="budget-result-box">
                 <p>{tr("अनुमानित कुल राशि (Fixed Price):")}</p>
                 <div className="budget-total">{formatRupees(total, localeOf(lang))}</div>
-                <small style={{ color: "#a8e6cf" }}>
+                <small style={{ color: "var(--success)", fontWeight: 600 }}>
                     <i className="fas fa-shield-alt"></i> {tr("इसके अलावा ₹1 भी अतिरिक्त या छिपा हुआ शुल्क नहीं।")}
                 </small>
                 <div style={{ marginTop: "1rem" }}>
                     <button
                         type="button"
-                        className="book-btn shimmer"
+                        className="book-btn"
                         onClick={() => window.open(whatsappBookingLink(buildBudgetBookingMessage(values, tr, lang)), "_blank")}
                     >
                         <i className="fab fa-whatsapp"></i> {tr("इसी बजट में बुकिंग कन्फर्म करें")}

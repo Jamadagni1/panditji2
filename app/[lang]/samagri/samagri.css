@@ -1,14 +1,138 @@
-/* Samagri page: grid that cannot overflow on narrow phones and a gold focus ring. Scoped under .samagri-page. */
-.samagri-page .samagri-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+/* Samagri page: warm editorial light theme scoped under .samagri-page. */
+.samagri-page {
+    background: var(--bg);
+    color: var(--text);
 }
 
-.samagri-page .samagri-card,
-.samagri-page .samagri-body {
+.samagri-page .samagri-section {
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 72px;
+    min-height: 100vh;
+}
+
+.samagri-page .samagri-accent {
+    color: var(--primary);
+}
+
+.samagri-page .samagri-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.samagri-page .samagri-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: start;
     min-width: 0;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.samagri-page .samagri-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.samagri-page .samagri-img {
+    width: 100%;
+    height: 204px;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+}
+
+.samagri-page .samagri-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.samagri-page .puja-tag {
+    margin-bottom: 4px;
+}
+
+.samagri-page .samagri-body h3 {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+    margin: 0;
+}
+
+.samagri-page .samagri-body p {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+}
+
+.samagri-page .samagri-price {
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--maroon);
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.samagri-page .samagri-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    margin-top: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: #FFFFFF;
+    border: 1px solid transparent;
+    font-size: 0.93rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-xs);
+    transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.samagri-page .samagri-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
 }
 
 .samagri-page :focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .samagri-page .samagri-section {
+        padding-top: calc(var(--nav-h) + 24px);
+        padding-bottom: 56px;
+    }
+
+    .samagri-page .samagri-body {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .samagri-page .samagri-card,
+    .samagri-page .samagri-btn {
+        transition: none;
+    }
+
+    .samagri-page .samagri-card:hover,
+    .samagri-page .samagri-btn:hover {
+        transform: none;
+    }
 }

@@ -820,7 +820,7 @@ export default function PanditBookingForm({
                     )}
 
                     <div className="pb-submit-row">
-                        <button type="submit" className="book-btn shimmer pb-submit-btn" disabled={submitting}>
+                        <button type="submit" className="book-btn pb-submit-btn" disabled={submitting}>
                             <i
                                 className={submitting ? "fas fa-spinner fa-spin" : "fas fa-calendar-check"}
                                 aria-hidden="true"

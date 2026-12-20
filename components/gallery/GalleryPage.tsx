@@ -34,7 +34,7 @@ export default function GalleryPage() {
                 <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> {tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
-            <section className="section" style={{ paddingTop: "150px", minHeight: "100vh" }}>
+            <section className="section gallery-section">
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">{tr("गैलरी व दर्शन")}</h1>

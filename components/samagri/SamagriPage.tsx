@@ -124,16 +124,16 @@ export default function SamagriPage() {
                 <li><Link className="nav-link" href="/"><i className="fas fa-arrow-left"></i> {tr("होम वापस जाएं")}</Link></li>
             </SubNavbar>
 
-            <section className="section" style={{ paddingTop: "140px", minHeight: "100vh" }}>
+            <section className="section samagri-section">
                 <div className="container">
                     <div className="section-header">
-                        <h1 className="section-title">{tr("शुद्ध")} <span style={{ color: "var(--accent)" }}>{tr("पूजा सामग्री")}</span></h1>
+                        <h1 className="section-title">{tr("शुद्ध")} <span className="samagri-accent">{tr("पूजा सामग्री")}</span></h1>
                         <p className="section-subtitle">{tr("बाज़ार की मिलावट से दूर, वैदिक ग्रंथों के अनुसार तैयार की गई 100% शुद्ध और संपूर्ण 10 प्रकार की पूजा सामग्री किट्स सीधे आपके घर।")}</p>
                     </div>
 
                     <div className="samagri-grid">
                         {SAMAGRI_ITEMS.map((item) => (
-                            <div key={item.no} className="pandit-card samagri-card">
+                            <div key={item.no} className="samagri-card">
                                 <SiteImage imgKey={item.img} alt={tr(item.alt)} className="samagri-img" />
                                 <div className="samagri-body">
                                     <span className="puja-tag">{tr(item.tag)}</span>
@@ -142,7 +142,7 @@ export default function SamagriPage() {
                                     <div className="samagri-price">₹ {formatPrice(lang, item.price)}</div>
                                     <button
                                         type="button"
-                                        className="book-btn shimmer samagri-btn"
+                                        className="book-btn samagri-btn"
                                         onClick={() => orderSamagri(tr, lang, item)}
                                     >
                                         <i className="fab fa-whatsapp"></i> {tr("अभी ऑर्डर करें")}

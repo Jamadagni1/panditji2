@@ -4,6 +4,8 @@ import "../globals.css";
 import { LangProvider } from "@/lib/lang";
 import { SiteConfigProvider } from "@/lib/site-config";
 import { CartProvider } from "@/lib/cart";
+import Footer from "@/components/Footer";
+import MobileBar from "@/components/MobileBar";
 import { getSiteConfig, getTextOverrides } from "@/lib/content";
 import { LANGS, dirOf, isLang, langInfo } from "@/lib/i18n/config";
 import { loadDictionary } from "@/lib/i18n/load";
@@ -42,7 +44,11 @@ export default async function RootLayout({ children, params }: Props & { childre
             <body>
                 <LangProvider lang={lang} dict={dict}>
                     <SiteConfigProvider config={config}>
-                        <CartProvider>{children}</CartProvider>
+                        <CartProvider>
+                            {children}
+                            <Footer />
+                            <MobileBar />
+                        </CartProvider>
                     </SiteConfigProvider>
                 </LangProvider>
             </body>

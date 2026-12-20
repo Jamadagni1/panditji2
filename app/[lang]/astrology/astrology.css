@@ -1,3 +1,8 @@
+.astro-page {
+    background: var(--bg);
+    color: var(--text);
+}
+
 .astro-page .astro-highlights {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -6,29 +11,34 @@
 }
 
 .astro-page .astro-highlight-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(253, 203, 110, 0.32);
-    border-radius: 16px;
-    padding: 1.2rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 1.25rem 1rem;
     text-align: center;
-    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-xs);
+    min-width: 0;
 }
 
 .astro-page .astro-highlight-card i {
-    color: var(--gold, #FDCB6E);
-    font-size: 1.4rem;
-    margin-bottom: 6px;
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin-bottom: 8px;
 }
 
 .astro-page .astro-highlight-card h3 {
-    color: #fff;
-    font-size: 1.05rem;
+    font-family: var(--font-serif);
+    color: var(--maroon);
+    font-size: 1.06rem;
+    font-weight: 700;
     margin-bottom: 4px;
 }
 
 .astro-page .astro-highlight-card p {
-    color: #cbd5e1;
-    font-size: 0.86rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.5;
 }
 
 .astro-page .astro-filter-bar {
@@ -40,22 +50,30 @@
 }
 
 .astro-page .astro-filter-btn {
-    padding: 9px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.92rem;
     cursor: pointer;
-    transition: 0.25s ease;
+    overflow-wrap: anywhere;
+    box-shadow: var(--shadow-xs);
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
-.astro-page .astro-filter-btn.active,
 .astro-page .astro-filter-btn:hover {
-    background: linear-gradient(135deg, #ff6b35, #FDCB6E);
-    color: #140d1f;
-    border-color: #FDCB6E;
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--maroon);
+}
+
+.astro-page .astro-filter-btn.active {
+    background: var(--primary);
+    color: #FFFFFF;
+    border-color: var(--primary);
 }
 
 .astro-page .astro-services-grid {
@@ -66,38 +84,56 @@
 }
 
 .astro-page .astro-topic-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 1.4rem;
     text-align: start;
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    box-shadow: var(--shadow-xs);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease);
 }
 
 .astro-page .astro-topic-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(253, 203, 110, 0.5);
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow);
 }
 
 .astro-page .astro-topic-card h4 {
-    color: var(--gold, #FDCB6E);
+    font-family: var(--font-serif);
+    color: var(--maroon);
     font-size: 1.12rem;
+    font-weight: 700;
     margin-bottom: 8px;
 }
 
+.astro-page .astro-topic-card h4 i {
+    color: var(--primary);
+    margin-inline-end: 4px;
+}
+
 .astro-page .astro-topic-card p {
-    color: #cbd5e1;
+    color: var(--text-secondary);
     font-size: 0.92rem;
     line-height: 1.65;
 }
 
+.astro-page .service-price {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--maroon);
+}
+
 .astro-page .astro-form-panel {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(253, 203, 110, 0.4);
-    border-radius: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
     padding: 2.2rem;
-    margin-top: 2rem;
-    backdrop-filter: blur(14px);
+    margin-top: 1.5rem;
+    box-shadow: var(--shadow);
+    min-width: 0;
 }
 
 .astro-page .astro-form-grid {
@@ -108,15 +144,32 @@
     text-align: start;
 }
 
+.astro-page .astro-form-grid > div {
+    min-width: 0;
+}
+
 .astro-page .astro-input {
     width: 100%;
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(16, 11, 28, 0.9);
-    color: #fff;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
     font-size: 0.95rem;
     margin-top: 6px;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.astro-page .astro-input::placeholder {
+    color: var(--muted);
+}
+
+.astro-page .astro-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
 }
 
 .astro-page .container {
@@ -133,24 +186,8 @@
 .astro-page .book-btn:focus-visible,
 .astro-page .tool-tab:focus-visible,
 .astro-page a:focus-visible {
-    outline: 2px solid var(--gold, #FDCB6E);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
-}
-
-.astro-page .astro-input:focus {
-    border-color: var(--gold, #FDCB6E);
-}
-
-.astro-page .astro-highlight-card,
-.astro-page .astro-topic-card,
-.astro-page .astro-form-panel,
-.astro-page .astro-form-grid > div {
-    min-width: 0;
-}
-
-.astro-page .astro-topic-card,
-.astro-page .astro-filter-btn {
-    overflow-wrap: anywhere;
 }
 
 @media (max-width: 1024px) {
@@ -168,7 +205,7 @@
 
     .astro-page .astro-form-panel {
         padding: 1.4rem 1rem;
-        border-radius: 18px;
+        border-radius: var(--radius);
     }
 
     .astro-page .astro-form-grid {

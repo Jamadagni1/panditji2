@@ -19,7 +19,7 @@ export default function NaaminPage() {
                 <div className="container text-center">
                     <div className="section-header" style={{ marginBottom: "2rem" }}>
                         <h1 className="section-title naamin-title">
-                            <T>नामिन्</T> <span style={{ color: "var(--accent)" }}>(Naamin)</span> <T>सेवा</T>
+                            <T>नामिन्</T> <span style={{ color: "var(--primary)" }}>(Naamin)</span> <T>सेवा</T>
                         </h1>
                         <p className="section-subtitle">
                             <T>वैदिक ज्योतिष, संस्कृत अर्थ और आधुनिक सौंदर्य के साथ शिशु व ब्रांड नामकरण का संपूर्ण प्लेटफ़ॉर्म।</T>

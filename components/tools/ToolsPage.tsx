@@ -36,23 +36,26 @@ export default function ToolsPage() {
 
             <Reveal />
 
-            <section className="section" style={{ paddingTop: "140px", minHeight: "100vh" }}>
+            <section className="section tools-section">
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("वैदिक")} <span style={{ color: "var(--accent, #ff6b35)" }}>{tr("पूजा टूल्स व गाइड")}</span>
+                            {tr("वैदिक")} <span style={{ color: "var(--primary)" }}>{tr("पूजा टूल्स व गाइड")}</span>
                         </h1>
                         <p className="section-subtitle">{tr("पूजा की तैयारी, बजट, संकल्प और शास्त्र-सम्मत जानकारी — सब एक ही जगह।")}</p>
                     </div>
 
                     {/* Feature Navigation Tabs */}
-                    <div className="tools-tabs">
+                    <div className="tools-tabs" role="tablist">
                         {TOOL_TABS.map((t) => (
                             <button
                                 key={t.key}
+                                id={`tool-tab-${t.key}`}
                                 type="button"
+                                role="tab"
                                 className={`tool-tab${tab === t.key ? " active" : ""}`}
-                                aria-pressed={tab === t.key}
+                                aria-selected={tab === t.key}
+                                aria-controls={`tool-panel-${t.key}`}
                                 onClick={() => setTab(t.key)}
                             >
                                 <i className={`fas ${t.icon}`}></i> {tr(t.label)}
@@ -60,12 +63,24 @@ export default function ToolsPage() {
                         ))}
                     </div>
 
-                    <ChecklistPanel active={tab === "checklist"} />
-                    <BudgetPanel active={tab === "budget"} />
-                    <SankalpPanel active={tab === "sankalp"} />
-                    <CompanionPanel active={tab === "companion"} />
-                    <AudioPanel active={tab === "audio"} />
-                    <QaPanel active={tab === "qa"} />
+                    <div id="tool-panel-checklist" role="tabpanel" aria-labelledby="tool-tab-checklist" hidden={tab !== "checklist"}>
+                        <ChecklistPanel active={tab === "checklist"} />
+                    </div>
+                    <div id="tool-panel-budget" role="tabpanel" aria-labelledby="tool-tab-budget" hidden={tab !== "budget"}>
+                        <BudgetPanel active={tab === "budget"} />
+                    </div>
+                    <div id="tool-panel-sankalp" role="tabpanel" aria-labelledby="tool-tab-sankalp" hidden={tab !== "sankalp"}>
+                        <SankalpPanel active={tab === "sankalp"} />
+                    </div>
+                    <div id="tool-panel-companion" role="tabpanel" aria-labelledby="tool-tab-companion" hidden={tab !== "companion"}>
+                        <CompanionPanel active={tab === "companion"} />
+                    </div>
+                    <div id="tool-panel-audio" role="tabpanel" aria-labelledby="tool-tab-audio" hidden={tab !== "audio"}>
+                        <AudioPanel active={tab === "audio"} />
+                    </div>
+                    <div id="tool-panel-qa" role="tabpanel" aria-labelledby="tool-tab-qa" hidden={tab !== "qa"}>
+                        <QaPanel active={tab === "qa"} />
+                    </div>
                 </div>
             </section>
         </div>

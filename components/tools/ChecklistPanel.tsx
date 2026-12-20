@@ -36,7 +36,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
                     <ul className="checklist-ul">
                         {data.kit.map((item) => (
                             <li key={item}>
-                                <i className="fas fa-check-circle" style={{ color: "#4cd137" }}></i> {tr(item)}
+                                <i className="fas fa-check-circle" style={{ color: "var(--success)" }}></i> {tr(item)}
                             </li>
                         ))}
                     </ul>
@@ -57,7 +57,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
             </div>
             <button
                 type="button"
-                className="book-btn shimmer"
+                className="book-btn"
                 style={{ marginTop: "1.5rem" }}
                 onClick={() => window.open(whatsappShareLink(buildChecklistShareMessage(puja, tr)), "_blank")}
             >

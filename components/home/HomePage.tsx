@@ -1,13 +1,14 @@
 "use client";
 import { useCallback, useState } from "react";
 import BookingForm from "@/components/BookingForm";
-import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import ExploreStrip from "@/components/home/ExploreStrip";
 import Hero from "@/components/home/Hero";
+import HomeFaq from "@/components/home/HomeFaq";
 import Pandits from "@/components/home/Pandits";
 import PujaPaath from "@/components/home/PujaPaath";
 import Sanskaars from "@/components/home/Sanskaars";
-import VideoBg from "@/components/home/VideoBg";
+import Testimonials from "@/components/home/Testimonials";
 import { scrollToSection } from "@/lib/utils";
 import { HomeContentProvider } from "@/lib/site-config";
 import type { HomeContent } from "@/lib/site-config-defaults";
@@ -23,14 +24,15 @@ export default function HomePage({ content }: { content: HomeContent }) {
 
     return (
         <HomeContentProvider content={content}>
-            <VideoBg />
             <Navbar />
             <Hero />
+            <ExploreStrip />
             <PujaPaath onBook={bookPooja} />
             <Sanskaars />
             <Pandits />
+            <Testimonials />
+            <HomeFaq />
             <BookingForm pooja={pooja} onPoojaChange={setPooja} />
-            <Footer />
         </HomeContentProvider>
     );
 }
