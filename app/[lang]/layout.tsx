@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { LangProvider } from "@/lib/lang";
 import { SiteConfigProvider } from "@/lib/site-config";
+import { CartProvider } from "@/lib/cart";
 import { getSiteConfig, getTextOverrides } from "@/lib/content";
-import Particles from "@/components/Particles";
 import { LANGS, dirOf, isLang, langInfo } from "@/lib/i18n/config";
 import { loadDictionary } from "@/lib/i18n/load";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -35,15 +35,14 @@ export default async function RootLayout({ children, params }: Props & { childre
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link
-                    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;700&display=swap"
+                    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
                     rel="stylesheet"
                 />
             </head>
             <body>
                 <LangProvider lang={lang} dict={dict}>
                     <SiteConfigProvider config={config}>
-                        <Particles />
-                        {children}
+                        <CartProvider>{children}</CartProvider>
                     </SiteConfigProvider>
                 </LangProvider>
             </body>

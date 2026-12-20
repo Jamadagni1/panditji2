@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Link from "@/components/LocalLink";
+import SubNavbar from "@/components/SubNavbar";
+import { pageMetadata } from "@/lib/i18n/metadata";
+import { ALL_CATEGORIES, FALLBACK_SERVICES } from "@/lib/marketplace-data";
+import "../marketplace.css";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+    return pageMetadata(
+        (await params).lang,
+        "/categories",
+        "All Categories | Panditji Seva — Sanatan Dharma Services",
+        "Explore all 10 Sanatan Dharma service categories: Pandit Booking, Online Puja, Temple Puja, Astrology, Kundli Matching, Puja Samagri, Religious Events, Pilgrimage, Religious Courses, and Yoga."
+    );
+}
+
+export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
+    const { lang } = await params;
+    const isHi = lang === "hi";
+
+    return (
+        <main className="mp-page">
+            <SubNavbar>
+                <li><Link className="nav-link" href="/services">{isHi ? "सेवाएं" : "Services"}</Link></li>
+                <li><Link className="nav-link" href="/cart">{isHi ? "कार्ट" : "Cart"}</Link></li>
+                <li><Link className="nav-link" href="/about">{isHi ? "हमारे बारे में" : "About"}</Link></li>
+                <li><Link className="nav-link" href="/">{isHi ? "होम" : "Home"}</Link></li>
+            </SubNavbar>
+
+            <div className="mp-container">
+                <nav className="mp-breadcrumbs" aria-label="Breadcrumb">
+                    <Link href="/">{isHi ? "होम" : "Home"}</Link>
+                    <span aria-hidden="true">/</span>
+                    <span className="mp-crumb-current">{isHi ? "सभी श्रेणियाँ" : "All Categories"}</span>
+                </nav>
+
+                <header className="mp-hero">
+                    <span className="mp-eyebrow">
+                        <i className="fas fa-th-large" aria-hidden="true" />
+                        {isHi ? "10 प्रमुख श्रेणियाँ" : "10 Core Categories"}
+                    </span>
+                    <h1 className="mp-title">
+                        {isHi ? "सभी धार्मिक एवं आध्यात्मिक सेवा श्रेणियाँ" : "Explore All Service Categories"}
+                    </h1>
+                    <p className="mp-subtitle">
+                        {isHi
+                            ? "हर श्रेणी के अंतर्गत सत्यापित सेवा प्रदाता, स्पष्ट शुल्क और सुविधाजनक ऑनलाइन व ऑफलाइन बुकिंग विकल्प।"
+                            : "Browse every Sanatan Dharma offering across rituals, temple pujas, Vedic consultations, sacred goods, learning, and pilgrimage."}
+                    </p>
+                    <div className="mp-hero-actions">
+                        <Link href="/services" className="mp-btn">
+                            <i className="fas fa-search" aria-hidden="true" />
+                            {isHi ? "सभी सेवाएं फ़िल्टर करें" : "Browse & Filter All Services"}
+                        </Link>
+                        <Link href="/track-booking" className="mp-btn-ghost">
+                            <i className="fas fa-route" aria-hidden="true" />
+                            {isHi ? "बुकिंग ट्रैक करें" : "Track Booking"}
+                        </Link>
+                    </div>
+                </header>
+
+                <section className="mp-grid">
+                    {ALL_CATEGORIES.map((category, index) => {
+                        const relatedServices = FALLBACK_SERVICES.filter(
+                            (svc) => svc.category === category.slug
+                        );
+                        return (
+                            <article key={category.slug} className="mp-card mp-card-interactive">
+                                <div className="mp-card-head">
+                                    <div className="mp-card-icon" aria-hidden="true">
+                                        <i className={category.icon} />
+                                    </div>
+                                    <span className="mp-badge mp-badge-gold">
+                                        #{String(index + 1).padStart(2, "0")}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h2 className="mp-card-title">{category.name}</h2>
+                                    <p className="mp-card-desc" style={{ marginTop: "0.4rem" }}>
+                                        {category.desc}
+                                    </p>
+                                </div>
+
+                                {relatedServices.length > 0 && (
+                                    <div className="mp-chips">
+                                        {relatedServices.slice(0, 3).map((svc) => (
+                                            <Link
+                                                key={svc.slug}
+                                                href={`/services/${svc.slug}`}
+                                                className="mp-chip"
+                                                style={{ textDecoration: "none" }}
+                                            >
+                                                {svc.name}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <div className="mp-card-footer">
+                                    <Link href={category.href} className="mp-btn mp-btn-sm">
+                                        {isHi ? "श्रेणी खोलें" : "Explore"}
+                                        <i className="fas fa-arrow-right" aria-hidden="true" />
+                                    </Link>
+                                    {relatedServices.length > 0 && (
+                                        <Link
+                                            href={`/services?category=${encodeURIComponent(category.slug)}`}
+                                            className="mp-btn-ghost mp-btn-sm"
+                                        >
+                                            {relatedServices.length} {relatedServices.length === 1 ? "listing" : "listings"}
+                                        </Link>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
+                </section>
+
+                <section className="mp-section">
+                    <div className="mp-callout">
+                        <div>
+                            <h2 className="mp-section-title" style={{ marginBottom: "0.3rem" }}>
+                                {isHi ? "सही पूजा या सेवा चुनने में सहायता चाहिए?" : "Need Help Choosing the Right Ritual or Service?"}
+                            </h2>
+                            <p className="mp-section-sub" style={{ marginTop: 0 }}>
+                                {isHi
+                                    ? "हमारी टीम आपको सही मुहूर्त, पूजा विधि और पैकेज चुनने में मार्गदर्शन देगी।"
+                                    : "Reach out to our support team for guidance on auspicious muhurat, samagri kits, or custom arrangements."}
+                            </p>
+                        </div>
+                        <div className="mp-inline-actions">
+                            <Link href="/support" className="mp-btn">
+                                <i className="fas fa-headset" aria-hidden="true" />
+                                {isHi ? "सहायता प्राप्त करें" : "Get Help"}
+                            </Link>
+                            <Link href="/faq" className="mp-btn-ghost">
+                                <i className="fas fa-circle-question" aria-hidden="true" />
+                                {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "FAQs"}
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
+}
