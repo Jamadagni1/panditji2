@@ -25,6 +25,12 @@ export async function insertRow(table: string, row: Record<string, unknown> | Re
     await rest(table, { method: "POST", body: row, prefer: "return=minimal" });
 }
 
+export async function insertRowReturning<T>(table: string, row: Record<string, unknown>): Promise<T | undefined> {
+    const response = await rest(table, { method: "POST", body: row, prefer: "return=representation" });
+    const rows = (await response.json()) as T[];
+    return rows[0];
+}
+
 /** `query` is a PostgREST query string, e.g. "status=eq.new&order=created_at.desc". */
 export async function selectRows<T>(table: string, query = "", revalidate?: number): Promise<T[]> {
     return (await rest(`${table}?${query}`, { method: "GET", revalidate })).json();

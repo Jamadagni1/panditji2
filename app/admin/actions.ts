@@ -58,13 +58,33 @@ export async function logout() {
 
 // ---------- bookings ----------
 
+const TRACKING_STAGES = ["requested", "payment_confirmed", "provider_assigned", "accepted", "scheduled", "completed", "cancelled"] as const;
+
 export async function updateBooking(formData: FormData) {
     await requireAdmin();
     const id = text(formData, "id");
     const status = text(formData, "status");
     const notes = text(formData, "notes").slice(0, 2000);
+    const panditIdRaw = text(formData, "pandit_id").trim();
+    const trackingStageRaw = text(formData, "tracking_stage").trim();
     if (!UUID.test(id) || !(STATUSES as readonly string[]).includes(status)) return;
-    await updateRow("bookings", id, { status, notes: notes || null });
+
+    const patch: Record<string, unknown> = { status, notes: notes || null };
+    if (panditIdRaw === "") {
+        patch.pandit_id = null;
+    } else if (UUID.test(panditIdRaw)) {
+        patch.pandit_id = panditIdRaw;
+    }
+    if ((TRACKING_STAGES as readonly string[]).includes(trackingStageRaw)) {
+        patch.tracking_stage = trackingStageRaw;
+    }
+
+    try {
+        await updateRow("bookings", id, patch);
+    } catch {
+        // Fallback when newer columns (tracking_stage / pandit_id) are not yet migrated.
+        await updateRow("bookings", id, { status, notes: notes || null });
+    }
     revalidatePath("/admin/bookings");
 }
 
@@ -83,8 +103,10 @@ function parseField(f: Field, formData: FormData): unknown {
     if (f.type === "bool") return formData.get(f.name) !== null;
     if (!raw) {
         if (f.required) throw new Error(`${f.label} is required.`);
+        if (f.name === "temple_id") return null;
         return f.type === "list" ? [] : f.type === "textarea" || f.type === "text" ? "" : null;
     }
+    if (f.name === "temple_id" && !UUID.test(raw)) throw new Error(`${f.label} must be a valid UUID.`);
     if (f.max && raw.length > f.max) throw new Error(`${f.label} is longer than ${f.max} characters.`);
     switch (f.type) {
         case "number": {

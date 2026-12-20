@@ -1,0 +1,985 @@
+/* Online Puja & Temple Puja page styles — scoped under .online-puja-page.
+   Warm editorial light sacred-heritage theme using global CSS tokens.
+   Mobile-first responsive layout with zero horizontal scrolling. */
+
+.online-puja-page {
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.online-puja-page :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.online-puja-page .op-hero {
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 3rem;
+}
+
+.online-puja-page .op-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+}
+
+.online-puja-page .op-trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.online-puja-page .op-trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+    color: var(--text-secondary);
+}
+
+.online-puja-page .op-trust-pill i {
+    color: var(--maroon);
+}
+
+/* Filter bar */
+.online-puja-page .op-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding: 1.1rem;
+    margin-bottom: 2.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.online-puja-page .op-filter-field {
+    position: relative;
+    min-width: 0;
+}
+
+.online-puja-page .op-filter-field i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.online-puja-page .op-filter-field input,
+.online-puja-page .op-filter-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-filter-field input::placeholder {
+    color: var(--muted);
+}
+
+.online-puja-page .op-filter-field select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.online-puja-page .op-filter-field input:focus,
+.online-puja-page .op-filter-field select:focus {
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+}
+
+.online-puja-page .op-reset-btn {
+    padding: 0.85rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-reset-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.online-puja-page .op-reset-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Section sub-headers */
+.online-puja-page .op-subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.online-puja-page .op-subhead h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.online-puja-page .op-subhead h2 i {
+    color: var(--maroon);
+}
+
+.online-puja-page .op-count {
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.online-puja-page .op-source-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+}
+
+/* Temples grid */
+.online-puja-page .op-temples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+}
+
+.online-puja-page .op-temple-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+    text-align: start;
+}
+
+.online-puja-page .op-temple-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.online-puja-page .op-temple-card.is-active {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--primary-soft), var(--shadow-md);
+}
+
+.online-puja-page .op-temple-media {
+    position: relative;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.online-puja-page .op-temple-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.online-puja-page .op-temple-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--maroon);
+    font-size: 1.85rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.online-puja-page .op-temple-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 250, 243, 0.94);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-xs);
+}
+
+.online-puja-page .op-temple-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.5rem;
+    padding: 1.2rem;
+    min-width: 0;
+}
+
+.online-puja-page .op-temple-loc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-puja-page .op-temple-loc i {
+    color: var(--primary);
+}
+
+.online-puja-page .op-temple-body h3 {
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    color: var(--text);
+    line-height: 1.35;
+}
+
+.online-puja-page .op-temple-deity {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--maroon);
+}
+
+.online-puja-page .op-temple-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    flex: 1;
+}
+
+.online-puja-page .op-temple-btn {
+    margin-top: 0.5rem;
+    width: 100%;
+    padding: 0.72rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    transition: all var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-temple-btn:hover,
+.online-puja-page .op-temple-card.is-active .op-temple-btn {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* Packages grid */
+.online-puja-page .op-packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.online-puja-page .op-pkg-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.65rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--maroon);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+}
+
+.online-puja-page .op-pkg-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    border-top-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.online-puja-page .op-pkg-card.is-selected {
+    border-color: var(--primary);
+    border-top-color: var(--primary);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 2px var(--primary-soft), var(--shadow-sm);
+}
+
+.online-puja-page .op-pkg-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.online-puja-page .op-pkg-top .puja-tag {
+    margin-bottom: 0;
+}
+
+.online-puja-page .op-pkg-duration {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.online-puja-page .op-pkg-duration i {
+    color: var(--gold);
+}
+
+.online-puja-page .op-pkg-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--text);
+    line-height: 1.35;
+}
+
+.online-puja-page .op-pkg-temple {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--maroon);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-puja-page .op-pkg-desc {
+    font-size: 0.89rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    flex: 1;
+}
+
+.online-puja-page .op-pkg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.online-puja-page .op-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.online-puja-page .op-meta-chip.is-prasad {
+    background: var(--success-soft);
+    border-color: rgba(21, 128, 61, 0.25);
+    color: var(--success);
+}
+
+.online-puja-page .op-meta-chip.is-prasad i {
+    color: var(--success);
+}
+
+.online-puja-page .op-pkg-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--border);
+}
+
+.online-puja-page .op-pkg-price {
+    display: flex;
+    flex-direction: column;
+}
+
+.online-puja-page .op-pkg-price small {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.online-puja-page .op-pkg-price strong {
+    font-size: 1.35rem;
+    color: var(--text);
+}
+
+.online-puja-page .op-book-action {
+    padding: 0.68rem 1.2rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-book-action:hover {
+    transform: translateY(-1px);
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Empty & Error states */
+.online-puja-page .op-empty {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    color: var(--muted);
+    margin-bottom: 2rem;
+}
+
+.online-puja-page .op-empty i {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+/* Booking Form Card */
+.online-puja-page .op-booking-card {
+    max-width: 960px;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.online-puja-page .op-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    margin-bottom: 1.25rem;
+}
+
+.online-puja-page .op-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.online-puja-page .op-field-full {
+    grid-column: 1 / -1;
+}
+
+.online-puja-page .op-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-puja-page .op-label i {
+    color: var(--gold);
+}
+
+.online-puja-page .op-label .op-opt {
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.online-puja-page .op-input,
+.online-puja-page .op-select,
+.online-puja-page .op-textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.96rem;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-input::placeholder,
+.online-puja-page .op-textarea::placeholder {
+    color: var(--muted);
+}
+
+.online-puja-page .op-textarea {
+    resize: vertical;
+    min-height: 92px;
+    line-height: 1.5;
+}
+
+.online-puja-page .op-select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.online-puja-page .op-input:focus,
+.online-puja-page .op-select:focus,
+.online-puja-page .op-textarea:focus {
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+}
+
+/* Selected Package Details */
+.online-puja-page .op-pkg-details {
+    margin: 0.25rem 0 1.5rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+}
+
+.online-puja-page .op-pkg-details-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.online-puja-page .op-pkg-details-head h3 {
+    font-family: var(--font-serif);
+    color: var(--text);
+    font-size: 1.2rem;
+    margin-bottom: 0.2rem;
+}
+
+.online-puja-page .op-pkg-details-head p {
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+}
+
+.online-puja-page .op-details-price {
+    text-align: end;
+}
+
+.online-puja-page .op-details-price strong {
+    display: block;
+    font-size: 1.35rem;
+    color: var(--maroon);
+}
+
+.online-puja-page .op-details-price span {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.online-puja-page .op-lists-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.online-puja-page .op-list-box h4 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    margin-bottom: 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-puja-page .op-list-box.is-inc h4 i {
+    color: var(--success);
+}
+
+.online-puja-page .op-list-box.is-exc h4 i {
+    color: var(--danger);
+}
+
+.online-puja-page .op-list-box ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.online-puja-page .op-list-box li {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    line-height: 1.45;
+}
+
+.online-puja-page .op-list-box.is-inc li i {
+    color: var(--success);
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+}
+
+.online-puja-page .op-list-box.is-exc li i {
+    color: var(--danger);
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+}
+
+.online-puja-page .op-policy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.online-puja-page .op-policy-row span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-puja-page .op-policy-row i {
+    color: var(--gold);
+}
+
+/* Prasad radio toggle */
+.online-puja-page .op-prasad-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.online-puja-page .op-choice-btn {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    transition: all var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-choice-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--text);
+}
+
+.online-puja-page .op-choice-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.online-puja-page .op-choice-btn.is-selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+/* Payment Summary Box */
+.online-puja-page .op-summary-box {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+}
+
+.online-puja-page .op-summary-box h3 {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    color: var(--text);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.online-puja-page .op-summary-box h3 i {
+    color: var(--maroon);
+}
+
+.online-puja-page .op-summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+}
+
+.online-puja-page .op-summary-total {
+    margin-top: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-strong);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.online-puja-page .op-summary-total strong {
+    color: var(--maroon);
+}
+
+.online-puja-page .op-payment-note {
+    margin-top: 0.85rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--gold-soft);
+    border: 1px solid rgba(154, 100, 20, 0.28);
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.online-puja-page .op-payment-note i {
+    margin-top: 0.15rem;
+    color: var(--gold);
+    flex-shrink: 0;
+}
+
+.online-puja-page .op-error-box {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    background: var(--danger-soft);
+    border: 1px solid rgba(185, 28, 28, 0.3);
+    color: var(--danger);
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.online-puja-page .op-submit-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.online-puja-page .op-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Confirmation card */
+.online-puja-page .op-confirm-card {
+    text-align: center;
+    padding: 1rem 0.25rem;
+}
+
+.online-puja-page .op-confirm-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--success-soft);
+    border: 2px solid var(--success);
+    color: var(--success);
+    font-size: 2rem;
+}
+
+.online-puja-page .op-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--gold-soft);
+    border: 1px solid rgba(154, 100, 20, 0.35);
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 0.65rem 0 1.25rem;
+}
+
+.online-puja-page .op-confirm-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    text-align: start;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+}
+
+.online-puja-page .op-confirm-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.45rem;
+}
+
+.online-puja-page .op-confirm-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.online-puja-page .op-confirm-row strong {
+    color: var(--text);
+    text-align: end;
+    word-break: break-word;
+}
+
+.online-puja-page .op-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+}
+
+.online-puja-page .op-secondary-btn {
+    padding: 0.9rem 1.65rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    transition: all var(--t-fast) var(--ease);
+}
+
+.online-puja-page .op-secondary-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+
+@media (min-width: 640px) {
+    .online-puja-page .op-filters {
+        grid-template-columns: minmax(180px, 220px) 1fr auto;
+    }
+
+    .online-puja-page .op-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .online-puja-page .op-lists-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .online-puja-page .op-booking-card {
+        padding: 2.5rem;
+    }
+}
+
+@media (max-width: 639px) {
+    .online-puja-page .container {
+        padding: 0 1rem;
+    }
+
+    .online-puja-page .op-hero {
+        padding-top: calc(var(--nav-h) + 24px);
+    }
+}

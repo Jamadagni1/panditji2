@@ -1,0 +1,1186 @@
+/* Pandit Booking page — editorial sacred heritage light theme.
+   Mobile-first, zero horizontal overflow. Scoped under .pandit-booking-page. */
+
+.pandit-booking-page {
+    min-height: 100vh;
+    background: var(--bg);
+    overflow-x: clip;
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 90px;
+    color: var(--text);
+}
+
+.pandit-booking-page * {
+    box-sizing: border-box;
+}
+
+.pandit-booking-page :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.pandit-booking-page .pb-container {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    width: 100%;
+}
+
+/* Header */
+.pandit-booking-page .pb-hero {
+    text-align: center;
+    margin-bottom: 2.25rem;
+}
+
+.pandit-booking-page .pb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--maroon-soft);
+    border: 1px solid rgba(124, 29, 29, 0.22);
+    color: var(--maroon);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.95rem;
+}
+
+.pandit-booking-page .pb-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3.15rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--maroon);
+    margin-bottom: 0.75rem;
+}
+
+.pandit-booking-page .pb-subtitle {
+    color: var(--text-secondary);
+    font-size: clamp(0.96rem, 2vw, 1.08rem);
+    line-height: 1.65;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.pandit-booking-page .pb-hero-actions {
+    margin-top: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.pandit-booking-page .pb-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.72rem 1.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-btn-ghost:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-2);
+}
+
+/* Booking Status Stepper Legend */
+.pandit-booking-page .pb-stepper-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.3rem;
+    margin-bottom: 2.25rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.pandit-booking-page .pb-stepper-label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--maroon);
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pandit-booking-page .pb-stepper {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+}
+
+.pandit-booking-page .pb-step {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.58rem 0.72rem;
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    min-width: 0;
+}
+
+.pandit-booking-page .pb-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--maroon);
+    border: 1px solid var(--border-strong);
+}
+
+.pandit-booking-page .pb-step.is-active {
+    background: var(--surface-2);
+    border-color: var(--primary);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.pandit-booking-page .pb-step.is-active .pb-step-num {
+    background: var(--primary);
+    color: #FFFFFF;
+    border-color: var(--primary);
+}
+
+.pandit-booking-page .pb-step-text {
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.pandit-booking-page .pb-step-arrow {
+    display: none;
+    color: var(--border-strong);
+    font-size: 0.7rem;
+}
+
+/* Section Headers */
+.pandit-booking-page .pb-section {
+    margin-bottom: 3rem;
+}
+
+.pandit-booking-page .pb-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.pandit-booking-page .pb-section-head h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 3vw, 1.95rem);
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+}
+
+.pandit-booking-page .pb-section-head p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0.25rem 0 0;
+}
+
+.pandit-booking-page .pb-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--maroon);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+/* Filter Bar */
+.pandit-booking-page .pb-filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.pandit-booking-page .pb-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    min-width: 0;
+}
+
+.pandit-booking-page .pb-filter-field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pandit-booking-page .pb-filter-field label i {
+    color: var(--primary);
+}
+
+.pandit-booking-page .pb-filter-field select {
+    width: 100%;
+    padding: 0.76rem 2.5rem 0.76rem 0.95rem;
+    border-radius: var(--radius);
+    background-color: var(--bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236B5A50' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 0.94rem;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-filter-field select:focus {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+    background-color: var(--surface);
+}
+
+.pandit-booking-page .pb-filter-field select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.pandit-booking-page .pb-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: flex-end;
+}
+
+.pandit-booking-page .pb-reset-btn {
+    padding: 0.76rem 1.2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-reset-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--surface-2);
+}
+
+.pandit-booking-page .pb-reset-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Auto-assign callout bar */
+.pandit-booking-page .pb-autoassign-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    margin-bottom: 1.5rem;
+}
+
+.pandit-booking-page .pb-autoassign-bar.is-selected {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+}
+
+.pandit-booking-page .pb-autoassign-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
+.pandit-booking-page .pb-autoassign-copy i {
+    color: var(--primary);
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+}
+
+.pandit-booking-page .pb-autoassign-copy strong {
+    display: block;
+    color: var(--text);
+    font-size: 0.96rem;
+}
+
+.pandit-booking-page .pb-autoassign-copy span {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+}
+
+/* Pandit Grid & Cards */
+.pandit-booking-page .pb-pandit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    gap: 1.25rem;
+}
+
+.pandit-booking-page .pb-pandit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+}
+
+.pandit-booking-page .pb-pandit-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.pandit-booking-page .pb-pandit-card.is-selected {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.18), var(--shadow-sm);
+}
+
+.pandit-booking-page .pb-pandit-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.pandit-booking-page .pb-pandit-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--maroon);
+    overflow: hidden;
+    border: 2px solid var(--border-strong);
+}
+
+.pandit-booking-page .pb-pandit-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pandit-booking-page .pb-pandit-head {
+    min-width: 0;
+    flex: 1;
+}
+
+.pandit-booking-page .pb-pandit-name {
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.pandit-booking-page .pb-pandit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.pandit-booking-page .pb-pandit-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.pandit-booking-page .pb-pandit-meta i {
+    color: var(--gold);
+}
+
+.pandit-booking-page .pb-pandit-rating {
+    color: var(--gold) !important;
+    font-weight: 700;
+}
+
+.pandit-booking-page .pb-pandit-bio {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+}
+
+.pandit-booking-page .pb-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.pandit-booking-page .pb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.pandit-booking-page .pb-chip.is-specialty {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--maroon);
+}
+
+.pandit-booking-page .pb-card-cta {
+    margin-top: auto;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--primary);
+    background: var(--surface);
+    color: var(--primary);
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-card-cta:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.pandit-booking-page .pb-card-cta.is-selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.pandit-booking-page .pb-empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pandit-booking-page .pb-empty-state i {
+    font-size: 2rem;
+    color: var(--gold);
+}
+
+.pandit-booking-page .pb-empty-state p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Booking Form Card */
+.pandit-booking-page .pb-form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.25rem;
+    max-width: 960px;
+    margin: 0 auto;
+    width: 100%;
+    box-shadow: var(--shadow-sm);
+}
+
+.pandit-booking-page .pb-form-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.pandit-booking-page .pb-form-header h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+    font-weight: 700;
+    color: var(--maroon);
+    margin: 0 0 0.4rem;
+}
+
+.pandit-booking-page .pb-form-header p {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    margin: 0;
+}
+
+/* Selected Pandit Banner inside Form */
+.pandit-booking-page .pb-selected-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    margin-bottom: 1.5rem;
+}
+
+.pandit-booking-page .pb-selected-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.pandit-booking-page .pb-selected-banner-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--maroon);
+    font-size: 1.15rem;
+    overflow: hidden;
+}
+
+.pandit-booking-page .pb-selected-banner-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pandit-booking-page .pb-selected-banner-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--maroon);
+    font-weight: 700;
+}
+
+.pandit-booking-page .pb-selected-banner-name {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.pandit-booking-page .pb-selected-banner-sub {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.pandit-booking-page .pb-selected-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pandit-booking-page .pb-link-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-link-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Form Grid & Inputs */
+.pandit-booking-page .pb-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+}
+
+.pandit-booking-page .pb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    min-width: 0;
+}
+
+.pandit-booking-page .pb-field.is-full {
+    grid-column: 1 / -1;
+}
+
+.pandit-booking-page .pb-field label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pandit-booking-page .pb-field label i {
+    color: var(--gold);
+}
+
+.pandit-booking-page .pb-field label .pb-req {
+    color: var(--danger);
+}
+
+.pandit-booking-page .pb-field input,
+.pandit-booking-page .pb-field select,
+.pandit-booking-page .pb-field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.96rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-field input::placeholder,
+.pandit-booking-page .pb-field textarea::placeholder {
+    color: var(--muted);
+}
+
+.pandit-booking-page .pb-field select {
+    padding-right: 2.5rem;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236B5A50' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 12px 8px;
+}
+
+.pandit-booking-page .pb-field textarea {
+    min-height: 92px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.pandit-booking-page .pb-field select option,
+.pandit-booking-page .pb-field select optgroup {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.pandit-booking-page .pb-field input:focus,
+.pandit-booking-page .pb-field select:focus,
+.pandit-booking-page .pb-field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-glow);
+    background-color: var(--surface);
+}
+
+.pandit-booking-page .pb-address-wrap {
+    position: relative;
+}
+
+.pandit-booking-page .pb-address-wrap textarea {
+    padding-right: 3.5rem;
+}
+
+.pandit-booking-page .pb-locate-btn {
+    position: absolute;
+    right: 0.55rem;
+    top: 0.55rem;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-locate-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.pandit-booking-page .pb-locate-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.pandit-booking-page .pb-field-hint {
+    font-size: 0.82rem;
+    color: var(--gold);
+    margin-top: 0.1rem;
+}
+
+/* Selected Service Details Card */
+.pandit-booking-page .pb-service-details {
+    grid-column: 1 / -1;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pandit-booking-page .pb-service-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.9rem;
+}
+
+.pandit-booking-page .pb-service-title {
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0.35rem 0 0.25rem;
+}
+
+.pandit-booking-page .pb-service-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.pandit-booking-page .pb-service-pricebox {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.pandit-booking-page .pb-service-price {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--maroon);
+}
+
+.pandit-booking-page .pb-service-duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+}
+
+.pandit-booking-page .pb-service-cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.pandit-booking-page .pb-detail-block h4 {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--maroon);
+    margin: 0 0 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pandit-booking-page .pb-detail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.pandit-booking-page .pb-detail-list li {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    line-height: 1.4;
+}
+
+.pandit-booking-page .pb-detail-list .is-inc {
+    color: var(--success);
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+}
+
+.pandit-booking-page .pb-detail-list .is-exc {
+    color: var(--danger);
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+}
+
+.pandit-booking-page .pb-service-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.pandit-booking-page .pb-meta-note {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.pandit-booking-page .pb-meta-note strong {
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.pandit-booking-page .pb-meta-note i {
+    color: var(--gold);
+}
+
+/* Samagri Yes/No Toggle */
+.pandit-booking-page .pb-radio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+}
+
+.pandit-booking-page .pb-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.88rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.pandit-booking-page .pb-radio-card input {
+    width: auto !important;
+    margin-top: 0.2rem;
+    accent-color: var(--primary);
+}
+
+.pandit-booking-page .pb-radio-card.is-checked {
+    border-color: var(--primary);
+    background: var(--surface-2);
+}
+
+.pandit-booking-page .pb-radio-card strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--text);
+}
+
+.pandit-booking-page .pb-radio-card span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.15rem;
+}
+
+/* Submit & Status */
+.pandit-booking-page .pb-error {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    background: var(--danger-soft);
+    border: 1px solid rgba(185, 28, 28, 0.35);
+    color: var(--danger);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pandit-booking-page .pb-submit-row {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.pandit-booking-page .pb-submit-btn {
+    width: 100%;
+    padding: 0.98rem 1.8rem;
+    font-size: 1.02rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+}
+
+.pandit-booking-page .pb-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.pandit-booking-page .pb-submit-note {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+/* Confirmation Card */
+.pandit-booking-page .pb-confirm-card {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pandit-booking-page .pb-confirm-card h2 {
+    font-family: var(--font-serif);
+    color: var(--maroon);
+    margin: 0;
+}
+
+.pandit-booking-page .pb-confirm-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--success);
+    color: #FFFFFF;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.pandit-booking-page .pb-confirm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--warning-soft);
+    border: 1px solid rgba(161, 98, 7, 0.32);
+    color: var(--warning);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.pandit-booking-page .pb-confirm-summary {
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+}
+
+.pandit-booking-page .pb-summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.pandit-booking-page .pb-summary-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.pandit-booking-page .pb-summary-row dt {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.pandit-booking-page .pb-summary-row dd {
+    color: var(--text);
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.pandit-booking-page .pb-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.pandit-booking-page .pb-wa-btn {
+    background: #15803D;
+    border-color: #15803D;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.pandit-booking-page .pb-wa-btn:hover {
+    background: #166534;
+    border-color: #166534;
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 640px) {
+    .pandit-booking-page .pb-container {
+        padding: 0 1.75rem;
+    }
+
+    .pandit-booking-page .pb-filter-bar {
+        grid-template-columns: 1fr 1fr auto;
+        align-items: end;
+        padding: 1.15rem 1.25rem;
+    }
+
+    .pandit-booking-page .pb-reset-btn {
+        width: auto;
+    }
+
+    .pandit-booking-page .pb-form-card {
+        padding: 2.25rem;
+    }
+
+    .pandit-booking-page .pb-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .pandit-booking-page .pb-radio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pandit-booking-page .pb-service-cols,
+    .pandit-booking-page .pb-service-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pandit-booking-page .pb-stepper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .pandit-booking-page .pb-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+    }
+
+    .pandit-booking-page .pb-step {
+        flex: 1 1 0;
+        padding: 0.55rem 0.65rem;
+    }
+
+    .pandit-booking-page .pb-step-arrow {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .pandit-booking-page {
+        padding-top: calc(var(--nav-h) + 24px);
+    }
+
+    .pandit-booking-page .pb-stepper {
+        grid-template-columns: 1fr;
+    }
+
+    .pandit-booking-page .pb-service-pricebox {
+        text-align: left;
+    }
+}
