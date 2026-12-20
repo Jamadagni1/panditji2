@@ -1,13 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
+import HeroBg from "@/components/home/HeroBg";
 import { useLang } from "@/lib/lang";
 import { sectionLinkProps } from "@/lib/utils";
 import { localeOf } from "@/lib/i18n/config";
 import { useSiteConfig } from "@/lib/site-config";
 
 export default function Hero() {
-    const { lang, t } = useLang();
+    const { lang, t, tr } = useLang();
     const { stat1, stat2, phone_tel } = useSiteConfig();
     const STAT_TARGETS = [stat1, stat2];
     const numberFormat = new Intl.NumberFormat(localeOf(lang));
@@ -49,9 +50,13 @@ export default function Hero() {
     return (
         <>
             <Reveal onHero={animateCounters} />
-            <section id="hero" className="hero section">
+            <section id="hero" className="hero">
+                <HeroBg />
                 <div className="hero-container">
                     <div className="hero-content">
+                        <span className="hero-eyebrow">
+                            <i className="fas fa-om" aria-hidden="true"></i> {tr("वैदिक परंपरा • प्रमाणित ब्राह्मण")}
+                        </span>
                         <h1 id="hero_h1" dangerouslySetInnerHTML={{ __html: t("hero_h1", "शुद्ध <span>वैदिक</span> पूजा<br>अनुष्ठान सेवा") }} />
                         <p id="hero_p" dangerouslySetInnerHTML={{ __html: t("hero_p", "प्रमाणित ब्राह्मणों द्वारा घर पर या लाइव पूजा।<br> | 1 घंटे में आपके स्थान पर") }} />
 
@@ -67,7 +72,7 @@ export default function Hero() {
                         </div>
 
                         <div className="cta-buttons">
-                            <a className="hero-cta cta-primary shimmer" {...sectionLinkProps("booking")} id="btn_book">
+                            <a className="hero-cta cta-primary" {...sectionLinkProps("booking")} id="btn_book">
                                 <i className="fab fa-whatsapp"></i> {t("btn_book", "अभी बुक करें")}
                             </a>
                             <a href={`tel:${phone_tel}`} className="hero-cta cta-secondary" id="btn_call">
