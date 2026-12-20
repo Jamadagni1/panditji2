@@ -171,12 +171,11 @@ export async function POST(request: Request) {
         const created = await insertRowReturning<ListingRow>("pandit_listings", row);
         if (created) {
             await logAudit({
-                actor_type: "pandit",
-                actor_id: user.id,
+                actor: user.email || user.id,
                 action: "pandit_listing_created",
-                entity_type: "pandit_listings",
-                entity_id: created.id,
-                metadata: { kind: created.kind, title: created.title, pandit_id: pandit.id }
+                target_type: "pandit_listing",
+                target_id: created.id,
+                meta: { actor_type: "pandit", kind: created.kind, title: created.title, pandit_id: pandit.id }
             });
         }
         return NextResponse.json({ ok: true, listing: created ?? null }, { status: 201, headers: NO_STORE });

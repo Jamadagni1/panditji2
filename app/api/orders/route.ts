@@ -47,6 +47,34 @@ const text = (value: unknown, max: number): string => {
 const isOrderItemKind = (value: unknown): value is OrderItemKind =>
     value === "service" || value === "product" || value === "event" || value === "pilgrimage";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DB_PRICE_TABLES = [
+    "service_catalog",
+    "online_puja_packages",
+    "pandit_listings",
+    "events",
+    "pilgrimage_packages"
+] as const;
+
+async function lookupDbPrice(id: string): Promise<number | undefined> {
+    if (!UUID_RE.test(id)) return undefined;
+    for (const table of DB_PRICE_TABLES) {
+        try {
+            const rows = await selectRows<{ price_paise?: number }>(
+                table,
+                `select=price_paise&id=eq.${encodeURIComponent(id)}&limit=1`
+            );
+            const price = rows[0]?.price_paise;
+            if (typeof price === "number" && Number.isInteger(price) && price >= 0) {
+                return price;
+            }
+        } catch {
+            // Table may not be migrated yet; keep checking remaining tables.
+        }
+    }
+    return undefined;
+}
+
 const KNOWN_CATALOG_PRICES = new Map<string, number>([
     ...FALLBACK_SERVICES.map((s) => [s.id, s.pricePaise] as [string, number]),
     ...FALLBACK_EVENTS.map((e) => [e.id, e.pricePaise] as [string, number]),
@@ -122,8 +150,9 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "invalid cart item fields" }, { status: 400 });
         }
 
-        // Cross-check authoritative fallback price for known catalog IDs to prevent client tampering.
-        const catalogPrice = KNOWN_CATALOG_PRICES.get(id);
+        // Cross-check authoritative DB or fallback price to prevent client tampering.
+        const dbPrice = await lookupDbPrice(id);
+        const catalogPrice = dbPrice !== undefined ? dbPrice : KNOWN_CATALOG_PRICES.get(id);
         const pricePaise = catalogPrice !== undefined ? catalogPrice : clientPrice;
 
         if (pricePaise < 0 || pricePaise > MAX_ITEM_PRICE_PAISE) {

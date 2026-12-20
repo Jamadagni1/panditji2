@@ -242,6 +242,12 @@ export async function PATCH(request: Request) {
                 if (pandit.approval_status !== "approved" || !pandit.active) {
                     return NextResponse.json({ error: "Your pandit profile must be approved before claiming bookings." }, { status: 403, headers: NO_STORE });
                 }
+                if (booking.booking_kind && booking.booking_kind !== "pandit" && booking.booking_kind !== "online_puja") {
+                    return NextResponse.json({ error: "This booking type cannot be claimed here." }, { status: 403, headers: NO_STORE });
+                }
+                if (!matchesCity(booking, pandit.city)) {
+                    return NextResponse.json({ error: "This booking is outside your service city." }, { status: 403, headers: NO_STORE });
+                }
                 if (booking.status !== "new") {
                     return NextResponse.json({ error: "Booking is no longer open." }, { status: 409, headers: NO_STORE });
                 }
@@ -315,12 +321,11 @@ export async function PATCH(request: Request) {
         }
 
         await logAudit({
-            actor_type: "pandit",
-            actor_id: user.id,
+            actor: user.email || user.id,
             action: `booking_${action}`,
-            entity_type: "bookings",
-            entity_id: bookingId,
-            metadata: { pandit_id: pandit.id, status: updated?.status }
+            target_type: "booking",
+            target_id: bookingId,
+            meta: { actor_type: "pandit", pandit_id: pandit.id, status: updated?.status }
         });
 
         return NextResponse.json({ ok: true, booking: updated ?? null }, { headers: NO_STORE });

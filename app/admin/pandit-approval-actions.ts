@@ -45,11 +45,11 @@ export async function approvePandit(formData: FormData) {
             rejection_reason: null
         });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: "pandit_approved",
-            entity_type: "pandits",
-            entity_id: id
+            target_type: "pandit",
+            target_id: id,
+            meta: { actor_type: "admin" }
         });
     } catch (e) {
         failure = errMsg(e);
@@ -71,12 +71,11 @@ export async function rejectPandit(formData: FormData) {
             rejection_reason: reason || null
         });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: "pandit_rejected",
-            entity_type: "pandits",
-            entity_id: id,
-            metadata: { reason: reason || null }
+            target_type: "pandit",
+            target_id: id,
+            meta: { actor_type: "admin", reason: reason || null }
         });
     } catch (e) {
         failure = errMsg(e);
@@ -98,12 +97,11 @@ export async function suspendPandit(formData: FormData) {
             rejection_reason: reason || null
         });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: "pandit_suspended",
-            entity_type: "pandits",
-            entity_id: id,
-            metadata: { reason: reason || null }
+            target_type: "pandit",
+            target_id: id,
+            meta: { actor_type: "admin", reason: reason || null }
         });
     } catch (e) {
         failure = errMsg(e);
@@ -124,11 +122,11 @@ export async function approveListing(formData: FormData) {
             rejection_reason: null
         });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: "pandit_listing_approved",
-            entity_type: "pandit_listings",
-            entity_id: id
+            target_type: "pandit_listing",
+            target_id: id,
+            meta: { actor_type: "admin" }
         });
     } catch (e) {
         failure = errMsg(e);
@@ -150,12 +148,11 @@ export async function rejectListing(formData: FormData) {
             rejection_reason: reason || null
         });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: "pandit_listing_rejected",
-            entity_type: "pandit_listings",
-            entity_id: id,
-            metadata: { reason: reason || null }
+            target_type: "pandit_listing",
+            target_id: id,
+            meta: { actor_type: "admin", reason: reason || null }
         });
     } catch (e) {
         failure = errMsg(e);
@@ -184,11 +181,11 @@ export async function toggleListingActive(formData: FormData) {
         }
         await updateRow("pandit_listings", id, { active: nextActive });
         await logAudit({
-            actor_type: "admin",
-            actor_id: admin,
+            actor: admin,
             action: nextActive ? "pandit_listing_published" : "pandit_listing_unpublished",
-            entity_type: "pandit_listings",
-            entity_id: id
+            target_type: "pandit_listing",
+            target_id: id,
+            meta: { actor_type: "admin" }
         });
     } catch (e) {
         failure = errMsg(e);

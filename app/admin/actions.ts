@@ -111,7 +111,16 @@ function parseField(f: Field, formData: FormData): unknown {
     switch (f.type) {
         case "number": {
             const n = Number(raw);
-            if (!Number.isInteger(n)) throw new Error(`${f.label} must be a whole number.`);
+            const allowDecimal = f.name === "percent" || f.name === "rating";
+            if (!Number.isFinite(n) || (!allowDecimal && !Number.isInteger(n))) {
+                throw new Error(allowDecimal ? `${f.label} must be a valid number.` : `${f.label} must be a whole number.`);
+            }
+            if (f.name === "percent" && (n < 0 || n > 100)) {
+                throw new Error(`${f.label} must be between 0 and 100.`);
+            }
+            if (f.name === "rating" && (n < 0 || n > 5)) {
+                throw new Error(`${f.label} must be between 0 and 5.`);
+            }
             return n;
         }
         case "select":

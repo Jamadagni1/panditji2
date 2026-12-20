@@ -8,6 +8,7 @@ import { selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { logout } from "../login/actions";
 import { cancelBooking, requestAccountDeletion } from "./actions";
+import BookingReviewBox from "@/components/support/BookingReviewBox";
 import "../login/login.css";
 
 type BookingKind = "home" | "pandit" | "online_puja" | "kundli" | "event" | "pilgrimage" | "astrology" | "course" | "yoga";
@@ -165,12 +166,28 @@ export default async function AccountPage({
                                     {b.pooja_date && `${when.format(new Date(`${b.pooja_date}T00:00:00`))} · `}
                                     {when.format(new Date(b.created_at))}
                                 </p>
-                                {b.status === "new" && (
-                                    <form action={cancelBooking} className="cancel-form">
-                                        <input type="hidden" name="id" value={b.id} />
-                                        <input type="hidden" name="lang" value={lang} />
-                                        <button type="submit" className="link-btn">{c.cancel}</button>
-                                    </form>
+                                <div style={{ display: "flex", gap: "0.9rem", flexWrap: "wrap", alignItems: "center", marginTop: "0.4rem" }}>
+                                    <Link
+                                        href={withLang(lang, `/track-booking?id=${encodeURIComponent(b.id)}`)}
+                                        className="link-btn"
+                                    >
+                                        {isHi ? "लाइव स्थिति ट्रैक करें" : "Track Live Status"}
+                                    </Link>
+                                    {b.status === "new" && (
+                                        <form action={cancelBooking} className="cancel-form" style={{ marginTop: 0 }}>
+                                            <input type="hidden" name="id" value={b.id} />
+                                            <input type="hidden" name="lang" value={lang} />
+                                            <button type="submit" className="link-btn">{c.cancel}</button>
+                                        </form>
+                                    )}
+                                </div>
+                                {b.status === "done" && (
+                                    <BookingReviewBox
+                                        bookingId={b.id}
+                                        defaultName={user.name || b.devotee_name || (isHi ? "भक्त" : "Devotee")}
+                                        defaultCity={b.city}
+                                        lang={lang}
+                                    />
                                 )}
                             </article>
                         );

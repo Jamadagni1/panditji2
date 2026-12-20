@@ -154,12 +154,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
             `select=*&id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`
         );
         await logAudit({
-            actor_type: "pandit",
-            actor_id: user.id,
+            actor: user.email || user.id,
             action: "pandit_listing_updated",
-            entity_type: "pandit_listings",
-            entity_id: id,
-            metadata: { fields: Object.keys(patch) }
+            target_type: "pandit_listing",
+            target_id: id,
+            meta: { actor_type: "pandit", fields: Object.keys(patch) }
         });
         return NextResponse.json({ ok: true, listing: updated[0] ?? null }, { headers: NO_STORE });
     } catch (error) {
@@ -193,12 +192,11 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
     try {
         await deleteRow("pandit_listings", id);
         await logAudit({
-            actor_type: "pandit",
-            actor_id: user.id,
+            actor: user.email || user.id,
             action: "pandit_listing_deleted",
-            entity_type: "pandit_listings",
-            entity_id: id,
-            metadata: { title: existing.title }
+            target_type: "pandit_listing",
+            target_id: id,
+            meta: { actor_type: "pandit", title: existing.title }
         });
         return NextResponse.json({ ok: true }, { headers: NO_STORE });
     } catch (error) {

@@ -177,12 +177,11 @@ export async function POST(request: Request) {
         const created = await insertRowReturning<PanditRow>("pandits", payload);
         if (created) {
             await logAudit({
-                actor_type: "pandit",
-                actor_id: user.id,
+                actor: user.email || user.id,
                 action: "pandit_profile_created",
-                entity_type: "pandits",
-                entity_id: created.id,
-                metadata: { name: created.name, city: created.city }
+                target_type: "pandit",
+                target_id: created.id,
+                meta: { actor_type: "pandit", name: created.name, city: created.city }
             });
         }
         return NextResponse.json({ ok: true, pandit: created ?? null }, { status: 201, headers: NO_STORE });
@@ -277,12 +276,11 @@ export async function PATCH(request: Request) {
             `select=*&id=eq.${encodeURIComponent(existing.id)}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`
         );
         await logAudit({
-            actor_type: "pandit",
-            actor_id: user.id,
+            actor: user.email || user.id,
             action: "pandit_profile_updated",
-            entity_type: "pandits",
-            entity_id: existing.id,
-            metadata: { fields: Object.keys(patch) }
+            target_type: "pandit",
+            target_id: existing.id,
+            meta: { actor_type: "pandit", fields: Object.keys(patch) }
         });
         return NextResponse.json({ ok: true, pandit: updated[0] ?? existing }, { headers: NO_STORE });
     } catch (error) {
