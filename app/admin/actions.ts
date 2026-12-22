@@ -17,7 +17,7 @@ import { STATUSES } from "./statuses";
 const UUID = /^[0-9a-f-]{36}$/i;
 const KEY = /^[\w.:-]{1,100}$/;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
-const MAX_UPLOAD = 5 * 1024 * 1024;
+const MAX_UPLOAD = 4 * 1024 * 1024; // Vercel rejects request bodies over 4.5 MB
 
 /** Drops the cached public content so the site shows the admin's edit right away. */
 function touch() {
@@ -247,7 +247,7 @@ export async function uploadMedia(formData: FormData) {
     let failure = "";
     if (!(file instanceof File) || !file.size) failure = "Choose an image.";
     else if (!IMAGE_TYPES.includes(file.type)) failure = "Only png, jpg, webp, gif, avif.";
-    else if (file.size > MAX_UPLOAD) failure = "Max 5 MB.";
+    else if (file.size > MAX_UPLOAD) failure = "Max 4 MB.";
     else {
         const base = file.name.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-").slice(0, 60) || "image";
         const ext = file.type.split("/")[1];

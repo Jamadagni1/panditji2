@@ -31,7 +31,7 @@ export default async function MediaPage({ searchParams }: Props) {
         <Shell email={email} active="media" title="Media" flash={{ ok, err: err ?? failure }}>
             <form action={uploadMedia} className="filters">
                 <input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" required />
-                <button type="submit">Upload (max 5 MB)</button>
+                <button type="submit">Upload (max 4 MB)</button>
             </form>
             <p className="muted">Copy an image URL into any Photo URL field.</p>
             <div className="media">
