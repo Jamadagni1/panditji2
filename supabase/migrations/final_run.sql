@@ -561,7 +561,6 @@ begin
     for p in select * from (values
         ('profiles', 'profiles: read own', 'auth.uid() = id'),
         ('bookings', 'bookings: read own', 'auth.uid() = user_id'),
-        ('pandits', 'pandits: public read active', 'active and approval_status = ''approved'''),
         ('enquiries', 'enquiries: read own', 'auth.uid() = user_id'),
         ('reviews', 'reviews: public read approved', 'approved'),
         ('site_settings', 'site_settings: public read', 'true'),
@@ -573,7 +572,6 @@ begin
         ('online_puja_packages', 'online_puja_packages: public read active', 'active'),
         ('service_catalog', 'service_catalog: public read active', 'active'),
         ('vendors', 'vendors: read own', 'auth.uid() = user_id'),
-        ('vendors', 'vendors: public read approved active', 'status = ''approved'' and active'),
         ('events', 'events: public read active', 'active'),
         ('pilgrimage_packages', 'pilgrimage_packages: public read active', 'active'),
         ('orders', 'orders: read own', 'auth.uid() = user_id'),
@@ -590,8 +588,10 @@ begin
         create policy "profiles: update own" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
     end if;
 
-    -- Older databases show every active pandit; unapproved ones must stay hidden, so this one is updated in place.
-    alter policy "pandits: public read active" on public.pandits using (active and approval_status = 'approved');
+    -- From 20261223000000_private_contact_details.sql: these rows hold phone, email, UPI and bank details,
+    -- so older public access is removed. Public pages get the safe fields from the server.
+    drop policy if exists "vendors: public read approved active" on public.vendors;
+    drop policy if exists "pandits: public read active" on public.pandits;
 end $$;
 
 notify pgrst, 'reload schema';
