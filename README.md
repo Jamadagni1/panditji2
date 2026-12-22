@@ -6,7 +6,7 @@ Built with **Next.js 15 (App Router)**, **React 19** and **TypeScript**. Booking
 
 ## Database setup
 
-1. Run `DOCS/supabase-setup.sql` (all migrations in one file, safe to re-run) in the Supabase SQL editor. New migrations go in `supabase/migrations/` and get appended to it.
+1. Run `supabase/migrations/final_run.sql` (all migrations in one file, safe to re-run: it skips what exists and adds what is missing) in the Supabase SQL editor. New migrations go in `supabase/migrations/` and get added to it.
 2. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SUPABASE_PUBLISHABLE_KEY` in `.env.local` (and in the host's environment variables). See `.env.example`.
 
 ## Features
