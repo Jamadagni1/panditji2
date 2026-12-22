@@ -7,7 +7,7 @@ Built with **Next.js 15 (App Router)**, **React 19** and **TypeScript**. Booking
 ## Database setup
 
 1. Run `DOCS/supabase-setup.sql` (all migrations in one file, safe to re-run) in the Supabase SQL editor. New migrations go in `supabase/migrations/` and get appended to it.
-2. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` (and in the host's environment variables). See `.env.example`.
+2. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SUPABASE_PUBLISHABLE_KEY` in `.env.local` (and in the host's environment variables). See `.env.example`.
 
 ## Features
 
@@ -100,7 +100,12 @@ Pick one of the two options below.
 
 1. In Vercel, choose *Add New, Project* and import `Jamadagni1/Panditji`.
 2. Keep the detected framework (Next.js). `vercel.json` already sets the install and build commands plus security and cache headers.
-3. Deploy. Every push to `main` then deploys to production and every pull request gets a preview URL.
+3. Under *Settings, Environment Variables*, add these for Production and Preview:
+   - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`: bookings, orders, admin and content
+   - `SUPABASE_PUBLISHABLE_KEY`: user login and signup
+   - `NEXT_PUBLIC_SITE_URL`: the public URL, for canonical, sitemap and robots links
+   - `ADMIN_SESSION_SECRET` (recommended): a random string that signs admin sessions
+4. Deploy, and redeploy after changing any variable. Every push to `main` then deploys to production and every other branch gets a preview URL.
 
 If you use this option, the GitHub Actions deploy job stays inactive because it has no secrets.
 
