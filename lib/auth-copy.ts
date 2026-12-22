@@ -26,6 +26,7 @@ const en = {
         exists: "This email is already registered. Please login.",
         weak: "Password must be at least 8 characters.",
         input: "Please fill all fields correctly.",
+        mail: "We could not send the confirmation email right now. Please try again later.",
         failed: "Something went wrong. Please try again."
     } as Record<string, string>
 };
@@ -56,6 +57,7 @@ const hi: typeof en = {
         exists: "यह ईमेल पहले से रजिस्टर्ड है। कृपया लॉगिन करें।",
         weak: "पासवर्ड कम से कम 8 अक्षर का होना चाहिए।",
         input: "कृपया सभी जानकारी सही भरें।",
+        mail: "अभी कन्फ़र्मेशन ईमेल नहीं भेजा जा सका। कृपया थोड़ी देर बाद कोशिश करें।",
         failed: "कुछ गड़बड़ हुई। कृपया दोबारा कोशिश करें।"
     }
 };

@@ -52,6 +52,9 @@ export async function signup(formData: FormData) {
         session = await signUp(email, password, name, phone);
     } catch (error) {
         if (!(error instanceof AuthError)) throw error;
+        console.error("signup failed", error.status, error.message);
+        // Supabase could not send the confirmation email: rate limit, address not allowed, or a mail server error.
+        if (error.status === 429 || /not authorized|sending/i.test(error.message)) fail("mail");
         fail(/registered|exists/i.test(error.message) ? "exists" : /password/i.test(error.message) ? "weak" : "failed");
     }
     if (!session) redirect(back(lang, next, { notice: "confirm" }));
