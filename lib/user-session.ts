@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { ACCESS_COOKIE, AuthError, REFRESH_COOKIE, Session, getUser, sessionCookies, signOut } from "@/lib/gotrue";
 
-export type CurrentUser = { id: string; email: string; name: string; phone: string };
+export type CurrentUser = { id: string; email: string; emailConfirmed: boolean; name: string; phone: string };
 
 /** Verifies the access cookie with Supabase. Null when logged out or the token is no longer valid. */
 export async function currentUser(): Promise<CurrentUser | null> {
@@ -12,6 +12,7 @@ export async function currentUser(): Promise<CurrentUser | null> {
         return {
             id: user.id,
             email: user.email ?? "",
+            emailConfirmed: Boolean(user.email_confirmed_at),
             name: user.user_metadata?.full_name ?? "",
             phone: user.user_metadata?.phone ?? ""
         };

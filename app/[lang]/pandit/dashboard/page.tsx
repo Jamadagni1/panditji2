@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
+import { claimPanditByEmail } from "@/lib/pandit-claim";
 import { currentUser } from "@/lib/user-session";
 import { selectRows } from "@/lib/supabase";
 import "../pandit-portal.css";
@@ -28,6 +29,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
     if (!user) {
         redirect(withLang(lang, "/pandit"));
     }
+
+    await claimPanditByEmail(user);
 
     let pandit: PanditProfile | null = null;
     try {

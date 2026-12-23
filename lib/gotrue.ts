@@ -2,7 +2,7 @@
 export const ACCESS_COOKIE = "sb_access";
 export const REFRESH_COOKIE = "sb_refresh";
 
-export type GUser = { id: string; email?: string; user_metadata?: { full_name?: string; phone?: string } };
+export type GUser = { id: string; email?: string; email_confirmed_at?: string; user_metadata?: { full_name?: string; phone?: string } };
 export type Session = { access_token: string; refresh_token: string; expires_in: number; user: GUser };
 
 export class AuthError extends Error {
@@ -45,6 +45,9 @@ export const refreshSession = (refreshToken: string): Promise<Session> =>
     call("token?grant_type=refresh_token", { body: { refresh_token: refreshToken } });
 
 export const getUser = (accessToken: string): Promise<GUser> => call("user", { method: "GET", token: accessToken });
+
+/** Public project settings; `mailer_autoconfirm` means sign-up emails are never verified. */
+export const getAuthSettings = (): Promise<{ mailer_autoconfirm?: boolean }> => call("settings", { method: "GET" });
 
 export const signOut = (accessToken: string) => call("logout", { token: accessToken });
 
