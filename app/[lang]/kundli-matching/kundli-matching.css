@@ -1,0 +1,49 @@
+/* Kundli & Marriage Matching: layout helpers for the consultation page.
+   Shared card, button and form styles come from ../marketplace.css (mp-*). */
+
+.kz-note {
+    margin-bottom: 1.5rem;
+}
+
+.kz-mode-toggle {
+    margin-bottom: 1.5rem;
+}
+
+.kz-mode-btn {
+    text-align: start;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.kz-mode-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.kz-mode-title i {
+    color: var(--gold);
+}
+
+.kz-clock {
+    color: var(--gold);
+    margin-inline-end: 0.4rem;
+}
+
+.kz-summary-value {
+    text-align: end;
+}
+
+.kz-actions {
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 639px) {
+    .kz-summary-value {
+        text-align: start;
+    }
+
+    .kz-mode-btn {
+        min-height: 2.75rem;
+    }
+}

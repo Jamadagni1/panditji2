@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
+import "./kundli-matching.css";
 import KundliMatchingPage from "@/components/kundli/KundliMatchingPage";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

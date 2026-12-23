@@ -288,7 +288,7 @@ export default function OnlinePujaForm({
         <section id="online-puja-booking" className="booking-section section">
             <div className="container">
                 <div className="booking-card op-booking-card">
-                    <div className="section-header" style={{ marginBottom: "2rem" }}>
+                    <div className="section-header op-form-head">
                         <h2 className="section-title">{tr("Book Online Temple Puja")}</h2>
                         <p className="section-subtitle">
                             {tr("Select your sacred temple, puja package, sankalp details, and preferred time slot using the dropdowns below.")}
@@ -296,7 +296,7 @@ export default function OnlinePujaForm({
                     </div>
 
                     {user === undefined ? (
-                        <p style={{ textAlign: "center", color: "var(--muted)" }}>{copy.loading}</p>
+                        <p className="op-loading-note">{copy.loading}</p>
                     ) : user === null ? (
                         <div className="booking-gate">
                             <p>{copy.loginToBook}</p>
@@ -314,7 +314,7 @@ export default function OnlinePujaForm({
                             <div className="op-confirm-icon" aria-hidden="true">
                                 <i className="fas fa-check"></i>
                             </div>
-                            <h3 style={{ fontSize: "1.6rem", color: "var(--text)" }}>
+                            <h3 className="op-success-title">
                                 {tr("Sankalp Booking Received")}
                             </h3>
                             <div className="op-status-badge">
@@ -362,7 +362,7 @@ export default function OnlinePujaForm({
                                 )}
                                 <div className="op-confirm-row">
                                     <span>{tr("Estimated Total (Unpaid)")}</span>
-                                    <strong style={{ color: "var(--gold)" }}>
+                                    <strong className="op-gold">
                                         {formatINR(confirmation.totalPaise, locale)}
                                     </strong>
                                 </div>
@@ -399,10 +399,10 @@ export default function OnlinePujaForm({
                     ) : (
                         <form onSubmit={handleSubmit} noValidate>
                             {selectedListing && (
-                                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", padding: "0.85rem 1rem", marginBottom: "1rem", borderRadius: 12, border: "1px solid var(--gold-bright)", background: "var(--gold-soft)" }}>
+                                <div className="op-listing-banner">
                                     <div>
-                                        <strong style={{ color: "var(--gold)" }}>{selectedListing.title}</strong>
-                                        <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                                        <strong className="op-gold">{selectedListing.title}</strong>
+                                        <p className="op-listing-sub">
                                             {tr("Verified Pandit Listing by")} {selectedListing.panditName} · {formatINR(selectedListing.pricePaise, locale)}
                                             {selectedListing.duration ? ` · ${selectedListing.duration}` : ""}
                                         </p>

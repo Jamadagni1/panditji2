@@ -48,9 +48,7 @@ export default function PanditCard({ pandit, selected, onSelect }: Props) {
             {pandit.languages.length > 0 && (
                 <div className="pb-chip-row" aria-label={tr("Languages")}>
                     {pandit.languages.map((language) => (
-                        <span key={language} className="pb-chip">
-                            <i className="fas fa-language" aria-hidden="true"></i> {tr(language)}
-                        </span>
+                        <span key={language} className="pb-chip">{tr(language)}</span>
                     ))}
                 </div>
             )}

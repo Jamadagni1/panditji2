@@ -319,7 +319,7 @@ export default function PanditBookingForm({
                         <i className="fas fa-clock" aria-hidden="true"></i> {tr("Booking Requested")}
                     </span>
                     <h2>{tr("Your Pandit Booking Request is Received!")}</h2>
-                    <p style={{ color: "var(--text-secondary)", maxWidth: 620, margin: 0 }}>
+                    <p className="pb-form-intro">
                         {tr("Our team will confirm Pandit availability and share payment confirmation details shortly. You can also send your request on WhatsApp for faster coordination.")}
                     </p>
 
@@ -405,7 +405,7 @@ export default function PanditBookingForm({
                         <p>{tr("Select your puja, date, slot, city, and language to submit a booking request.")}</p>
                     </div>
                     {user === undefined ? (
-                        <p style={{ textAlign: "center", color: "var(--muted)" }}>{copy.loading}</p>
+                        <p className="pb-loading-note">{copy.loading}</p>
                     ) : (
                         <div className="booking-gate">
                             <p>{copy.loginToBook}</p>
@@ -434,14 +434,14 @@ export default function PanditBookingForm({
 
                 {/* Selected Verified Pandit Listing Banner */}
                 {selectedListing && (
-                    <div className="pb-selected-banner" style={{ borderColor: "var(--primary)", marginBottom: "1rem" }}>
+                    <div className="pb-selected-banner">
                         <div className="pb-selected-banner-info">
                             <div className="pb-selected-banner-icon" aria-hidden="true">
-                                <i className="fas fa-certificate" style={{ color: "var(--primary)" }}></i>
+                                <i className="fas fa-certificate"></i>
                             </div>
                             <div>
-                                <strong style={{ color: "var(--text)" }}>{selectedListing.title}</strong>
-                                <span style={{ display: "block", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                                <strong>{selectedListing.title}</strong>
+                                <span className="pb-listing-sub">
                                     {tr("Verified Listing by")} {selectedListing.panditName} · {formatInr(selectedListing.pricePaise, lang)}
                                     {selectedListing.duration ? ` · ${selectedListing.duration}` : ""}
                                 </span>
@@ -544,7 +544,7 @@ export default function PanditBookingForm({
                         {selectedService && (
                             <div className="pb-service-details" aria-label={tr("Selected Service Details")}>
                                 <div className="pb-service-top">
-                                    <div style={{ minWidth: 0, flex: "1 1 260px" }}>
+                                    <div className="pb-flex-fill">
                                         <span className="puja-tag">{tr(selectedService.tag)}</span>
                                         <h3 className="pb-service-title">{tr(selectedService.name)}</h3>
                                         <p className="pb-service-desc">{tr(selectedService.desc)}</p>

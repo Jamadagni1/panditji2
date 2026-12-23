@@ -216,13 +216,13 @@ export default function OnlinePujaPage() {
 
             <section className="section op-hero">
                 <div className="container">
-                    <div className="section-header" style={{ marginBottom: "2.25rem" }}>
+                    <div className="section-header op-hero-head">
                         <span className="op-eyebrow">
                             <i className="fas fa-gopuram" aria-hidden="true"></i>
                             {tr("Sacred Temple Sankalp Sevas")}
                         </span>
                         <h1 className="section-title">
-                            {tr("Online Puja")} <span style={{ color: "var(--primary)" }}>&amp; {tr("Temple Puja")}</span>
+                            {tr("Online Puja")} <span className="op-title-accent">&amp; {tr("Temple Puja")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("Participate in authentic Vedic rituals performed in your name and gotra at revered temples across India, with WhatsApp video updates and optional Prasad delivery.")}
@@ -289,7 +289,7 @@ export default function OnlinePujaPage() {
                             <i className="fas fa-gopuram" aria-hidden="true"></i>
                             {tr("Popular Temples")}
                         </h2>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                        <div className="op-subhead-actions">
                             <span className="op-count">
                                 {visibleTemples.length} {tr(visibleTemples.length === 1 ? "temple" : "temples")}
                             </span>
@@ -320,19 +320,18 @@ export default function OnlinePujaPage() {
                     )}
 
                     {/* Packages Grid */}
-                    <div id="puja-packages" className="op-subhead" style={{ scrollMarginTop: "6rem" }}>
+                    <div id="puja-packages" className="op-subhead op-packages-anchor">
                         <h2>
                             <i className="fas fa-fire" aria-hidden="true"></i>
                             {activeTempleFilter
                                 ? `${templeBySlug.get(activeTempleFilter)?.name ?? ""} — ${tr("Puja Packages")}`
                                 : tr("Online Puja Packages")}
                         </h2>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                        <div className="op-subhead-actions">
                             {activeTempleFilter && (
                                 <button
                                     type="button"
-                                    className="op-reset-btn"
-                                    style={{ padding: "0.4rem 0.85rem", fontSize: "0.82rem" }}
+                                    className="op-reset-btn op-reset-btn-sm"
                                     onClick={() => setActiveTempleFilter("")}
                                 >
                                     {tr("Show all temples")}
@@ -439,15 +438,15 @@ export default function OnlinePujaPage() {
             />
 
             {/* Quick help note */}
-            <section className="section" style={{ paddingTop: 0, paddingBottom: "4rem" }}>
-                <div className="container" style={{ textAlign: "center" }}>
-                    <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
+            <section className="section op-help">
+                <div className="container op-help-inner">
+                    <p className="op-help-text">
                         {tr("Need a custom temple sankalp or help choosing a puja?")}{" "}
                         <a
                             href={`https://wa.me/${whatsapp}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: "var(--gold)", textDecoration: "underline" }}
+                            className="op-help-link"
                         >
                             {tr("Chat with us on WhatsApp")}
                         </a>

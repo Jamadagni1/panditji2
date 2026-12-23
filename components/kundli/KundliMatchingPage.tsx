@@ -332,7 +332,7 @@ export default function KundliMatchingPage() {
                 </section>
 
                 {/* Privacy Assurance Note (PRD Page 8) */}
-                <div className="mp-alert mp-alert-warning" role="note" style={{ marginBottom: "1.5rem" }}>
+                <div className="mp-alert mp-alert-warning kz-note" role="note">
                     <i className="fas fa-shield-halved" aria-hidden="true"></i>
                     <div>
                         <strong>{tr("Privacy Assurance")}:</strong>{" "}
@@ -344,7 +344,7 @@ export default function KundliMatchingPage() {
                 </div>
 
                 {/* Mode Toggle */}
-                <div className="mp-grid-2" role="tablist" aria-label={tr("Select consultation mode")} style={{ marginBottom: "1.5rem" }}>
+                <div className="mp-grid-2 kz-mode-toggle" role="tablist" aria-label={tr("Select consultation mode")}>
                     {(["personal", "marriage"] as KundliMode[]).map((key) => {
                         const item = MODES[key];
                         const active = mode === key;
@@ -354,8 +354,7 @@ export default function KundliMatchingPage() {
                                 type="button"
                                 role="tab"
                                 aria-selected={active}
-                                className={`mp-card mp-card-interactive${active ? " mp-card-featured" : ""}`}
-                                style={{ textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
+                                className={`mp-card mp-card-interactive kz-mode-btn${active ? " mp-card-featured" : ""}`}
                                 onClick={() => {
                                     setMode(key);
                                     setConfirmation(null);
@@ -363,8 +362,8 @@ export default function KundliMatchingPage() {
                                 }}
                             >
                                 <div className="mp-card-head">
-                                    <span className="mp-card-title" style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
-                                        <i className={item.icon} style={{ color: "var(--gold)" }} aria-hidden="true"></i>
+                                    <span className="mp-card-title kz-mode-title">
+                                        <i className={item.icon} aria-hidden="true"></i>
                                         {tr(item.title)}
                                     </span>
                                     <span className={`mp-badge${active ? " mp-badge-gold" : ""}`}>
@@ -372,7 +371,7 @@ export default function KundliMatchingPage() {
                                     </span>
                                 </div>
                                 <span className="mp-card-desc">
-                                    <i className="fas fa-clock" style={{ color: "var(--gold)", marginRight: "0.4rem" }} aria-hidden="true"></i>
+                                    <i className="fas fa-clock kz-clock" aria-hidden="true"></i>
                                     {tr(item.duration)}
                                 </span>
                             </button>
@@ -411,7 +410,7 @@ export default function KundliMatchingPage() {
                             </div>
                             <div className="mp-summary-row">
                                 <span>{tr("Person 1")}</span>
-                                <strong style={{ textAlign: "right" }}>
+                                <strong className="kz-summary-value">
                                     {confirmation.person1.name} · {confirmation.person1.dob} ·{" "}
                                     {confirmation.person1.birthTime || tr("Time unknown")} ·{" "}
                                     {confirmation.person1.birthPlace}
@@ -420,7 +419,7 @@ export default function KundliMatchingPage() {
                             {confirmation.mode === "marriage" && confirmation.person2 && (
                                 <div className="mp-summary-row">
                                     <span>{tr("Person 2")}</span>
-                                    <strong style={{ textAlign: "right" }}>
+                                    <strong className="kz-summary-value">
                                         {confirmation.person2.name} · {confirmation.person2.dob} ·{" "}
                                         {confirmation.person2.birthTime || tr("Time unknown")} ·{" "}
                                         {confirmation.person2.birthPlace}
@@ -446,7 +445,7 @@ export default function KundliMatchingPage() {
                             )}
                         </div>
 
-                        <div className="mp-inline-actions" style={{ marginTop: "0.5rem" }}>
+                        <div className="mp-inline-actions kz-actions">
                             <a
                                 href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
                                     buildWhatsAppMessage(confirmation)
