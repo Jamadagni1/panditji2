@@ -44,7 +44,7 @@ function revalidatePandits() {
     revalidateTag("content");
 }
 
-type Parsed<T> = { ok: true; value: T } | { ok: false; error: string; field: string };
+type Parsed<T> = { ok: boolean; value?: T; error?: string; field?: string };
 
 /** Admin-only fields. Live is only allowed for approved pandits. */
 function parseAdmin(form: FormData): Parsed<{ pandit: Record<string, unknown>; details: Record<string, unknown> }> {

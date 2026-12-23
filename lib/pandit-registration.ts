@@ -93,10 +93,16 @@ export const SECTIONS: Section[] = [
 export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export type Parsed =
-    | { ok: true; pandit: Record<string, unknown>; details: Record<string, unknown> }
-    /** `template` is `error` before {label} and {max} were filled in, so it can be translated. */
-    | { ok: false; error: string; template: string; field: string };
+/** A flat shape on purpose: this project compiles with `strict: false`, where a union on `ok` is not narrowed. */
+export type Parsed = {
+    ok: boolean;
+    pandit?: Record<string, unknown>;
+    details?: Record<string, unknown>;
+    error?: string;
+    /** `error` before {label} and {max} were filled in, so it can be translated. */
+    template?: string;
+    field?: string;
+};
 
 function isDate(value: string): boolean {
     const time = Date.parse(`${value}T00:00:00Z`);
