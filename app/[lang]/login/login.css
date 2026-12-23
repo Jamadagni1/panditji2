@@ -50,7 +50,7 @@
 }
 
 .auth-aside li i {
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     color: #E9A23B;
 }
 
@@ -372,7 +372,7 @@
     align-items: center;
     border-radius: var(--radius-pill);
     padding: 3px 12px;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     background: var(--surface-2);
     color: var(--text-secondary);

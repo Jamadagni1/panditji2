@@ -6,6 +6,7 @@ import { useLang } from "@/lib/lang";
 import { Lang, localeOf } from "@/lib/i18n/config";
 import { useSiteConfig } from "@/lib/site-config";
 import { PREFERRED_LANGUAGES } from "@/lib/pandit-booking-data";
+import "./vendor.css";
 
 type VendorStatus = "pending" | "approved" | "rejected" | "suspended";
 
@@ -509,17 +510,17 @@ export default function VendorDashboard() {
 
         if (unauthenticated) {
             return (
-                <div className="mp-card mp-card-lg" style={{ textAlign: "center", alignItems: "center", maxWidth: 620, margin: "0 auto" }}>
+                <div className="mp-card mp-card-lg vd-card-center">
                     <span className="mp-card-icon">
                         <i className="fas fa-lock" aria-hidden="true"></i>
                     </span>
-                    <h2 className="mp-card-title" style={{ fontSize: "1.45rem" }}>{tr("Partner Login Required")}</h2>
+                    <h2 className="mp-card-title vd-title-lg">{tr("Partner Login Required")}</h2>
                     <p className="mp-card-desc">
                         {tr(
                             "Please sign in with your registered partner mobile number or email to access bookings, profile settings, and payout records."
                         )}
                     </p>
-                    <div className="mp-inline-actions" style={{ justifyContent: "center" }}>
+                    <div className="mp-inline-actions vd-actions-center">
                         <Link href="/login?next=%2Fvendor%2Fdashboard" className="mp-btn">
                             <i className="fas fa-sign-in-alt" aria-hidden="true"></i>{" "}
                             {tr("Login to Vendor Dashboard")}
@@ -534,8 +535,8 @@ export default function VendorDashboard() {
 
         if (loadError) {
             return (
-                <div className="mp-alert mp-alert-error" role="alert" style={{ flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-                    <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                <div className="mp-alert mp-alert-error vd-alert-row" role="alert">
+                    <div className="vd-inline-row">
                         <i className="fas fa-exclamation-triangle" aria-hidden="true"></i>
                         <span>{loadError}</span>
                     </div>
@@ -548,9 +549,9 @@ export default function VendorDashboard() {
 
         if (!vendor) {
             return (
-                <div className="mp-empty" style={{ maxWidth: 640, margin: "0 auto" }}>
+                <div className="mp-empty vd-empty">
                     <i className="fas fa-user-plus" aria-hidden="true"></i>
-                    <h2 className="mp-card-title" style={{ fontSize: "1.4rem" }}>
+                    <h2 className="mp-card-title vd-title-lg">
                         {tr("No Partner Profile Linked Yet")}
                     </h2>
                     <p className="mp-card-desc">
@@ -596,16 +597,16 @@ export default function VendorDashboard() {
         return (
             <>
                 {/* Vendor Header Card */}
-                <div className="mp-card" style={{ marginBottom: "1.25rem", flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="mp-card vd-card-row">
                     <div>
-                        <div className="mp-chips" style={{ marginBottom: "0.45rem" }}>
+                        <div className="mp-chips vd-chips-tight">
                             <span className="mp-badge mp-badge-gold">{vendor.category}</span>
                             <span className={`mp-badge ${statusMeta.badgeClass}`}>
                                 {tr(statusMeta.label)}
                             </span>
                         </div>
-                        <h2 className="mp-card-title" style={{ fontSize: "1.38rem" }}>{vendor.name}</h2>
-                        <div className="mp-card-meta" style={{ marginTop: "0.3rem" }}>
+                        <h2 className="mp-card-title vd-title-md">{vendor.name}</h2>
+                        <div className="mp-card-meta vd-meta-tight">
                             <span><i className="fas fa-map-marker-alt" aria-hidden="true"></i> {vendor.city}</span>
                             <span><i className="fas fa-award" aria-hidden="true"></i> {vendor.experienceYears} {tr("yrs exp")}</span>
                             <span><i className="fas fa-compass" aria-hidden="true"></i> {vendor.serviceArea || tr("Not set")}</span>
@@ -620,10 +621,10 @@ export default function VendorDashboard() {
                 </div>
 
                 {/* Approval Status Banner */}
-                <div className={`mp-alert ${statusMeta.alertClass}`} style={{ marginBottom: "1.5rem" }}>
+                <div className={`mp-alert ${statusMeta.alertClass} vd-alert-spaced`}>
                     <i className={statusMeta.icon} aria-hidden="true"></i>
                     <div>
-                        <strong style={{ display: "block", marginBottom: "0.18rem" }}>
+                        <strong className="vd-alert-heading">
                             {tr(statusMeta.label)}
                         </strong>
                         <span>{tr(statusMeta.message)}</span>
@@ -642,7 +643,7 @@ export default function VendorDashboard() {
                 </section>
 
                 {/* Tab Navigation */}
-                <div className="mp-tabs" role="tablist" aria-label={tr("Vendor Dashboard Sections")} style={{ marginBottom: "1.5rem" }}>
+                <div className="mp-tabs vd-tabs-spaced" role="tablist" aria-label={tr("Vendor Dashboard Sections")}>
                     {tabs.map((tab) => {
                         const isActive = activeTab === tab.key;
                         return (
@@ -663,8 +664,8 @@ export default function VendorDashboard() {
                 {/* Tab 1: Bookings */}
                 {activeTab === "bookings" && (
                     <section className="mp-card mp-card-lg">
-                        <div className="mp-card-head" style={{ flexWrap: "wrap", alignItems: "center" }}>
-                            <h3 className="mp-card-title" style={{ fontSize: "1.22rem" }}>{tr("Assigned Bookings")}</h3>
+                        <div className="mp-card-head vd-card-head">
+                            <h3 className="mp-card-title vd-title-sm">{tr("Assigned Bookings")}</h3>
                             <div className="mp-chips">
                                 {[
                                     ["all", "All"],
@@ -701,16 +702,16 @@ export default function VendorDashboard() {
                                 <p>{tr("No bookings in this view yet. Approved partners automatically see new assigned requests here.")}</p>
                             </div>
                         ) : (
-                            <div style={{ display: "grid", gap: "1rem" }}>
+                            <div className="vd-stack">
                                 {filteredBookings.map((b) => {
                                     const canAccept = b.status === "new";
                                     const canReject = b.status === "new" || b.status === "confirmed";
                                     const isBusy = actionBookingId === b.id;
                                     return (
                                         <article key={b.id} className="mp-summary">
-                                            <div className="mp-card-head" style={{ flexWrap: "wrap" }}>
+                                            <div className="mp-card-head vd-card-head">
                                                 <div>
-                                                    <div className="mp-chips" style={{ marginBottom: "0.35rem" }}>
+                                                    <div className="mp-chips vd-chips-xs">
                                                         <span className="mp-badge mp-badge-accent">{b.bookingKind}</span>
                                                         <span className="mp-badge mp-badge-gold">{b.trackingStage || b.status}</span>
                                                         <span className="mp-badge mp-badge-muted">{b.paymentStatus}</span>
@@ -791,7 +792,7 @@ export default function VendorDashboard() {
                 {activeTab === "profile" && (
                     <section className="mp-card mp-card-lg">
                         <div>
-                            <h3 className="mp-card-title" style={{ fontSize: "1.22rem", marginBottom: "0.25rem" }}>
+                            <h3 className="mp-card-title vd-title-sm vd-title-tight">
                                 {tr("Update Profile & Service Area")}
                             </h3>
                             <p className="mp-hint">
@@ -894,7 +895,7 @@ export default function VendorDashboard() {
                                 <span>{tr("KYC Doc")}</span>
                                 <span>
                                     {vendor.kycDocUrl ? (
-                                        <a href={vendor.kycDocUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold)" }}>
+                                        <a href={vendor.kycDocUrl} target="_blank" rel="noopener noreferrer" className="vd-link-gold">
                                             {tr("View Submitted Document")}
                                         </a>
                                     ) : (
@@ -917,16 +918,16 @@ export default function VendorDashboard() {
                 {/* Tab 3: Earnings & Payouts */}
                 {activeTab === "earnings" && (
                     <section className="mp-card mp-card-lg">
-                        <h3 className="mp-card-title" style={{ fontSize: "1.22rem" }}>{tr("Earnings & Payout Summary")}</h3>
+                        <h3 className="mp-card-title vd-title-sm">{tr("Earnings & Payout Summary")}</h3>
 
-                        <div className="mp-kpi-grid" style={{ marginBottom: "0.75rem" }}>
+                        <div className="mp-kpi-grid vd-kpi-spaced">
                             <div className="mp-kpi">
                                 <span className="mp-kpi-label">{tr("Gross Revenue")}</span>
                                 <strong className="mp-kpi-value">{formatInr(safePayouts.grossPaise, lang)}</strong>
                             </div>
                             <div className="mp-kpi">
                                 <span className="mp-kpi-label">{tr("Platform Commission")} ({safePayouts.commissionPercent}%)</span>
-                                <strong className="mp-kpi-value" style={{ color: "var(--danger)" }}>{formatInr(safePayouts.commissionPaise, lang)}</strong>
+                                <strong className="mp-kpi-value vd-kpi-danger">{formatInr(safePayouts.commissionPaise, lang)}</strong>
                             </div>
                             <div className="mp-kpi">
                                 <span className="mp-kpi-label">{tr("Net Payable")}</span>
@@ -934,7 +935,7 @@ export default function VendorDashboard() {
                             </div>
                             <div className="mp-kpi">
                                 <span className="mp-kpi-label">{tr("Settled / Pending")}</span>
-                                <strong className="mp-kpi-value" style={{ color: "var(--success)" }}>{formatInr(safePayouts.settledPaise, lang)}</strong>
+                                <strong className="mp-kpi-value vd-kpi-success">{formatInr(safePayouts.settledPaise, lang)}</strong>
                                 <span className="mp-kpi-sub">{tr("Pending")}: {formatInr(safePayouts.pendingPaise, lang)}</span>
                             </div>
                         </div>
@@ -967,7 +968,7 @@ export default function VendorDashboard() {
                                                 <td>{row.date || "—"}</td>
                                                 <td>{formatInr(row.grossPaise, lang)}</td>
                                                 <td>{formatInr(row.commissionPaise, lang)}</td>
-                                                <td style={{ color: "var(--gold)", fontWeight: 700 }}>
+                                                <td className="vd-cell-gold">
                                                     {formatInr(row.netPayablePaise, lang)}
                                                 </td>
                                                 <td>
@@ -994,7 +995,7 @@ export default function VendorDashboard() {
                 {activeTab === "support" && (
                     <section className="mp-card mp-card-lg">
                         <div>
-                            <h3 className="mp-card-title" style={{ fontSize: "1.22rem", marginBottom: "0.25rem" }}>
+                            <h3 className="mp-card-title vd-title-sm vd-title-tight">
                                 {tr("Help & Complaints")}
                             </h3>
                             <p className="mp-hint">
@@ -1027,7 +1028,7 @@ export default function VendorDashboard() {
                                     <div>
                                         <span>{ticketResult.text}</span>
                                         {ticketResult.refId && (
-                                            <div className="mp-hint" style={{ marginTop: "0.25rem", color: "var(--gold)" }}>
+                                            <div className="mp-hint vd-hint-gold">
                                                 {tr("Ticket Ref")}: <code>{ticketResult.refId}</code>
                                             </div>
                                         )}

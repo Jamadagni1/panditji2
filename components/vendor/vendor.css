@@ -1,0 +1,41 @@
+
+
+/* Vendor dashboard layout helpers (replace inline styles; marketplace.css classes stay as-is) */
+.vd-card-center { text-align: center; align-items: center; max-width: 620px; margin: 0 auto; }
+.vd-card-row { margin-bottom: 1.25rem; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.vd-title-sm { font-size: 1.22rem; }
+.vd-title-md { font-size: 1.38rem; }
+.vd-title-lg { font-size: 1.45rem; }
+.vd-title-tight { margin-bottom: 0.25rem; }
+.vd-actions-center { justify-content: center; }
+.vd-alert-row { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.vd-alert-spaced { margin-bottom: 1.5rem; }
+.vd-alert-heading { display: block; margin-bottom: 0.18rem; }
+.vd-inline-row { display: flex; gap: 0.6rem; align-items: center; }
+.vd-empty { max-width: 640px; margin: 0 auto; }
+.vd-chips-tight { margin-bottom: 0.45rem; }
+.vd-chips-xs { margin-bottom: 0.35rem; }
+.vd-meta-tight { margin-top: 0.3rem; }
+.vd-tabs-spaced { margin-bottom: 1.5rem; }
+.vd-card-head { flex-wrap: wrap; align-items: center; }
+.vd-stack { display: grid; gap: 1rem; }
+.vd-link-gold { color: var(--gold); }
+.vd-kpi-spaced { margin-bottom: 0.75rem; }
+.vd-kpi-danger { color: var(--danger); }
+.vd-kpi-success { color: var(--success); }
+.vd-cell-gold { color: var(--gold); font-weight: 700; }
+.vd-hint-gold { margin-top: 0.25rem; color: var(--gold); }
+
+.vd-section-spaced { margin-bottom: 2rem; }
+.vd-text-center { text-align: center; }
+.vr-success-icon { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; background: var(--success-soft); border: 1px solid var(--success); color: var(--success); font-size: 1.6rem; }
+.vr-badge-mb { margin-bottom: 0.75rem; }
+.vr-title-mb { margin-bottom: 0.5rem; }
+.vr-title-tight { margin-bottom: 0.25rem; }
+.vr-centered-desc { max-width: 620px; margin: 0 auto; }
+.vr-summary { max-width: 640px; width: 100%; margin: 0.75rem auto; }
+.vr-code { color: var(--gold); font-weight: 700; word-break: break-all; }
+.vr-icon-gap { margin-inline-end: 0.45rem; }
+.vr-hint-mb { margin-bottom: 0.75rem; }
+.vr-check-card { flex-direction: row; align-items: center; gap: 0.85rem; }
+.vr-check-label { font-size: 0.92rem; line-height: 1.4; }

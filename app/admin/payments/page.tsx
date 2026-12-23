@@ -236,31 +236,23 @@ export default async function AdminPaymentsPage() {
 
     return (
         <Shell email={email} active="payments" title="Payments & Commission Settlements">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-                <p className="muted" style={{ margin: 0 }}>
+            <div className="pay-toolbar">
+                <p className="muted pay-flush">
                     Consolidated booking &amp; order revenue, platform commission calculations, vendor payables, and settlement exports.
                 </p>
                 <a
                     href="/api/admin/payments-csv"
-                    style={{
-                        background: "var(--primary, #C2410C)",
-                        color: "#FFFFFF",
-                        textDecoration: "none",
-                        borderRadius: 8,
-                        padding: "9px 16px",
-                        fontWeight: 600,
-                        whiteSpace: "nowrap"
-                    }}
+                    className="pay-csv-btn"
                 >
                     Download CSV Report
                 </a>
             </div>
 
             {warnings.map((w) => (
-                <p key={w} className="muted" style={{ margin: "4px 0" }}>Note: {w}</p>
+                <p key={w} className="muted pay-note">Note: {w}</p>
             ))}
 
-            <div className="grid" style={{ margin: "16px 0 22px" }}>
+            <div className="grid pay-grid">
                 <div className="card stat">
                     <b>{formatINR(bookingsRevenuePaise)}</b>
                     <span>Bookings Revenue</span>
@@ -293,97 +285,97 @@ export default async function AdminPaymentsPage() {
                 </div>
             </div>
 
-            <section className="card" style={{ overflowX: "auto", marginBottom: 16 }}>
-                <div className="top" style={{ marginBottom: 10, alignItems: "center" }}>
+            <section className="card pay-card">
+                <div className="top pay-top">
                     <strong>Commission Rates by Category</strong>
                     <Link href="/admin/commission-rules">Edit rates →</Link>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+                <table className="pay-table">
                     <thead>
-                        <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border, #E8D9C5)", color: "var(--muted, #6B5A50)" }}>
-                            <th style={{ padding: "8px 10px" }}>Category</th>
-                            <th style={{ padding: "8px 10px" }}>Commission %</th>
+                        <tr className="pay-head-row">
+                            <th>Category</th>
+                            <th>Commission %</th>
                         </tr>
                     </thead>
                     <tbody>
                         {rateEntries.map(([cat, pct]) => (
-                            <tr key={cat} style={{ borderBottom: "1px solid var(--border, #E8D9C5)" }}>
-                                <td style={{ padding: "8px 10px" }}>{cat}</td>
-                                <td style={{ padding: "8px 10px" }}>{pct}%</td>
+                            <tr key={cat} className="pay-row">
+                                <td>{cat}</td>
+                                <td>{pct}%</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </section>
 
-            <section className="card" style={{ overflowX: "auto", marginBottom: 16 }}>
-                <strong style={{ display: "block", marginBottom: 10 }}>Settlement Summary by Category</strong>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+            <section className="card pay-card">
+                <strong className="pay-strong">Settlement Summary by Category</strong>
+                <table className="pay-table">
                     <thead>
-                        <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border, #E8D9C5)", color: "var(--muted, #6B5A50)" }}>
-                            <th style={{ padding: "8px 10px" }}>Category</th>
-                            <th style={{ padding: "8px 10px" }}>Count</th>
-                            <th style={{ padding: "8px 10px" }}>Gross</th>
-                            <th style={{ padding: "8px 10px" }}>Comm %</th>
-                            <th style={{ padding: "8px 10px" }}>Commission</th>
-                            <th style={{ padding: "8px 10px" }}>Vendor Payable</th>
-                            <th style={{ padding: "8px 10px" }}>Refunds</th>
+                        <tr className="pay-head-row">
+                            <th>Category</th>
+                            <th>Count</th>
+                            <th>Gross</th>
+                            <th>Comm %</th>
+                            <th>Commission</th>
+                            <th>Vendor Payable</th>
+                            <th>Refunds</th>
                         </tr>
                     </thead>
                     <tbody>
                         {settlementRows.map((row) => (
-                            <tr key={row.category} style={{ borderBottom: "1px solid var(--border, #E8D9C5)" }}>
-                                <td style={{ padding: "8px 10px" }}>{row.category}</td>
-                                <td style={{ padding: "8px 10px" }}>{row.count}</td>
-                                <td style={{ padding: "8px 10px" }}>{formatINR(row.grossPaise)}</td>
-                                <td style={{ padding: "8px 10px" }}>{row.ratePct}%</td>
-                                <td style={{ padding: "8px 10px" }}>{formatINR(row.commissionPaise)}</td>
-                                <td style={{ padding: "8px 10px" }}>{formatINR(row.vendorPayablePaise)}</td>
-                                <td style={{ padding: "8px 10px" }}>{formatINR(row.refundPaise)}</td>
+                            <tr key={row.category} className="pay-row">
+                                <td>{row.category}</td>
+                                <td>{row.count}</td>
+                                <td>{formatINR(row.grossPaise)}</td>
+                                <td>{row.ratePct}%</td>
+                                <td>{formatINR(row.commissionPaise)}</td>
+                                <td>{formatINR(row.vendorPayablePaise)}</td>
+                                <td>{formatINR(row.refundPaise)}</td>
                             </tr>
                         ))}
                         {!settlementRows.length && (
                             <tr>
-                                <td colSpan={7} className="muted" style={{ padding: "12px 10px" }}>No bookings or orders recorded yet.</td>
+                                <td colSpan={7} className="muted pay-empty-cell">No bookings or orders recorded yet.</td>
                             </tr>
                         )}
                     </tbody>
                 </table>
             </section>
 
-            <section className="card" style={{ overflowX: "auto" }}>
-                <strong style={{ display: "block", marginBottom: 10 }}>Recent Ledger ({Math.min(ledger.length, 100)} of {ledger.length})</strong>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <section className="card pay-card-scroll">
+                <strong className="pay-strong">Recent Ledger ({Math.min(ledger.length, 100)} of {ledger.length})</strong>
+                <table className="pay-table pay-table--compact">
                     <thead>
-                        <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border, #E8D9C5)", color: "var(--muted, #6B5A50)" }}>
-                            <th style={{ padding: "8px" }}>Source</th>
-                            <th style={{ padding: "8px" }}>Customer</th>
-                            <th style={{ padding: "8px" }}>Category</th>
-                            <th style={{ padding: "8px" }}>Item / Puja</th>
-                            <th style={{ padding: "8px" }}>Amount</th>
-                            <th style={{ padding: "8px" }}>Comm</th>
-                            <th style={{ padding: "8px" }}>Payable</th>
-                            <th style={{ padding: "8px" }}>Payment</th>
-                            <th style={{ padding: "8px" }}>Date</th>
+                        <tr className="pay-head-row">
+                            <th>Source</th>
+                            <th>Customer</th>
+                            <th>Category</th>
+                            <th>Item / Puja</th>
+                            <th>Amount</th>
+                            <th>Comm</th>
+                            <th>Payable</th>
+                            <th>Payment</th>
+                            <th>Date</th>
                         </tr>
                     </thead>
                     <tbody>
                         {ledger.slice(0, 100).map((r) => (
-                            <tr key={`${r.source}-${r.id}`} style={{ borderBottom: "1px solid var(--border, #E8D9C5)" }}>
-                                <td style={{ padding: "8px" }}>{r.source}</td>
-                                <td style={{ padding: "8px" }}>{r.customer}</td>
-                                <td style={{ padding: "8px" }}>{r.category}</td>
-                                <td style={{ padding: "8px" }}>{r.item}</td>
-                                <td style={{ padding: "8px" }}>{formatINR(r.amountPaise)}</td>
-                                <td style={{ padding: "8px" }}>{formatINR(r.commissionPaise)} ({r.ratePct}%)</td>
-                                <td style={{ padding: "8px" }}>{formatINR(r.vendorPayablePaise)}</td>
-                                <td style={{ padding: "8px" }}><span className={`tag ${r.paymentStatus === "paid" ? "confirmed" : r.paymentStatus === "refunded" ? "cancelled" : "new"}`}>{r.paymentStatus}</span></td>
-                                <td style={{ padding: "8px" }}>{new Date(r.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
+                            <tr key={`${r.source}-${r.id}`} className="pay-row">
+                                <td>{r.source}</td>
+                                <td>{r.customer}</td>
+                                <td>{r.category}</td>
+                                <td>{r.item}</td>
+                                <td>{formatINR(r.amountPaise)}</td>
+                                <td>{formatINR(r.commissionPaise)} ({r.ratePct}%)</td>
+                                <td>{formatINR(r.vendorPayablePaise)}</td>
+                                <td><span className={`tag ${r.paymentStatus === "paid" ? "confirmed" : r.paymentStatus === "refunded" ? "cancelled" : "new"}`}>{r.paymentStatus}</span></td>
+                                <td>{new Date(r.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
                             </tr>
                         ))}
                         {!ledger.length && (
                             <tr>
-                                <td colSpan={9} className="muted" style={{ padding: "12px 8px" }}>No transactions yet.</td>
+                                <td colSpan={9} className="muted pay-empty-cell pay-empty-cell--compact">No transactions yet.</td>
                             </tr>
                         )}
                     </tbody>

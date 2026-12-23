@@ -6,6 +6,7 @@ import { useLang } from "@/lib/lang";
 import { useSiteConfig } from "@/lib/site-config";
 import { VENDOR_CATEGORIES } from "@/lib/marketplace-data";
 import { PANDIT_CITIES, PREFERRED_LANGUAGES } from "@/lib/pandit-booking-data";
+import "./vendor.css";
 
 const VERIFICATION_CHECKLIST = [
     { icon: "fas fa-id-card", label: "Identity Documents (Aadhaar / PAN / Org ID)" },
@@ -234,10 +235,10 @@ export default function VendorRegisterPage() {
                     </header>
 
                     {/* Mandatory Verification Notice */}
-                    <section className="mp-alert mp-alert-warning" style={{ marginBottom: "1.5rem" }}>
+                    <section className="mp-alert mp-alert-warning vd-alert-spaced">
                         <i className="fas fa-shield-alt" aria-hidden="true"></i>
                         <div>
-                            <strong style={{ display: "block", marginBottom: "0.2rem" }}>
+                            <strong className="vd-alert-heading">
                                 {tr("Admin Approval Required Before Listing")}
                             </strong>
                             <span>{tr("Har service provider ko Admin Approval ke baad hi website par live kiya jayega.")}</span>
@@ -245,43 +246,30 @@ export default function VendorRegisterPage() {
                     </section>
 
                     {submitted ? (
-                        <section className="mp-card mp-card-lg mp-card-featured" style={{ marginBottom: "2rem" }}>
-                            <div style={{ textAlign: "center" }}>
-                                <div
-                                    style={{
-                                        width: 64,
-                                        height: 64,
-                                        borderRadius: "50%",
-                                        margin: "0 auto 1rem",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        background: "var(--success-soft)",
-                                        border: "1px solid var(--success)",
-                                        color: "var(--success)",
-                                        fontSize: "1.6rem"
-                                    }}
+                        <section className="mp-card mp-card-lg mp-card-featured vd-section-spaced">
+                            <div className="vd-text-center">
+                                <div className="vr-success-icon"
                                 >
                                     <i className="fas fa-check" aria-hidden="true"></i>
                                 </div>
-                                <span className="mp-badge mp-badge-warning" style={{ marginBottom: "0.75rem" }}>
+                                <span className="mp-badge mp-badge-warning vr-badge-mb">
                                     {tr("Pending Admin Approval")}
                                 </span>
-                                <h2 className="mp-section-title" style={{ marginBottom: "0.5rem" }}>
+                                <h2 className="mp-section-title vr-title-mb">
                                     {tr("Vendor Registration Submitted!")}
                                 </h2>
-                                <p className="mp-card-desc" style={{ maxWidth: 620, margin: "0 auto" }}>
+                                <p className="mp-card-desc vr-centered-desc">
                                     {tr(
                                         "Thank you for applying to partner with Panditji Seva. Our team will verify your documents, experience, and service area before activating your profile."
                                     )}
                                 </p>
                             </div>
 
-                            <div className="mp-summary" style={{ maxWidth: 640, width: "100%", margin: "0.75rem auto" }}>
+                            <div className="mp-summary vr-summary">
                                 <h3 className="mp-summary-title">{tr("Application Summary")}</h3>
                                 <div className="mp-summary-row">
                                     <span>{tr("Reference ID")}</span>
-                                    <code style={{ color: "var(--gold)", fontWeight: 700, wordBreak: "break-all" }}>
+                                    <code className="vr-code">
                                         {submitted.id}
                                     </code>
                                 </div>
@@ -307,7 +295,7 @@ export default function VendorRegisterPage() {
                                 </div>
                             </div>
 
-                            <div className="mp-inline-actions" style={{ justifyContent: "center" }}>
+                            <div className="mp-inline-actions vd-actions-center">
                                 <Link href="/vendor/dashboard" className="mp-btn">
                                     <i className="fas fa-columns" aria-hidden="true"></i>{" "}
                                     {tr("Go to Vendor Dashboard")}
@@ -335,8 +323,8 @@ export default function VendorRegisterPage() {
                     ) : (
                         <>
                             {loggedInUser === null && (
-                                <div className="mp-alert mp-alert-info" style={{ marginBottom: "1.5rem", justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>
-                                    <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                                <div className="mp-alert mp-alert-info vd-alert-row vd-alert-spaced">
+                                    <div className="vd-inline-row">
                                         <i className="fas fa-info-circle" aria-hidden="true"></i>
                                         <span>{tr("Tip: Log in first so your application links directly to your Vendor Dashboard.")}</span>
                                     </div>
@@ -348,9 +336,9 @@ export default function VendorRegisterPage() {
                             )}
 
                             {/* Registration Form */}
-                            <section className="mp-card mp-card-lg" style={{ marginBottom: "2rem" }}>
+                            <section className="mp-card mp-card-lg vd-section-spaced">
                                 <div>
-                                    <h2 className="mp-section-title" style={{ marginBottom: "0.25rem" }}>
+                                    <h2 className="mp-section-title vr-title-tight">
                                         {tr("Partner Application Form")}
                                     </h2>
                                     <p className="mp-hint">
@@ -566,10 +554,10 @@ export default function VendorRegisterPage() {
                                     {/* Bank details section */}
                                     <div className="mp-summary">
                                         <h3 className="mp-summary-title">
-                                            <i className="fas fa-university" aria-hidden="true" style={{ marginRight: "0.45rem" }}></i>
+                                            <i className="fas fa-university vr-icon-gap" aria-hidden="true"></i>
                                             {tr("Bank / Payout Details (Optional)")}
                                         </h3>
-                                        <p className="mp-hint" style={{ marginBottom: "0.75rem" }}>
+                                        <p className="mp-hint vr-hint-mb">
                                             {tr(
                                                 "For security, only enter account holder name, IFSC, and the last 4 digits here. Full bank verification happens offline prior to payout settlement."
                                             )}
@@ -642,11 +630,11 @@ export default function VendorRegisterPage() {
                         </div>
                         <div className="mp-grid mp-grid-3">
                             {VERIFICATION_CHECKLIST.map((item) => (
-                                <div key={item.label} className="mp-card" style={{ flexDirection: "row", alignItems: "center", gap: "0.85rem" }}>
+                                <div key={item.label} className="mp-card vr-check-card">
                                     <span className="mp-card-icon">
                                         <i className={item.icon} aria-hidden="true"></i>
                                     </span>
-                                    <span style={{ fontSize: "0.92rem", lineHeight: 1.4 }}>{tr(item.label)}</span>
+                                    <span className="vr-check-label">{tr(item.label)}</span>
                                 </div>
                             ))}
                         </div>
@@ -654,7 +642,7 @@ export default function VendorRegisterPage() {
 
                     {/* Vendor Workflow Stepper */}
                     <section className="mp-card mp-card-lg">
-                        <h2 className="mp-section-title" style={{ marginBottom: "0.25rem" }}>
+                        <h2 className="mp-section-title vr-title-tight">
                             {tr("Vendor Workflow")}
                         </h2>
                         <ol className="mp-stepper">
@@ -666,7 +654,7 @@ export default function VendorRegisterPage() {
                             ))}
                         </ol>
                         <p className="mp-hint">
-                            <Link href="/vendor/dashboard" style={{ color: "var(--gold)" }}>
+                            <Link href="/vendor/dashboard" className="vd-link-gold">
                                 {tr("Existing partners: access your Vendor Dashboard")}
                             </Link>
                         </p>

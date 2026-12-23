@@ -1,0 +1,31 @@
+
+
+/* Approved pandit listing cards (replace inline styles) */
+.apl-section { max-width: var(--container); margin: 2.5rem auto; padding: 0 1.25rem; width: 100%; }
+.apl-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem; margin-bottom: 1.2rem; }
+.apl-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.75rem; border-radius: var(--radius-pill); background: var(--success-soft); border: 1px solid rgba(21, 128, 61, 0.32); color: var(--success); font-size: 0.74rem; font-weight: 700; margin-bottom: 0.45rem; }
+.apl-title { font-family: var(--font-serif); font-size: clamp(1.3rem, 2.8vw, 1.7rem); font-weight: 700; color: var(--text); margin: 0; }
+.apl-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin: 0.25rem 0 0; }
+.apl-count { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.85rem; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--border); color: var(--maroon); font-size: 0.82rem; font-weight: 700; }
+.apl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.apl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; box-shadow: var(--shadow-xs); }
+.apl-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; }
+.apl-kind-badge { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.24rem 0.65rem; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--maroon); font-size: 0.73rem; font-weight: 700; }
+.apl-duration { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--muted); }
+.apl-card-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; color: var(--text); margin: 0; }
+.apl-card-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.85rem; font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.35rem; }
+.apl-card-desc { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+.apl-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.apl-tag { font-size: 0.73rem; padding: 0.22rem 0.58rem; border-radius: var(--radius-pill); background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-secondary); }
+.apl-tag--success { background: var(--success-soft); border-color: rgba(21, 128, 61, 0.32); color: var(--success); }
+.apl-tag--gold { background: var(--gold-soft); border-color: rgba(183, 121, 31, 0.35); color: var(--gold); }
+.apl-icon { margin-inline-end: 0.3rem; }
+.apl-icon-gold { color: var(--gold); }
+.apl-icon-success { color: var(--success); }
+.apl-notes { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; font-size: 0.78rem; color: var(--text-secondary); display: grid; gap: 0.35rem; }
+.apl-text-success { color: var(--success); }
+.apl-text-danger { color: var(--danger); }
+.apl-footer { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.apl-price-label { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.apl-price { font-family: var(--font-serif); font-size: 1.25rem; color: var(--maroon); font-weight: 700; }
+.apl-book-btn { display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.62rem 1.05rem; border-radius: var(--radius-sm); border: none; background: var(--primary); color: var(--surface); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
