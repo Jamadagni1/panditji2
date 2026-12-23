@@ -154,7 +154,7 @@ export default function PanditAuthPage({ loggedInUser, migrationMissing = false 
                         {WORKFLOW_STEPS.map((label, idx) => (
                             <li
                                 key={label}
-                                style={{ display: "flex", alignItems: "center", gap: "0.4rem", flex: 1, minWidth: 0 }}
+                                className="pp-stepper-item"
                             >
                                 <div className={`pp-step${idx === 0 ? " is-active" : ""}`}>
                                     <span className="pp-step-num">{idx + 1}</span>
@@ -179,7 +179,7 @@ export default function PanditAuthPage({ loggedInUser, migrationMissing = false 
                                         <i className="fas fa-user-plus" aria-hidden="true"></i>
                                         {tr("Complete Pandit Profile")}
                                     </h2>
-                                    <p className="pp-hint" style={{ marginTop: "0.25rem" }}>
+                                    <p className="pp-hint pp-hint--tight">
                                         {tr("Signed in as")} <strong>{loggedInUser.email}</strong>.{" "}
                                         {tr("Submit your Vedic profile to send it for Superadmin approval.")}
                                     </p>
@@ -360,6 +360,13 @@ export default function PanditAuthPage({ loggedInUser, migrationMissing = false 
                                 </button>
                             </div>
 
+                            {tab === "signup" && (
+                                <Link href="/pandit-register" className="pp-btn-primary pp-register-cta">
+                                    <i className="fas fa-file-pen" aria-hidden="true"></i>
+                                    {tr("Open the Full Registration Form")}
+                                </Link>
+                            )}
+
                             {activeError && (
                                 <div className="pp-alert is-error" role="alert">
                                     <i className="fas fa-circle-exclamation" aria-hidden="true"></i>
@@ -406,19 +413,12 @@ export default function PanditAuthPage({ loggedInUser, migrationMissing = false 
                                         ></i>
                                         {loginPending ? tr("Logging in...") : tr("Login to Pandit Dashboard")}
                                     </button>
-                                    <p className="pp-hint" style={{ textAlign: "center" }}>
+                                    <p className="pp-hint pp-hint--center">
                                         {tr("New Acharya?")}{" "}
                                         <button
                                             type="button"
                                             onClick={() => setTab("signup")}
-                                            style={{
-                                                background: "none",
-                                                border: "none",
-                                                color: "var(--primary)",
-                                                fontWeight: 700,
-                                                cursor: "pointer",
-                                                textDecoration: "underline"
-                                            }}
+                                            className="pp-link-btn"
                                         >
                                             {tr("Register your Pandit profile")}
                                         </button>

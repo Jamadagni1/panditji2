@@ -195,6 +195,7 @@ export default async function PanditApprovalsPage({ searchParams }: Props) {
                                     <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                                         <span className={`tag ${STATUS_TAG_CLASS[status] ?? ""}`}>{status}</span>
                                         <span className="tag">{p.active ? "Live" : "Hidden"}</span>
+                                        <Link href={`/admin/pandit-manage/${p.id}`}>Full details</Link>
                                     </span>
                                 </div>
 

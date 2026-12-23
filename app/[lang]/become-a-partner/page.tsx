@@ -19,7 +19,8 @@ const PARTNER_ROLES = [
         icon: "fas fa-praying-hands",
         title: "Pandit / Purohit",
         titleHi: "पंडित / पुरोहित",
-        desc: "Perform Griha Pravesh, Satyanarayan Katha, Rudrabhishek, Sanskar, and festive rituals across verified cities."
+        desc: "Perform Griha Pravesh, Satyanarayan Katha, Rudrabhishek, Sanskar, and festive rituals across verified cities.",
+        href: "/pandit-register"
     },
     {
         icon: "fas fa-star-and-crescent",
@@ -111,6 +112,12 @@ export default async function BecomeAPartnerPage({ params }: { params: Promise<{
                                     {isHi ? role.titleHi : role.title}
                                 </div>
                                 <p style={{ color: "var(--text-secondary)", lineHeight: 1.65 }}>{role.desc}</p>
+                                {role.href && (
+                                    <Link href={withLang(lang, role.href)} className="mp-btn-ghost" style={{ marginTop: 10 }}>
+                                        <i className="fas fa-user-plus" aria-hidden="true"></i>{" "}
+                                        {isHi ? "पंडित के रूप में पंजीकरण करें" : "Register as a Pandit"}
+                                    </Link>
+                                )}
                             </article>
                         ))}
                     </div>

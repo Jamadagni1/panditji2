@@ -466,12 +466,11 @@ export default function PanditDashboard({ initialPandit }: Props) {
                     </Link>
                 </li>
                 <li>
-                    <form action={panditLogout} style={{ display: "inline" }}>
+                    <form action={panditLogout} className="pp-logout-form">
                         <input type="hidden" name="lang" value={lang} />
                         <button
                             type="submit"
-                            className="nav-link"
-                            style={{ background: "none", border: "none", cursor: "pointer" }}
+                            className="nav-link pp-logout-btn"
                         >
                             <i className="fas fa-sign-out-alt" aria-hidden="true"></i> {tr("Logout")}
                         </button>
@@ -595,12 +594,12 @@ export default function PanditDashboard({ initialPandit }: Props) {
                             }
                             aria-hidden="true"
                         ></i>
-                        <span style={{ flex: 1 }}>{bannerMsg.text}</span>
+                        <span className="pp-banner-text">{bannerMsg.text}</span>
                         <button
                             type="button"
                             onClick={() => setBannerMsg(null)}
                             aria-label={tr("Dismiss")}
-                            style={{ background: "none", border: "none", color: "inherit", cursor: "pointer" }}
+                            className="pp-banner-dismiss"
                         >
                             <i className="fas fa-times" aria-hidden="true"></i>
                         </button>
@@ -700,7 +699,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                         <i className="fas fa-fire" aria-hidden="true"></i>
                                         {tr("My Service Listings")}
                                     </h2>
-                                    <p className="pp-hint" style={{ marginTop: "0.2rem" }}>
+                                    <p className="pp-hint pp-hint--tight">
                                         {tr(
                                             "Create Pandit Puja (home visit) or Online Temple Puja listings. Editing a listing sends it back for Superadmin review."
                                         )}
@@ -716,7 +715,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
 
                             {showListingForm && (
                                 <form className="pp-editor-box pp-form" onSubmit={handleSaveListing}>
-                                    <div className="pp-sec-head" style={{ marginBottom: 0 }}>
+                                    <div className="pp-sec-head pp-sec-head--flush">
                                         <h3>
                                             <i className={editingListingId ? "fas fa-pen" : "fas fa-plus-circle"} aria-hidden="true"></i>
                                             {editingListingId ? tr("Edit Service Listing") : tr("Create New Service Listing")}
@@ -882,7 +881,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                             <span>{tr("Prasad Delivery Available")}</span>
                                         </label>
                                         {listingForm.prasadAvailable && (
-                                            <div className="pp-field" style={{ maxWidth: "160px" }}>
+                                            <div className="pp-field pp-field--narrow">
                                                 <label htmlFor="ls-prasad-fee">{tr("Prasad Fee (₹)")}</label>
                                                 <input
                                                     id="ls-prasad-fee"
@@ -934,7 +933,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                         />
                                     </div>
 
-                                    <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+                                    <div className="pp-actions-row">
                                         <button type="submit" className="pp-btn-primary" disabled={savingListing}>
                                             <i
                                                 className={savingListing ? "fas fa-spinner fa-spin" : "fas fa-save"}
@@ -998,7 +997,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                                 {item.descr && <p className="pp-item-desc">{item.descr}</p>}
 
                                                 {item.approval_status === "rejected" && item.rejection_reason && (
-                                                    <div className="pp-alert is-error" style={{ marginBottom: 0 }}>
+                                                    <div className="pp-alert is-error pp-alert--flush">
                                                         <i className="fas fa-circle-info" aria-hidden="true"></i>
                                                         <span>
                                                             <strong>{tr("Rejection reason:")}</strong> {item.rejection_reason}
@@ -1071,7 +1070,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
 
                     {/* TAB 2: BOOKINGS */}
                     {tab === "bookings" && (
-                        <div style={{ display: "grid", gap: "2rem" }}>
+                        <div className="pp-stack-lg">
                             {/* Open Requests */}
                             <section>
                                 <div className="pp-sec-head">
@@ -1080,7 +1079,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                             <i className="fas fa-bolt" aria-hidden="true"></i>
                                             {tr("Open Requests")} ({openRequests.length})
                                         </h2>
-                                        <p className="pp-hint" style={{ marginTop: "0.2rem" }}>
+                                        <p className="pp-hint pp-hint--tight">
                                             {pandit.approval_status === "approved"
                                                 ? tr("Unassigned customer requests matching your city or online pujas. Accept to claim.")
                                                 : tr("Open requests become available once your Pandit profile is approved by Superadmin.")}
@@ -1110,7 +1109,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                                             : tr("Pandit Booking Request")}
                                                     </span>
                                                     {b.amount_paise != null && b.amount_paise > 0 && (
-                                                        <strong style={{ color: "var(--gold)" }}>
+                                                        <strong className="pp-gold">
                                                             {formatINR(b.amount_paise, locale)}
                                                         </strong>
                                                     )}
@@ -1202,7 +1201,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                                     <div className="pp-item-top">
                                                         <span className={`pp-pill ${pill.cls}`}>{tr(pill.label)}</span>
                                                         {b.amount_paise != null && b.amount_paise > 0 && (
-                                                            <strong style={{ color: "var(--gold)" }}>
+                                                            <strong className="pp-gold">
                                                                 {formatINR(b.amount_paise, locale)}
                                                             </strong>
                                                         )}
@@ -1217,7 +1216,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                                         {b.phone && (
                                                             <a
                                                                 href={`tel:${b.phone}`}
-                                                                style={{ color: "var(--gold)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+                                                                className="pp-gold-link"
                                                             >
                                                                 <i className="fas fa-phone" aria-hidden="true"></i>
                                                                 {b.phone}
@@ -1345,7 +1344,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                     {/* TAB 3: PROFILE & AVAILABILITY */}
                     {tab === "profile" && (
                         <form className="pp-form" onSubmit={handleSaveProfile}>
-                            <div className="pp-sec-head" style={{ marginBottom: 0 }}>
+                            <div className="pp-sec-head pp-sec-head--flush">
                                 <h2>
                                     <i className="fas fa-user-pen" aria-hidden="true"></i>
                                     {tr("Profile & Availability")}
@@ -1501,14 +1500,14 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                         <i className="fas fa-indian-rupee-sign" aria-hidden="true"></i>
                                         {tr("Earnings & Settlements")}
                                     </h2>
-                                    <p className="pp-hint" style={{ marginTop: "0.2rem" }}>
+                                    <p className="pp-hint pp-hint--tight">
                                         {tr("Platform commission is 15%. Payouts are settled to your saved UPI ID:")}{" "}
                                         <strong>{pandit.upi_id || tr("Not set yet")}</strong>
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="pp-kpi-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+                            <div className="pp-kpi-grid pp-kpi-grid--wide">
                                 <div className="pp-kpi">
                                     <div className="pp-kpi-label">{tr("Gross Completed")}</div>
                                     <div className="pp-kpi-val">{formatINR(stats.grossPaise, locale)}</div>
@@ -1555,7 +1554,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                                         <td>{b.devotee_name || b.full_name || "-"}</td>
                                                         <td>{formatINR(gross, locale)}</td>
                                                         <td>{formatINR(comm, locale)}</td>
-                                                        <td style={{ color: "var(--success)", fontWeight: 700 }}>
+                                                        <td className="pp-cell-success">
                                                             {formatINR(net, locale)}
                                                         </td>
                                                     </tr>

@@ -174,8 +174,7 @@ export default function PanditBookingPage() {
                     <div className="pb-hero-actions">
                         <button
                             type="button"
-                            className="book-btn"
-                            style={{ padding: "0.85rem 1.75rem", fontSize: "0.95rem" }}
+                            className="book-btn pb-hero-book"
                             onClick={() => scrollToElement("pandit-booking-form")}
                         >
                             <i className="fas fa-calendar-check" aria-hidden="true"></i> {tr("Book Now")}
@@ -187,6 +186,9 @@ export default function PanditBookingPage() {
                         >
                             <i className="fas fa-users" aria-hidden="true"></i> {tr("Browse Pandits")}
                         </button>
+                        <Link href="/pandit-register" className="pb-btn-ghost">
+                            <i className="fas fa-user-plus" aria-hidden="true"></i> {tr("Register as a Pandit")}
+                        </Link>
                     </div>
                 </header>
 
@@ -227,7 +229,7 @@ export default function PanditBookingPage() {
                                 ? tr("Loading...")
                                 : tr("{count} Pandits", { count: pandits.length })}
                             {!loading && source === "fallback" && !fetchError && (
-                                <span style={{ opacity: 0.75 }}>· {tr("Featured")}</span>
+                                <span className="pb-featured-note">· {tr("Featured")}</span>
                             )}
                         </span>
                     </div>
@@ -306,7 +308,7 @@ export default function PanditBookingPage() {
                     </div>
 
                     {fetchError && (
-                        <p className="pb-field-hint" style={{ marginBottom: "1rem" }}>
+                        <p className="pb-field-hint pb-fetch-hint">
                             <i className="fas fa-circle-info" aria-hidden="true"></i>{" "}
                             {tr("Showing featured Pandits while live directory is unavailable.")}
                         </p>
@@ -330,14 +332,13 @@ export default function PanditBookingPage() {
                             <p>
                                 {tr("No Pandits match the selected filters right now. You can reset filters or submit an auto-assign booking request below.")}
                             </p>
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", justifyContent: "center" }}>
+                            <div className="pb-empty-actions">
                                 <button type="button" className="pb-btn-ghost" onClick={handleResetFilters}>
                                     <i className="fas fa-rotate-left" aria-hidden="true"></i> {tr("Reset Filters")}
                                 </button>
                                 <button
                                     type="button"
-                                    className="book-btn"
-                                    style={{ padding: "0.7rem 1.35rem", fontSize: "0.9rem" }}
+                                    className="book-btn pb-empty-book"
                                     onClick={() => {
                                         setSelectedPandit(null);
                                         scrollToElement("pandit-booking-form");

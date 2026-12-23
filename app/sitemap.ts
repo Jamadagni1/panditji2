@@ -7,6 +7,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://panditjiseva.in")
 const CORE_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
     { path: "/", changeFrequency: "daily", priority: 1.0 },
     { path: "/pandit-booking", changeFrequency: "weekly", priority: 0.95 },
+    { path: "/pandit-register", changeFrequency: "monthly", priority: 0.8 },
     { path: "/online-puja", changeFrequency: "weekly", priority: 0.95 },
     { path: "/services", changeFrequency: "weekly", priority: 0.9 },
     { path: "/categories", changeFrequency: "weekly", priority: 0.85 },

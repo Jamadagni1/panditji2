@@ -6,6 +6,7 @@ const LINKS = [
     { href: "/admin", label: "Dashboard", key: "" },
     { href: "/admin/bookings", label: "Bookings", key: "bookings" },
     { href: "/admin/pandit-approvals", label: "Pandit Approvals", key: "pandit-approvals" },
+    { href: "/admin/pandit-manage", label: "All Pandits", key: "pandit-manage" },
     { href: "/admin/vendors", label: "Vendor KYC", key: "vendors" },
     { href: "/admin/payments", label: "Payments & CSV", key: "payments" },
     { href: "/admin/site", label: "Site info", key: "site" },

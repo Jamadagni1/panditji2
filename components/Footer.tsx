@@ -18,6 +18,7 @@ const CUSTOMER_PARTNER_LINKS: [string, string, string][] = [
     ["/track-booking", "more_track_booking", "बुकिंग ट्रैक करें"],
     ["/cart", "more_cart", "कार्ट"],
     ["/become-a-partner", "footer_become_partner", "पार्टनर बनें"],
+    ["/pandit-register", "footer_pandit_register", "पंडित पंजीकरण"],
     ["/vendor", "more_vendor", "वेंडर रजिस्ट्रेशन"]
 ];
 
