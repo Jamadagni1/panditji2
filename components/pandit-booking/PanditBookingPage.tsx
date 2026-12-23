@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "@/components/LocalLink";
 import Reveal from "@/components/Reveal";
 import SubNavbar from "@/components/SubNavbar";
@@ -101,6 +101,16 @@ export default function PanditBookingPage() {
         }
         scrollToElement("pandit-booking-form");
     };
+
+    // "Book Now" on a home page card links here with ?pandit=<id>.
+    const preselected = useRef(false);
+    useEffect(() => {
+        if (loading || preselected.current) return;
+        preselected.current = true;
+        const id = new URLSearchParams(window.location.search).get("pandit");
+        const match = id ? pandits.find((p) => p.id === id) : undefined;
+        if (match) handleSelectPandit(match);
+    }, [loading, pandits]);
 
     const handleSelectLiveListing = (listing: LivePanditListing) => {
         setSelectedListing(listing);

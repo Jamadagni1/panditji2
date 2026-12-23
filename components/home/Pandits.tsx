@@ -1,13 +1,37 @@
 "use client";
+import { useEffect, useState } from "react";
+import Link from "@/components/LocalLink";
+import type { PanditListItem } from "@/lib/pandit-booking-data";
 import { useLang } from "@/lib/lang";
 import { PANDITS } from "./data";
 import { useHomeContent } from "@/lib/site-config";
 import { useLocalized } from "./localize";
 
 export default function Pandits() {
-    const { t } = useLang();
+    const { t, tr } = useLang();
     const L = useLocalized();
     const { pandits } = useHomeContent();
+    const [live, setLive] = useState<PanditListItem[]>([]);
+
+    // Real, bookable pandits replace the placeholder cards once any exist.
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch("/api/pandits", { signal: controller.signal })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+                if (data?.source === "supabase") setLive(data.pandits.slice(0, 6));
+            })
+            .catch((error) => {
+                if (!controller.signal.aborted) console.error("home pandits load failed", error);
+            });
+        return () => controller.abort();
+    }, []);
+
+    const book = (href: string) => (
+        <Link href={href} className="puja-book-btn pandit-book-btn">
+            <i className="fas fa-calendar-check" aria-hidden="true"></i> {tr("Book Now")}
+        </Link>
+    );
 
     return (
         <section id="pandits" className="section">
@@ -17,7 +41,27 @@ export default function Pandits() {
                     <p className="section-subtitle" id="pandits_subtitle">{t("pandits_subtitle", "अनुभवी ब्राह्मण विद्वान")}</p>
                 </div>
                 <div className="pandits-grid">
-                    {pandits.map((p, i) => {
+                    {live.length > 0
+                        ? live.map((p) => (
+                              <div className="pandit-card" key={p.id}>
+                                  <div className="pandit-avatar">
+                                      {p.photoUrl ? (
+                                          <img src={p.photoUrl} alt={tr(p.name)} loading="lazy" />
+                                      ) : (
+                                          <i className={p.avatar || "fas fa-om"} aria-hidden="true"></i>
+                                      )}
+                                  </div>
+                                  <h3 className="p_name">{tr(p.name)}</h3>
+                                  {p.rating && (
+                                      <div className="rating">
+                                          <i className="fas fa-star" aria-hidden="true"></i> <span>{p.rating}</span>
+                                      </div>
+                                  )}
+                                  <p className="p_desc">{p.specialties.slice(0, 3).map((s) => tr(s)).join(", ")}</p>
+                                  {book(`/pandit-booking?pandit=${encodeURIComponent(p.id)}`)}
+                              </div>
+                          ))
+                        : pandits.map((p, i) => {
                         const builtIn = PANDITS[i]?.name === p.name && PANDITS[i]?.desc === p.desc; // edited rows are shown as typed
                         const ratingValue = p.rating ? parseFloat(p.rating) : NaN;
                         return (
@@ -39,6 +83,7 @@ export default function Pandits() {
                                 </div>
                             )}
                             <p className="p_desc">{builtIn ? L("p_descs", i, p.desc) : p.desc}</p>
+                            {book("/pandit-booking")}
                         </div>
                         );
                     })}
