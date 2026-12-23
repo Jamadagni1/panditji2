@@ -264,13 +264,13 @@ export default function CheckoutPage() {
                 </section>
 
                 {confirmation ? (
-                    <section className="mp-card mp-card-lg mp-card-featured" style={{ maxWidth: 760, margin: "0 auto" }}>
-                        <div style={{ textAlign: "center" }}>
-                            <i className="fas fa-check-circle" style={{ fontSize: "3rem", color: "var(--success)" }}></i>
-                            <h2 className="mp-section-title" style={{ marginTop: "0.75rem" }}>
+                    <section className="mp-card mp-card-lg mp-card-featured co-narrow">
+                        <div className="mp-text-center">
+                            <i className="fas fa-check-circle co-success-icon"></i>
+                            <h2 className="mp-section-title mp-mt-md">
                                 {tr("Order Request Received")}
                             </h2>
-                            <p className="mp-card-desc" style={{ maxWidth: 560, margin: "0.4rem auto 0" }}>
+                            <p className="mp-card-desc mp-narrow-text">
                                 {tr("Your order has been saved as an unpaid request. Please confirm payment and scheduling with our team on WhatsApp.")}
                             </p>
                         </div>
@@ -297,7 +297,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <div>
-                            <h3 className="mp-label" style={{ color: "var(--gold)", marginBottom: "0.35rem" }}>
+                            <h3 className="mp-label co-section-label">
                                 {tr("Customer Address")}
                             </h3>
                             <p className="mp-card-desc">
@@ -307,7 +307,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <div>
-                            <h3 className="mp-label" style={{ color: "var(--gold)", marginBottom: "0.35rem" }}>
+                            <h3 className="mp-label co-section-label">
                                 {tr("Ordered Items")}
                             </h3>
                             <div className="co-confirm-items">
@@ -318,7 +318,7 @@ export default function CheckoutPage() {
                                     </div>
                                 ))}
                                 {confirmation.discountPaise > 0 && (
-                                    <div className="mp-summary-row" style={{ color: "var(--success)" }}>
+                                    <div className="mp-summary-row mp-summary-row-success">
                                         <span>{tr("Discount")} ({confirmation.couponCode})</span>
                                         <strong>− {formatInr(confirmation.discountPaise, lang)}</strong>
                                     </div>
@@ -326,7 +326,7 @@ export default function CheckoutPage() {
                             </div>
                         </div>
 
-                        <div className="mp-inline-actions" style={{ justifyContent: "center", marginTop: "0.75rem" }}>
+                        <div className="mp-inline-actions mp-actions-center mp-mt-md">
                             <a
                                 href={buildWhatsAppHref(confirmation)}
                                 target="_blank"
@@ -352,7 +352,7 @@ export default function CheckoutPage() {
                         <i className="fas fa-user-lock"></i>
                         <h2 className="mp-section-title">{tr("Please log in to complete checkout")}</h2>
                         <p className="mp-card-desc">{copy.loginToBook}</p>
-                        <div className="mp-inline-actions" style={{ justifyContent: "center" }}>
+                        <div className="mp-inline-actions mp-actions-center">
                             <Link className="mp-btn" href="/login?next=%2Fcheckout">{copy.login}</Link>
                             <Link className="mp-btn-ghost" href="/login?tab=signup&next=%2Fcheckout">{copy.signup}</Link>
                         </div>
@@ -364,14 +364,14 @@ export default function CheckoutPage() {
                         <p className="mp-card-desc">
                             {tr("Add a puja service, event, pilgrimage package, or samagri item before checking out.")}
                         </p>
-                        <div className="mp-inline-actions" style={{ justifyContent: "center" }}>
+                        <div className="mp-inline-actions mp-actions-center">
                             <Link className="mp-btn" href="/services">{tr("Browse Services")}</Link>
                             <Link className="mp-btn-ghost" href="/samagri">{tr("Shop Samagri")}</Link>
                         </div>
                     </section>
                 ) : (
                     <form className="mp-split" onSubmit={handleSubmit}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem", minWidth: 0 }}>
+                        <div className="mp-stack">
                             <section className="mp-card mp-card-lg mp-form">
                                 <h2 className="mp-summary-title">1. {tr("Customer & Delivery Address")}</h2>
 
@@ -476,12 +476,11 @@ export default function CheckoutPage() {
                                                     value={m.key}
                                                     checked={selected}
                                                     onChange={() => setPaymentMethod(m.key)}
-                                                    style={{ accentColor: "var(--gold)", flexShrink: 0 }}
                                                 />
-                                                <i className={`fas ${m.icon}`} style={{ color: "var(--gold)" }}></i>
-                                                <div style={{ minWidth: 0 }}>
-                                                    <div style={{ fontWeight: 700, fontSize: "0.92rem" }}>{tr(m.label)}</div>
-                                                    <div style={{ fontWeight: 400, fontSize: "0.75rem", color: "var(--muted)" }}>{tr(m.desc)}</div>
+                                                <i className={`fas ${m.icon} co-method-icon`}></i>
+                                                <div className="co-method-body">
+                                                    <div className="co-method-label">{tr(m.label)}</div>
+                                                    <div className="co-method-desc">{tr(m.desc)}</div>
                                                 </div>
                                             </label>
                                         );
@@ -490,7 +489,7 @@ export default function CheckoutPage() {
                             </section>
                         </div>
 
-                        <aside style={{ minWidth: 0 }}>
+                        <aside className="mp-col">
                             <div className="mp-summary mp-summary-sticky">
                                 <h2 className="mp-summary-title">
                                     <i className="fas fa-receipt"></i> {tr("Booking & Order Summary")}
@@ -498,12 +497,12 @@ export default function CheckoutPage() {
 
                                 <div className="co-mini-items">
                                     {items.map((item) => (
-                                        <div key={`${item.kind}-${item.id}`} className="mp-summary-row" style={{ alignItems: "flex-start" }}>
+                                        <div key={`${item.kind}-${item.id}`} className="mp-summary-row co-mini-item">
                                             <div>
-                                                <div style={{ fontWeight: 600, color: "var(--text)" }}>{tr(item.name)}</div>
+                                                <div className="co-item-name">{tr(item.name)}</div>
                                                 <div className="mp-hint">{tr("Qty")}: {item.qty}</div>
                                             </div>
-                                            <strong style={{ color: "var(--gold)", whiteSpace: "nowrap" }}>
+                                            <strong>
                                                 {formatInr(item.pricePaise * item.qty, lang)}
                                             </strong>
                                         </div>
@@ -533,7 +532,7 @@ export default function CheckoutPage() {
                                     </div>
                                     {couponError && <p className="mp-error">{couponError}</p>}
                                     {appliedCoupon && (
-                                        <p className="mp-hint" style={{ color: "var(--success)" }}>
+                                        <p className="mp-hint mp-success-text">
                                             <i className="fas fa-tag"></i> {appliedCoupon.code}: {appliedCoupon.message}{" "}
                                             <button
                                                 type="button"
@@ -546,7 +545,7 @@ export default function CheckoutPage() {
                                     )}
                                 </div>
 
-                                <hr className="mp-divider" style={{ margin: "0.2rem 0" }} />
+                                <hr className="mp-divider mp-divider-tight" />
 
                                 <div className="mp-summary-row">
                                     <span>{tr("Subtotal")}</span>
@@ -563,7 +562,7 @@ export default function CheckoutPage() {
                                     </div>
                                 )}
                                 {discountPaise > 0 && (
-                                    <div className="mp-summary-row" style={{ color: "var(--success)" }}>
+                                    <div className="mp-summary-row mp-summary-row-success">
                                         <span>{tr("Discount")} ({appliedCoupon?.code})</span>
                                         <span>− {formatInr(discountPaise, lang)}</span>
                                     </div>
@@ -599,45 +598,6 @@ export default function CheckoutPage() {
                 )}
             </main>
 
-            <style>{`
-                .co-coupon-row {
-                    display: flex;
-                    gap: 0.5rem;
-                }
-                .co-mini-items,
-                .co-confirm-items {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.55rem;
-                }
-                .co-mini-items {
-                    padding-bottom: 0.75rem;
-                    border-bottom: 1px solid var(--border);
-                }
-                .co-clear-coupon {
-                    background: transparent;
-                    border: none;
-                    color: var(--gold);
-                    text-decoration: underline;
-                    cursor: pointer;
-                    font-size: 0.8rem;
-                }
-                .co-confirm-meta {
-                    padding: 1rem;
-                    border-radius: 14px;
-                    background: var(--bg-subtle);
-                    border: 1px solid var(--border);
-                }
-                .co-confirm-meta > div {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.25rem;
-                }
-                .co-mono {
-                    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                    word-break: break-all;
-                }
-            `}</style>
         </div>
     );
 }

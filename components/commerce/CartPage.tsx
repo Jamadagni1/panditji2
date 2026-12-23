@@ -143,10 +143,10 @@ export default function CartPage() {
                     <section className="mp-empty">
                         <i className="fas fa-shopping-basket"></i>
                         <h2 className="mp-section-title">{tr("Your cart is empty")}</h2>
-                        <p className="mp-card-desc" style={{ maxWidth: 520 }}>
+                        <p className="mp-card-desc mp-empty-text">
                             {tr("Explore verified pandits, online temple pujas, astrology services, katha events, and authentic puja samagri.")}
                         </p>
-                        <div className="mp-inline-actions" style={{ justifyContent: "center" }}>
+                        <div className="mp-inline-actions mp-actions-center">
                             <Link href="/services" className="mp-btn">
                                 <i className="fas fa-pray"></i> {tr("Browse Services")}
                             </Link>
@@ -157,7 +157,7 @@ export default function CartPage() {
                     </section>
                 ) : (
                     <div className="mp-split">
-                        <section aria-label={tr("Cart items")} style={{ minWidth: 0 }}>
+                        <section aria-label={tr("Cart items")} className="mp-col">
                             <div className="mp-section-head">
                                 <h2 className="mp-section-title">
                                     {tr("Selected Services & Products")} ({itemCount})
@@ -177,9 +177,9 @@ export default function CartPage() {
                                                 <span className="mp-badge mp-badge-gold">
                                                     <i className={`fas ${meta.icon}`}></i> {tr(meta.label)}
                                                 </span>
-                                                <h3 className="mp-card-title" style={{ marginTop: "0.45rem" }}>
+                                                <h3 className="mp-card-title mp-mt-sm">
                                                     {item.href ? (
-                                                        <Link href={item.href} style={{ color: "inherit", textDecoration: "none" }}>
+                                                        <Link href={item.href} className="cm-item-link">
                                                             {tr(item.name)}
                                                         </Link>
                                                     ) : (
@@ -228,7 +228,7 @@ export default function CartPage() {
                                 })}
                             </div>
 
-                            <div className="mp-inline-actions" style={{ marginTop: "1.25rem" }}>
+                            <div className="mp-inline-actions mp-mt-lg">
                                 <Link href="/services" className="mp-btn-ghost">
                                     <i className="fas fa-arrow-left"></i> {tr("Add More Services")}
                                 </Link>
@@ -238,13 +238,13 @@ export default function CartPage() {
                             </div>
                         </section>
 
-                        <aside style={{ minWidth: 0 }}>
+                        <aside className="mp-col">
                             <div className="mp-summary mp-summary-sticky">
                                 <h2 className="mp-summary-title">
                                     <i className="fas fa-receipt"></i> {tr("Price Summary")}
                                 </h2>
 
-                                <form className="mp-form" onSubmit={handleApplyCoupon} style={{ gap: "0.55rem" }}>
+                                <form className="mp-form mp-form-tight" onSubmit={handleApplyCoupon}>
                                     <label htmlFor="cart-coupon" className="mp-label">
                                         {tr("Have a coupon code?")}
                                     </label>
@@ -276,7 +276,7 @@ export default function CartPage() {
                                 )}
 
                                 {appliedCoupon && (
-                                    <div className="mp-alert mp-alert-success" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                                    <div className="mp-alert mp-alert-success cm-alert-row">
                                         <span>
                                             <i className="fas fa-tag"></i>{" "}
                                             <strong>{appliedCoupon.code}</strong>: {appliedCoupon.message}
@@ -295,7 +295,7 @@ export default function CartPage() {
                                     </div>
                                 )}
 
-                                <hr className="mp-divider" style={{ margin: "0.25rem 0" }} />
+                                <hr className="mp-divider mp-divider-tight" />
 
                                 <div className="mp-summary-row">
                                     <span>{tr("Subtotal")}</span>
@@ -311,13 +311,13 @@ export default function CartPage() {
                                             {tr("Delivery Charges")}
                                             {deliveryChargePaise === 0 ? ` (${tr("Free above ₹999")})` : ""}
                                         </span>
-                                        <span style={deliveryChargePaise === 0 ? { color: "var(--success)", fontWeight: 700 } : undefined}>
+                                        <span className={deliveryChargePaise === 0 ? "mp-success-text" : undefined}>
                                             {deliveryChargePaise === 0 ? tr("Free") : formatInr(deliveryChargePaise, lang)}
                                         </span>
                                     </div>
                                 )}
                                 {discountPaise > 0 && (
-                                    <div className="mp-summary-row" style={{ color: "var(--success)" }}>
+                                    <div className="mp-summary-row mp-summary-row-success">
                                         <span>{tr("Discount")} ({appliedCoupon?.code})</span>
                                         <span>− {formatInr(discountPaise, lang)}</span>
                                     </div>
@@ -341,58 +341,6 @@ export default function CartPage() {
                 )}
             </main>
 
-            <style>{`
-                .cm-item-list {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 1rem;
-                }
-                .cm-item-card {
-                    flex-direction: row !important;
-                    justify-content: space-between;
-                    align-items: flex-start;
-                    gap: 1.25rem;
-                    flex-wrap: wrap;
-                }
-                .cm-item-info {
-                    flex: 1 1 240px;
-                    min-width: 0;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: flex-start;
-                    gap: 0.25rem;
-                }
-                .cm-item-controls {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: flex-end;
-                    gap: 0.65rem;
-                    min-width: 130px;
-                }
-                .cm-coupon-row {
-                    display: flex;
-                    gap: 0.5rem;
-                }
-                .cm-coupon-remove {
-                    background: transparent;
-                    border: none;
-                    color: inherit;
-                    font-size: 1.25rem;
-                    cursor: pointer;
-                    line-height: 1;
-                    padding: 0 0.2rem;
-                }
-                @media (max-width: 720px) {
-                    .cm-item-controls {
-                        flex-direction: row;
-                        align-items: center;
-                        justify-content: space-between;
-                        width: 100%;
-                        padding-top: 0.75rem;
-                        border-top: 1px solid var(--border);
-                    }
-                }
-            `}</style>
         </div>
     );
 }

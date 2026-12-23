@@ -159,7 +159,7 @@ export default function TrackBookingPage() {
                     </p>
                 </section>
 
-                <section className="mp-card mp-card-lg" style={{ marginBottom: "1.5rem" }}>
+                <section className="mp-card mp-card-lg mp-mb-lg">
                     <form className="mp-form tb-form" onSubmit={handleLookup}>
                         <div className="mp-field">
                             <label htmlFor="tb-id" className="mp-label">{tr("Booking Reference ID")} *</label>
@@ -204,16 +204,16 @@ export default function TrackBookingPage() {
                 </section>
 
                 {booking && (
-                    <section className="mp-card mp-card-lg" style={{ marginBottom: "1.5rem" }}>
-                        <div className="mp-card-head" style={{ flexWrap: "wrap", paddingBottom: "0.9rem", borderBottom: "1px solid var(--border)" }}>
+                    <section className="mp-card mp-card-lg mp-mb-lg">
+                        <div className="tb-head">
                             <div>
                                 <span className="mp-badge mp-badge-gold">
                                     {tr(KIND_TEXT[booking.bookingKind] ?? booking.bookingKind)}
                                 </span>
-                                <h2 className="mp-section-title" style={{ marginTop: "0.5rem" }}>
+                                <h2 className="mp-section-title mp-mt-sm">
                                     {tr(booking.poojaType)}
                                 </h2>
-                                <p className="mp-hint" style={{ wordBreak: "break-all" }}>
+                                <p className="mp-hint tb-ref">
                                     {tr("Reference ID")}: <code>{booking.id}</code>
                                 </p>
                             </div>
@@ -238,7 +238,7 @@ export default function TrackBookingPage() {
                             </div>
                             <div>
                                 <dt>{tr("Payment Status")}</dt>
-                                <dd style={{ textTransform: "capitalize" }}>{booking.paymentStatus || tr("Pending")}</dd>
+                                <dd className="mp-cap">{booking.paymentStatus || tr("Pending")}</dd>
                             </div>
                             <div>
                                 <dt>{tr("Requested On")}</dt>
@@ -281,7 +281,7 @@ export default function TrackBookingPage() {
 
                                 return (
                                     <li key={step.key} className={`${stepClass} tb-step-row`}>
-                                        <span className="mp-step-num" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                        <span className="mp-step-num" aria-hidden="true">
                                             {isDone ? (
                                                 <i className="fas fa-check"></i>
                                             ) : isCancelledActive ? (
@@ -290,7 +290,7 @@ export default function TrackBookingPage() {
                                                 idx + 1
                                             )}
                                         </span>
-                                        <div style={{ minWidth: 0, flex: 1 }}>
+                                        <div className="tb-step-body">
                                             <div className="tb-step-head">
                                                 <span className="mp-step-title">{tr(step.label)}</span>
                                                 {stateTag === "current" && (
@@ -310,7 +310,7 @@ export default function TrackBookingPage() {
                             })}
                         </ol>
 
-                        <div className="mp-inline-actions" style={{ marginTop: "0.75rem" }}>
+                        <div className="mp-inline-actions mp-mt-md">
                             <a
                                 href={whatsappSupportHref()}
                                 target="_blank"
@@ -338,10 +338,10 @@ export default function TrackBookingPage() {
                                     key={step.key}
                                     className={`mp-step tb-step-row${step.key === "cancelled" ? " tb-step-branch" : ""}`}
                                 >
-                                    <span className="mp-step-num" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                    <span className="mp-step-num" aria-hidden="true">
                                         {idx + 1}
                                     </span>
-                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div className="tb-step-body">
                                         <div className="tb-step-head">
                                             <span className="mp-step-title">{tr(step.label)}</span>
                                             {step.key === "cancelled" && (
@@ -357,66 +357,6 @@ export default function TrackBookingPage() {
                 )}
             </main>
 
-            <style>{`
-                .tb-form {
-                    display: grid !important;
-                    grid-template-columns: minmax(0, 1fr) 200px auto;
-                    gap: 1rem;
-                    align-items: end;
-                }
-                .tb-submit {
-                    height: 46px;
-                }
-                .tb-meta-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-                    gap: 0.85rem;
-                    padding: 1rem;
-                    border-radius: 14px;
-                    background: var(--bg-subtle);
-                    border: 1px solid var(--border);
-                }
-                .tb-meta-grid dt {
-                    font-size: 0.76rem;
-                    color: var(--muted);
-                    margin-bottom: 0.2rem;
-                }
-                .tb-meta-grid dd {
-                    margin: 0;
-                    font-weight: 700;
-                    color: var(--text);
-                }
-                .mp-page .mp-stepper.tb-vertical-stepper {
-                    grid-template-columns: minmax(0, 1fr);
-                }
-                .mp-page .mp-step.tb-step-row {
-                    flex-direction: row;
-                    align-items: flex-start;
-                    gap: 0.85rem;
-                }
-                .tb-step-head {
-                    display: flex;
-                    flex-wrap: wrap;
-                    align-items: center;
-                    gap: 0.45rem;
-                    margin-bottom: 0.15rem;
-                }
-                .mp-page .mp-step.tb-step-branch {
-                    border-style: dashed;
-                    opacity: 0.78;
-                }
-                .mp-page .mp-step.tb-step-muted {
-                    opacity: 0.52;
-                }
-                @media (max-width: 720px) {
-                    .tb-form {
-                        grid-template-columns: minmax(0, 1fr);
-                    }
-                    .tb-submit {
-                        width: 100%;
-                    }
-                }
-            `}</style>
         </div>
     );
 }

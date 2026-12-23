@@ -52,7 +52,7 @@ export default function BooksPage({ items }: { items: ShastraBook[] }) {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("पवित्र")}{" "}<span style={{ color: "var(--primary)" }}>{tr("धर्म ग्रंथ एवं शास्त्र")}</span>
+                            {tr("पवित्र")}{" "}<span className="books-accent">{tr("धर्म ग्रंथ एवं शास्त्र")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("वेद, वेदांग, उपनिषद, रामायण, महाभारत, गीता, पुराण, दर्शन और संस्कृत साहित्य का सुव्यवस्थित संग्रह।")}
@@ -88,28 +88,23 @@ export default function BooksPage({ items }: { items: ShastraBook[] }) {
 
                     <div className="pandits-grid">
                         {filtered.length === 0 ? (
-                            <p style={{ color: "var(--muted)", gridColumn: "1 / -1", textAlign: "center" }}>
+                            <p className="books-empty">
                                 {tr("कोई ग्रंथ नहीं मिला। कृपया खोज शब्द या श्रेणी बदलकर देखें।")}
                             </p>
                         ) : (
                             filtered.map((book) => (
-                                <div
-                                    key={book.id}
-                                    className="pandit-card"
-                                    style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}
-                                >
+                                <div key={book.id} className="pandit-card books-card">
                                     <div>
                                         <span className="shastra-cat-badge">{tr(book.catLabel)}</span>
-                                        <div className="service-icon" style={{ marginBottom: "14px" }}>
+                                        <div className="service-icon books-icon">
                                             <i className={`fas ${book.icon}`}></i>
                                         </div>
-                                        <h3 style={{ fontSize: "1.28rem", marginBottom: "10px", lineHeight: 1.38, color: "var(--text)" }}>{tr(book.title)}</h3>
-                                        <p style={{ color: "var(--text-secondary)", marginBottom: "20px", lineHeight: 1.65 }}>{tr(book.desc)}</p>
+                                        <h3 className="books-card-title">{tr(book.title)}</h3>
+                                        <p className="books-card-desc">{tr(book.desc)}</p>
                                     </div>
                                     <button
                                         type="button"
-                                        className="book-btn"
-                                        style={{ padding: "12px", width: "100%" }}
+                                        className="book-btn books-card-btn"
                                         onClick={() => setOpenId(book.id)}
                                     >
                                         <i className="fas fa-book-open"></i>{" "}{tr("अभी पढ़ें")}
@@ -142,14 +137,14 @@ export default function BooksPage({ items }: { items: ShastraBook[] }) {
                         </button>
                         <div>
                             <span className="shastra-cat-badge">{tr(openBook.catLabel)}</span>
-                            <h2 id="book-modal-title" style={{ fontFamily: "var(--font-serif)", color: "var(--maroon)", fontSize: "1.65rem", marginBottom: "10px" }}>{tr(openBook.title)}</h2>
-                            <p style={{ lineHeight: 1.75, color: "var(--text)", marginBottom: "16px" }}>{tr(openBook.desc)}</p>
-                            <h4 style={{ fontFamily: "var(--font-serif)", color: "var(--primary)", marginBottom: "6px" }}>
+                            <h2 id="book-modal-title" className="books-modal-title">{tr(openBook.title)}</h2>
+                            <p className="books-modal-desc">{tr(openBook.desc)}</p>
+                            <h4 className="books-modal-h4">
                                 <i className="fas fa-list-ul"></i>{" "}{tr("प्रमुख विभाजन व विषय-क्रम")}
                             </h4>
-                            <p style={{ lineHeight: 1.8, color: "var(--text-secondary)" }}>{tr(openBook.structure)}</p>
+                            <p className="books-modal-body">{tr(openBook.structure)}</p>
                             <div className="shastra-quote-box">
-                                <strong style={{ color: "var(--maroon)", display: "block", marginBottom: "6px", fontFamily: "var(--font-sans)", fontSize: "0.88rem" }}>
+                                <strong className="books-quote-label">
                                     {tr("प्रसिद्ध वचन / सूत्र / श्लोक:")}
                                 </strong>
                                 {/* Verses stay in the original; the Mahapurana entry is prose, so it is translated. */}

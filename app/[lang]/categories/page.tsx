@@ -77,7 +77,7 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
 
                                 <div>
                                     <h2 className="mp-card-title">{category.name}</h2>
-                                    <p className="mp-card-desc" style={{ marginTop: "0.4rem" }}>
+                                    <p className="mp-card-desc mp-mt-xs">
                                         {category.desc}
                                     </p>
                                 </div>
@@ -89,7 +89,6 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
                                                 key={svc.slug}
                                                 href={`/services/${svc.slug}`}
                                                 className="mp-chip"
-                                                style={{ textDecoration: "none" }}
                                             >
                                                 {svc.name}
                                             </Link>
@@ -119,10 +118,10 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
                 <section className="mp-section">
                     <div className="mp-callout">
                         <div>
-                            <h2 className="mp-section-title" style={{ marginBottom: "0.3rem" }}>
+                            <h2 className="mp-section-title mp-mb-xs">
                                 {isHi ? "सही पूजा या सेवा चुनने में सहायता चाहिए?" : "Need Help Choosing the Right Ritual or Service?"}
                             </h2>
-                            <p className="mp-section-sub" style={{ marginTop: 0 }}>
+                            <p className="mp-section-sub mp-mt-0">
                                 {isHi
                                     ? "हमारी टीम आपको सही मुहूर्त, पूजा विधि और पैकेज चुनने में मार्गदर्शन देगी।"
                                     : "Reach out to our support team for guidance on auspicious muhurat, samagri kits, or custom arrangements."}

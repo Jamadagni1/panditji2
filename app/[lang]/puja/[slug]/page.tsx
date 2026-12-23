@@ -155,17 +155,17 @@ export default async function SeoPujaLandingPage({
                     </div>
                     <div className="mp-kpi">
                         <span className="mp-kpi-label">{isHi ? "अनुमानित समय" : "Estimated Duration"}</span>
-                        <span className="mp-kpi-value" style={{ fontSize: "clamp(1.1rem, 2.5vw, 1.45rem)" }}>{page.duration}</span>
+                        <span className="mp-kpi-value mp-kpi-value-sm">{page.duration}</span>
                         <span className="mp-kpi-sub">{isHi ? "मुहूर्त के अनुसार" : "Per auspicious slot"}</span>
                     </div>
                     <div className="mp-kpi">
                         <span className="mp-kpi-label">{isHi ? "सेवा क्षेत्र" : "Service Area"}</span>
-                        <span className="mp-kpi-value" style={{ fontSize: "clamp(1.1rem, 2.5vw, 1.45rem)" }}>{page.city}</span>
+                        <span className="mp-kpi-value mp-kpi-value-sm">{page.city}</span>
                         <span className="mp-kpi-sub">{isHi ? "सत्यापित विद्वान" : "Verified providers"}</span>
                     </div>
                     <div className="mp-kpi">
                         <span className="mp-kpi-label">{isHi ? "ट्रैकिंग" : "Booking Status"}</span>
-                        <span className="mp-kpi-value" style={{ fontSize: "clamp(1.1rem, 2.5vw, 1.45rem)" }}>7 Steps</span>
+                        <span className="mp-kpi-value mp-kpi-value-sm">7 Steps</span>
                         <span className="mp-kpi-sub">{isHi ? "पूरी पारदर्शिता" : "End-to-end updates"}</span>
                     </div>
                 </section>
@@ -177,7 +177,7 @@ export default async function SeoPujaLandingPage({
                             <h2 className="mp-section-title">
                                 {isHi ? "मुख्य विशेषताएं" : `Why Book ${page.serviceName} in ${page.city} With Us`}
                             </h2>
-                            <ul className="mp-list mp-list-check" style={{ marginTop: "0.4rem" }}>
+                            <ul className="mp-list mp-list-check mp-mt-xs">
                                 {page.highlights.map((item) => (
                                     <li key={item}>
                                         <i className="fas fa-check-circle" aria-hidden="true" />
@@ -250,7 +250,7 @@ export default async function SeoPujaLandingPage({
                             >
                                 <div className="mp-card-head">
                                     <span className="mp-badge mp-badge-gold">{other.city}</span>
-                                    <span className="mp-price" style={{ fontSize: "1rem" }}>
+                                    <span className="mp-price mp-price-sm">
                                         {formatRupees(other.startingPricePaise)}
                                     </span>
                                 </div>

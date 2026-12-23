@@ -92,7 +92,7 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--maroon);
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     margin-bottom: 12px;
 }
@@ -242,5 +242,87 @@
     .books-page .shastra-modal-box {
         padding: 22px 18px;
         border-radius: var(--radius);
+    }
+}
+
+.books-page .books-accent {
+    color: var(--primary);
+}
+
+.books-page .books-empty {
+    color: var(--muted);
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.books-page .books-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.books-page .books-icon {
+    margin-bottom: 14px;
+}
+
+.books-page .books-card-title {
+    font-size: 1.2rem;
+    line-height: 1.38;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.books-page .books-card-desc {
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 20px;
+}
+
+.books-page .books-card-btn {
+    padding: 12px;
+    width: 100%;
+}
+
+.books-page .books-modal-title {
+    font-family: var(--font-serif);
+    color: var(--maroon);
+    font-size: 1.65rem;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
+
+.books-page .books-modal-desc {
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 16px;
+}
+
+.books-page .books-modal-h4 {
+    font-family: var(--font-serif);
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+
+.books-page .books-modal-body {
+    line-height: 1.8;
+    color: var(--text-secondary);
+}
+
+.books-page .books-quote-label {
+    display: block;
+    color: var(--maroon);
+    margin-bottom: 6px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .books-page .shastra-filter-btn {
+        min-height: 44px;
+    }
+
+    .books-page .shastra-modal-close {
+        width: 44px;
+        height: 44px;
     }
 }

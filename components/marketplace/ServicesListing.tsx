@@ -246,7 +246,7 @@ export default function ServicesListing() {
                 </header>
 
                 {/* Quick Category Chips */}
-                <div className="mp-chips" style={{ justifyContent: "center", marginBottom: "1.25rem" }}>
+                <div className="mp-chips mp-chips-strip mp-mb-lg">
                     <button
                         type="button"
                         onClick={() => setCategory("")}
@@ -415,18 +415,12 @@ export default function ServicesListing() {
 
                             return (
                                 <article key={svc.id} className="mp-card mp-card-interactive">
-                                    <div className="mp-card-media">
-                                        <i className={iconClass} aria-hidden="true" />
-                                        <span
-                                            className="mp-badge mp-badge-gold"
-                                            style={{ position: "absolute", top: "0.7rem", left: "0.7rem" }}
-                                        >
+                                    <div className="sl-top">
+                                        <span className="mp-badge mp-badge-gold">
+                                            <i className={iconClass} aria-hidden="true" />
                                             {svc.tag || catMeta?.name || svc.category}
                                         </span>
-                                        <span
-                                            className="mp-badge mp-badge-success"
-                                            style={{ position: "absolute", top: "0.7rem", right: "0.7rem" }}
-                                        >
+                                        <span className="mp-badge mp-badge-success">
                                             <i className="fas fa-star" aria-hidden="true" />
                                             {svc.rating.toFixed(1)}
                                         </span>
@@ -434,7 +428,7 @@ export default function ServicesListing() {
 
                                     <div className="mp-card-head">
                                         <h2 className="mp-card-title">{svc.name}</h2>
-                                        <div style={{ textAlign: "right", flexShrink: 0 }}>
+                                        <div className="sl-price">
                                             <span className="mp-price">{formatRupees(svc.pricePaise)}</span>
                                             <span className="mp-price-unit">{isHi ? "शुरुआती शुल्क" : "starting"}</span>
                                         </div>
@@ -470,21 +464,21 @@ export default function ServicesListing() {
                                     </div>
 
                                     <div className="mp-card-footer">
-                                        <div className="mp-inline-actions" style={{ width: "100%" }}>
-                                            <Link href={`/services/${svc.slug}`} className="mp-btn-ghost mp-btn-sm">
+                                        <div className="sl-actions">
+                                            <Link href={svc.bookingHref} className="mp-btn sl-actions-primary">
+                                                {isHi ? "बुक करें" : "Book Now"}
+                                            </Link>
+                                            <Link href={`/services/${svc.slug}`} className="mp-btn-ghost">
                                                 {isHi ? "विवरण देखें" : "View Details"}
                                             </Link>
                                             <button
                                                 type="button"
                                                 onClick={() => handleAddToCart(svc)}
-                                                className="mp-btn-ghost mp-btn-sm"
+                                                className="mp-btn-ghost"
                                             >
                                                 <i className={isAdded ? "fas fa-check" : "fas fa-cart-plus"} aria-hidden="true" />
                                                 {isAdded ? (isHi ? "जोड़ा गया" : "Added") : isHi ? "कार्ट में" : "Add to Cart"}
                                             </button>
-                                            <Link href={svc.bookingHref} className="mp-btn mp-btn-sm" style={{ marginLeft: "auto" }}>
-                                                {isHi ? "बुक करें" : "Book Now"}
-                                            </Link>
                                         </div>
                                     </div>
                                 </article>

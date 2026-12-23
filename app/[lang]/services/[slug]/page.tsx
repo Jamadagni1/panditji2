@@ -127,7 +127,7 @@ export default async function ServiceDetailPage({
 
                 <div className="mp-split">
                     {/* Left: Detailed Service Information */}
-                    <div className="mp-form" style={{ gap: "1.25rem" }}>
+                    <div className="mp-stack">
                         <article className="mp-card mp-card-lg mp-card-featured">
                             <div className="mp-chips">
                                 <span className="mp-badge mp-badge-gold">
@@ -141,11 +141,11 @@ export default async function ServiceDetailPage({
                                 </span>
                             </div>
 
-                            <h1 className="mp-title" style={{ textAlign: "left", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
+                            <h1 className="mp-title mp-title-start">
                                 {svc.name}
                             </h1>
 
-                            <p className="mp-card-desc" style={{ fontSize: "1rem" }}>{svc.desc}</p>
+                            <p className="mp-card-desc mp-lead">{svc.desc}</p>
 
                             <div className="mp-card-meta">
                                 <span>
@@ -171,7 +171,7 @@ export default async function ServiceDetailPage({
                         <div className="mp-grid-2">
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
-                                    <i className="fas fa-circle-check" style={{ color: "var(--success)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                    <i className="fas fa-circle-check mp-ico mp-ico-success" aria-hidden="true" />
                                     {isHi ? "क्या-क्या शामिल है" : "What Is Included"}
                                 </h2>
                                 <ul className="mp-list mp-list-check">
@@ -186,7 +186,7 @@ export default async function ServiceDetailPage({
 
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
-                                    <i className="fas fa-circle-xmark" style={{ color: "var(--danger)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                    <i className="fas fa-circle-xmark mp-ico mp-ico-danger" aria-hidden="true" />
                                     {isHi ? "क्या-क्या शामिल नहीं है" : "What Is Excluded"}
                                 </h2>
                                 <ul className="mp-list mp-list-cross">
@@ -204,18 +204,18 @@ export default async function ServiceDetailPage({
                         <div className="mp-grid-2">
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
-                                    <i className="fas fa-mortar-pestle" style={{ color: "var(--gold)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                    <i className="fas fa-mortar-pestle mp-ico mp-ico-gold" aria-hidden="true" />
                                     {isHi ? "पूजा सामग्री की व्यवस्था" : "Samagri Responsibility"}
                                 </h2>
                                 <p className="mp-card-desc">{svc.samagriProvider}</p>
-                                <Link href="/samagri" className="mp-btn-ghost mp-btn-sm" style={{ alignSelf: "flex-start" }}>
+                                <Link href="/samagri" className="mp-btn-ghost mp-btn-sm mp-self-start">
                                     {isHi ? "पूजा सामग्री देखें" : "Browse Puja Samagri"}
                                 </Link>
                             </article>
 
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
-                                    <i className="fas fa-shield-halved" style={{ color: "var(--gold)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                    <i className="fas fa-shield-halved mp-ico mp-ico-gold" aria-hidden="true" />
                                     {isHi ? "सेवा प्रदाता जानकारी" : "Service Provider Info"}
                                 </h2>
                                 <p className="mp-card-desc">
@@ -232,7 +232,7 @@ export default async function ServiceDetailPage({
                         {/* Cities & Cancellation Policy */}
                         <article className="mp-card">
                             <h2 className="mp-card-title">
-                                <i className="fas fa-location-dot" style={{ color: "var(--gold)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                <i className="fas fa-location-dot mp-ico mp-ico-gold" aria-hidden="true" />
                                 {isHi ? "उपलब्ध शहर / ऑनलाइन क्षेत्र" : "Available Cities & Coverage"}
                             </h2>
                             <div className="mp-chips">
@@ -244,7 +244,7 @@ export default async function ServiceDetailPage({
 
                         <article className="mp-card">
                             <h2 className="mp-card-title">
-                                <i className="fas fa-rotate-left" style={{ color: "var(--gold)", marginRight: "0.45rem" }} aria-hidden="true" />
+                                <i className="fas fa-rotate-left mp-ico mp-ico-gold" aria-hidden="true" />
                                 {isHi ? "रद्दीकरण एवं रिफंड नीति" : "Cancellation Policy"}
                             </h2>
                             <p className="mp-card-desc">{svc.cancellationPolicy}</p>
@@ -267,7 +267,7 @@ export default async function ServiceDetailPage({
                         </div>
 
                         <div>
-                            <div className="mp-price" style={{ fontSize: "2rem" }}>
+                            <div className="mp-price mp-price-lg">
                                 {formatRupees(svc.pricePaise)}
                             </div>
                             <span className="mp-price-unit">
@@ -275,7 +275,7 @@ export default async function ServiceDetailPage({
                             </span>
                         </div>
 
-                        <hr className="mp-divider" style={{ margin: "0.25rem 0" }} />
+                        <hr className="mp-divider mp-divider-tight" />
 
                         <div className="mp-summary-row">
                             <span>{isHi ? "अवधि" : "Duration"}</span>
@@ -297,13 +297,13 @@ export default async function ServiceDetailPage({
                         </div>
                         <div className="mp-summary-row">
                             <span>{isHi ? "भाषाएं" : "Languages"}</span>
-                            <strong style={{ textAlign: "right" }}>
+                            <strong className="mp-text-end">
                                 {svc.languages.slice(0, 3).join(", ")}
                                 {svc.languages.length > 3 ? ` +${svc.languages.length - 3}` : ""}
                             </strong>
                         </div>
 
-                        <hr className="mp-divider" style={{ margin: "0.25rem 0" }} />
+                        <hr className="mp-divider mp-divider-tight" />
 
                         <ServiceDetailActions
                             id={svc.id}

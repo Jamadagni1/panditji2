@@ -44,7 +44,7 @@ export default function ServiceDetailActions({
     };
 
     return (
-        <div className="mp-form" style={{ gap: "0.65rem" }}>
+        <div className="mp-form mp-form-tight">
             <Link href={bookingHref} className="mp-btn mp-btn-block">
                 <i className="fas fa-calendar-check" aria-hidden="true" />
                 {isHi ? "अभी बुक करें" : "Book Now"}
