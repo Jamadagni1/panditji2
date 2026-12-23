@@ -97,7 +97,6 @@ export default function Navbar() {
                 </button>
 
                 <ul className={`nav-menu${menuOpen ? " active" : ""}`} id="navMenu">
-                    <li><a className="nav-link active" id="nav_home" {...sectionLinkProps("hero")}>{t("nav_home", "होम")}</a></li>
                     <li><a className="nav-link" id="nav_services" {...sectionLinkProps("puja-paath")}>{t("nav_services", "सेवाएं")}</a></li>
                     <li><a className="nav-link" id="nav_pandits" {...sectionLinkProps("pandits")}>{t("nav_pandits", "पंडित")}</a></li>
 

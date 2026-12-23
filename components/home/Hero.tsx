@@ -73,7 +73,7 @@ export default function Hero() {
 
                         <div className="cta-buttons">
                             <a className="hero-cta cta-primary" {...sectionLinkProps("booking")} id="btn_book">
-                                <i className="fab fa-whatsapp"></i> {t("btn_book", "अभी बुक करें")}
+                                <i className="fas fa-calendar-check" aria-hidden="true"></i> {t("btn_book", "अभी बुक करें")}
                             </a>
                             <a href={`tel:${phone_tel}`} className="hero-cta cta-secondary" id="btn_call">
                                 <i className="fas fa-phone"></i> {t("btn_call", "कॉल करें")}

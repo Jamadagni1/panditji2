@@ -1,6 +1,5 @@
 const PETALS = Array.from({ length: 12 }, (_, i) => i * 30);
 const RAYS = Array.from({ length: 24 }, (_, i) => i * 15);
-const EMBERS = [8, 18, 29, 41, 53, 64, 74, 86, 93];
 
 function Mandala() {
     return (
@@ -50,12 +49,7 @@ export default function HeroBg() {
             </svg>
             <div className="hero-aura" />
             <Mandala />
-            <span className="hero-om">ॐ</span>
-            {EMBERS.map((left, i) => (
-                <i key={left} className="hero-ember" style={{ left: `${left}%`, animationDelay: `${i * -1.7}s` }} />
-            ))}
             <Diya className="hero-diya-a" />
-            <Diya className="hero-diya-b" />
             <div className="video-overlay" />
         </div>
     );

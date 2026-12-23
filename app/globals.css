@@ -80,6 +80,15 @@
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --t-fast: 150ms;
     --t-base: 220ms;
+    --section-y: var(--space-6);
+
+    /* Type scale */
+    --fs-h1: clamp(1.9rem, 4vw, 2.8rem);
+    --fs-h2: clamp(1.5rem, 3vw, 2rem);
+    --fs-h3: 1.2rem;
+    --fs-body: 1rem;
+    --fs-small: 0.875rem;
+    --fs-xs: 0.8rem;
 
     /* Typography */
     --font-serif: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -209,10 +218,10 @@ img {
     align-items: center;
     gap: 6px;
     color: var(--text-secondary);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
-    padding: 8px 12px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: transparent;
@@ -511,7 +520,7 @@ img {
     align-items: center;
     overflow: hidden;
     background: var(--ink-surface);
-    padding: 72px 0;
+    padding: var(--section-y) 0;
 }
 
 .video-bg-container {
@@ -556,20 +565,8 @@ img {
     position: absolute; right: -6%; top: 50%; width: min(620px, 92vw); margin-top: calc(min(620px, 92vw) / -2);
     color: rgba(255, 190, 110, 0.22); animation: heroSpin 120s linear infinite; will-change: transform;
 }
-.hero-om {
-    position: absolute; right: 14%; top: 50%; transform: translateY(-52%);
-    font-size: clamp(9rem, 22vw, 17rem); line-height: 1; color: rgba(255, 200, 120, 0.13);
-    font-family: "Noto Serif Devanagari", "Noto Serif", serif; user-select: none;
-}
-.hero-ember {
-    position: absolute; bottom: -12px; width: 5px; height: 5px; border-radius: 50%;
-    background: #FFB347; box-shadow: 0 0 8px 2px rgba(255, 170, 70, 0.7); opacity: 0;
-    animation: heroEmber 14s linear infinite; will-change: transform, opacity;
-}
-.hero-ember:nth-of-type(even) { width: 3px; height: 3px; animation-duration: 11s; }
 .hero-diya { position: absolute; bottom: 18px; width: 64px; height: 56px; z-index: 2; overflow: visible; }
 .hero-diya-a { right: 22%; }
-.hero-diya-b { right: 9%; width: 48px; height: 42px; }
 .hero-diya-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: heroFlicker 1.6s ease-in-out infinite; }
 .hero-diya-glow { animation: heroPulse 3s ease-in-out infinite; }
 @keyframes heroSpin { to { transform: rotate(360deg); } }
@@ -579,20 +576,11 @@ img {
     30% { transform: scale(0.94, 1.08) rotate(-2deg); }
     65% { transform: scale(1.04, 0.95) rotate(2deg); }
 }
-@keyframes heroEmber {
-    0% { transform: translateY(0) translateX(0); opacity: 0; }
-    12% { opacity: 0.9; }
-    100% { transform: translateY(-560px) translateX(26px); opacity: 0; }
-}
 @media (max-width: 768px) {
     .hero-mandala { right: -35%; width: 120vw; margin-top: -60vw; }
-    .hero-om { right: 4%; }
-    .hero-ember:nth-of-type(n+6) { display: none; }
-    .hero-diya-b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hero-aura, .hero-mandala, .hero-ember, .hero-diya-flame, .hero-diya-glow { animation: none; }
-    .hero-ember { display: none; }
+    .hero-aura, .hero-mandala, .hero-diya-flame, .hero-diya-glow { animation: none; }
 }
 
 .video-controls {
@@ -658,7 +646,7 @@ img {
 
 .hero-content h1 {
     font-family: var(--font-serif);
-    font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
     font-weight: 700;
     line-height: 1.15;
     color: #FFFAF3;
@@ -762,7 +750,7 @@ img {
 
 /* 5. Sections & Containers */
 .section {
-    padding: var(--space-7) 0;
+    padding: var(--section-y) 0;
     position: relative;
     width: 100%;
     background: var(--bg);
@@ -789,9 +777,9 @@ img {
 
 .section-title {
     font-family: var(--font-serif);
-    font-size: clamp(1.85rem, 3.6vw, 2.7rem);
+    font-size: var(--fs-h2);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     color: var(--text);
     margin-bottom: 12px;
 }
@@ -901,7 +889,6 @@ img {
 }
 
 .puja-book-btn {
-    margin-top: auto;
     padding: 10px 16px;
     min-height: 40px;
     align-self: flex-start;
@@ -979,7 +966,7 @@ img {
 /* 7. Booking Form */
 .booking-section {
     background: var(--bg);
-    padding: var(--space-7) 0;
+    padding: var(--section-y) 0;
 }
 
 .booking-card {
@@ -1051,7 +1038,7 @@ img {
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     color: var(--text);
-    font-size: 0.96rem;
+    font-size: var(--fs-body);
     outline: none;
     transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
@@ -1162,7 +1149,7 @@ select.demo-input option {
     background: var(--ink-surface);
     color: #F3E8D8;
     border-top: 3px solid var(--primary);
-    padding: 64px 0 28px;
+    padding: var(--section-y) 0 var(--space-4);
     width: 100%;
 }
 
@@ -1628,9 +1615,15 @@ select.demo-input option {
 }
 
 /* 12. Responsive (Tablet & Mobile) */
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
     .hero-container {
         grid-template-columns: 1fr;
+    }
+    /* Solid bar: a backdrop-filter would make the fixed mobile panel position relative to the bar */
+    .navbar {
+        background: var(--bg);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
     .mobile-menu {
         display: inline-flex;
@@ -1646,7 +1639,7 @@ select.demo-input option {
         flex-direction: column;
         align-items: stretch;
         gap: 4px;
-        padding: 20px 20px 40px;
+        padding: 20px 20px calc(40px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--border);
         overflow-y: auto;
         transform: translateX(100%);
@@ -1712,7 +1705,7 @@ select.demo-input option {
 
 @media (max-width: 768px) {
     .section {
-        padding: 48px 0;
+        padding: var(--space-5) 0;
     }
     .container,
     .nav-container,
@@ -1721,7 +1714,7 @@ select.demo-input option {
     }
     .hero {
         min-height: auto;
-        padding: 56px 0 72px;
+        padding: var(--space-5) 0 var(--space-6);
     }
     .puja-grid,
     .sanskaar-grid,
