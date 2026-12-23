@@ -115,3 +115,26 @@
         padding: 1.25rem;
     }
 }
+
+/* Tools panels (replace inline styles) */
+.tool-note { margin-top: 10px; color: var(--muted); }
+.tool-audio { width: 100%; margin-top: 10px; }
+.tool-intro { margin-bottom: 1.5rem; color: var(--text-secondary); }
+.tool-intro-sm { margin-bottom: 1.2rem; color: var(--text-secondary); }
+.tool-small-success { color: var(--success); font-weight: 600; }
+.tool-mt { margin-top: 1rem; }
+.tool-mt-sm { margin-top: 10px; }
+.tool-mt-lg { margin-top: 1.5rem; }
+.tool-icon-success { color: var(--success); }
+.tool-icon-gold { color: var(--gold); }
+.tool-icon-primary { color: var(--primary); }
+.tool-check-label { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.tool-search { margin-bottom: 1.2rem; }
+.tool-muted { color: var(--muted); }
+.tool-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.2rem; }
+.tool-actions-sm { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
+.tool-block { display: block; }
+.tool-h3-maroon { color: var(--maroon); margin-bottom: 12px; }
+.tool-sankalp-text { line-height: 1.9; font-size: 1rem; color: var(--text); }
+.tool-small-gold { font-size: 0.85rem; color: var(--gold); margin-top: 10px; font-weight: 600; }
+.tool-accent { color: var(--primary); }

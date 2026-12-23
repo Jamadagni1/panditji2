@@ -13,11 +13,11 @@ export default function PostPujaPanel({ active }: { active: boolean }) {
                 <h2>
                     <i className="fas fa-leaf"></i> {tr("अनुष्ठान के बाद की सात्विक दिनचर्या (Post-Puja & Yoga Reset)")}
                 </h2>
-                <p className="exp-lead" style={{ marginBottom: "16px" }}>
+                <p className="exp-lead anb-lead-mb">
                     {tr("अपनी वर्तमान स्थिति चुनें — पूजा, हवन या व्यस्त सप्ताह के बाद मन और शरीर को शांत रखने का सरल क्रम:")}
                 </p>
 
-                <div style={{ maxWidth: "440px" }}>
+                <div className="anb-col-440">
                     <select
                         className="exp-select"
                         aria-label={tr("वर्तमान स्थिति चुनें")}
@@ -36,7 +36,7 @@ export default function PostPujaPanel({ active }: { active: boolean }) {
                             <h4>
                                 <i className="fas fa-spa"></i> {tr(item.title)}
                             </h4>
-                            <p style={{ color: "var(--text-secondary)", fontSize: "0.94rem" }}>{tr(item.desc)}</p>
+                            <p className="anb-desc">{tr(item.desc)}</p>
                         </div>
                     ))}
                 </div>

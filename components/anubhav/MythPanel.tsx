@@ -24,14 +24,13 @@ export default function MythPanel({ active }: { active: boolean }) {
                 <h2>
                     <i className="fas fa-shield-heart"></i>{" "}{tr("भय-मुक्त शास्त्र स्पष्टता (प्रचलित भ्रम बनाम शास्त्र)")}
                 </h2>
-                <p className="exp-lead" style={{ marginBottom: "16px" }}>
+                <p className="exp-lead anb-lead-mb">
                     {tr("अंधविश्वास और अनावश्यक डर से दूर, कर्मकांड और दैनिक धर्म के व्यावहारिक नियम:")}
                 </p>
 
                 <input
                     type="text"
-                    className="exp-input"
-                    style={{ maxWidth: "460px", marginBottom: "20px" }}
+                    className="exp-input anb-search"
                     aria-label={tr("विषय खोजें")}
                     placeholder={tr("विषय खोजें (जैसे: खण्डित मूर्ति, गोत्र, राहुकाल, सूतक)...")}
                     value={search}
@@ -40,21 +39,21 @@ export default function MythPanel({ active }: { active: boolean }) {
 
                 <div>
                     {items.length === 0 ? (
-                        <p style={{ color: "var(--muted)" }}>{tr("कोई मिलता-जुलता विषय नहीं मिला।")}</p>
+                        <p className="anb-muted">{tr("कोई मिलता-जुलता विषय नहीं मिला।")}</p>
                     ) : (
                         items.map((item) => (
                             <div key={item.id} className="myth-card">
                                 <div className="myth-side">
-                                    <strong style={{ color: "var(--danger)", display: "block", marginBottom: "5px" }}>
+                                    <strong className="anb-strong-danger">
                                         <i className="fas fa-circle-exclamation"></i>{" "}{tr("प्रचलित भ्रम / डर")}
                                     </strong>
-                                    <p style={{ color: "var(--text)", lineHeight: 1.65 }}>{tr(item.myth)}</p>
+                                    <p className="anb-text">{tr(item.myth)}</p>
                                 </div>
                                 <div className="shastra-side">
-                                    <strong style={{ color: "var(--success)", display: "block", marginBottom: "5px" }}>
+                                    <strong className="anb-strong-success">
                                         <i className="fas fa-check-circle"></i>{" "}{tr("शास्त्रीय स्पष्टता")}
                                     </strong>
-                                    <p style={{ color: "var(--text)", lineHeight: 1.65 }}>
+                                    <p className="anb-text">
                                         {tr(item.shastra)}
                                     </p>
                                 </div>

@@ -333,3 +333,37 @@
     .shastra-page .syllabus-modal,
     .shastra-page .syllabus-modal-card { transition: none; }
 }
+
+/* Page-level helpers (replace inline styles) */
+.shastra-accent { color: var(--primary); }
+.shastra-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
+.shastra-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 26px; text-decoration: none; }
+.shastra-cta--lg { width: auto; padding: 14px 32px; }
+.shastra-cta--block { width: 100%; padding: 14px; }
+.shastra-courses-section { padding-top: 48px; padding-bottom: 56px; }
+.shastra-courses-title { font-family: var(--font-serif); color: var(--text); margin-bottom: 20px; font-size: var(--fs-h2); border-inline-start: 4px solid var(--primary); padding-inline-start: 14px; }
+.shastra-course-card { text-align: start; padding: 26px; display: flex; flex-direction: column; }
+.shastra-course-icon { margin: 0 0 18px 0; }
+.shastra-course-title { font-family: var(--font-serif); color: var(--maroon); font-size: 1.35rem; margin-bottom: 10px; }
+.shastra-course-desc { color: var(--text-secondary); line-height: 1.65; margin-bottom: 20px; }
+.shastra-course-btn { padding: 11px 18px; font-size: 0.92rem; min-height: 44px; }
+.shastra-sutra-section { background: var(--bg); padding-top: 56px; padding-bottom: 56px; }
+.shastra-sutra-title { font-family: var(--font-serif); color: var(--text); margin-bottom: 10px; font-size: clamp(1.45rem, 2.8vw, 1.9rem); border-inline-start: 4px solid var(--primary); padding-inline-start: 14px; }
+.shastra-sutra-copy { color: var(--text-secondary); margin-bottom: 16px; }
+.shastra-demo-section { padding-top: 56px; padding-bottom: 72px; }
+.shastra-campus-card { text-align: center; border-top: 3px solid var(--primary); }
+.shastra-campus-icon { font-size: 2.6rem; color: var(--primary); margin-bottom: 12px; }
+.shastra-campus-title { font-family: var(--font-serif); font-size: var(--fs-h2); color: var(--maroon); margin-bottom: 10px; }
+.shastra-campus-copy { color: var(--text-secondary); font-size: 1.02rem; line-height: 1.7; max-width: 740px; margin: 0 auto; }
+.shastra-field-label { color: var(--maroon); font-weight: 600; font-size: 0.92rem; }
+.shastra-submit-row { margin-top: 24px; }
+.shastra-modal-title { font-family: var(--font-serif); color: var(--maroon); font-size: 1.65rem; margin-bottom: 10px; }
+.shastra-modal-desc { color: var(--text); line-height: 1.75; margin-bottom: 18px; }
+.shastra-modal-subtitle { font-family: var(--font-serif); color: var(--primary); margin-bottom: 8px; }
+.shastra-modal-modules { color: var(--text-secondary); line-height: 1.9; padding-inline-start: 20px; margin-bottom: 22px; }
+
+.shastra-data-title { font-family: var(--font-serif); color: var(--maroon); margin-bottom: 8px; }
+.shastra-sanskrit { font-family: var(--font-serif); font-size: 1.12rem; color: var(--text); font-weight: 600; }
+.shastra-data-note { margin-top: 10px; color: var(--text-secondary); font-size: 0.95rem; }
+.shastra-data-strong { color: var(--text); }
+.shastra-data-body { color: var(--text); }

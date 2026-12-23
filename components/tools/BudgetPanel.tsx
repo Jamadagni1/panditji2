@@ -57,10 +57,10 @@ export default function BudgetPanel({ active }: { active: boolean }) {
             <div className="budget-result-box">
                 <p>{tr("अनुमानित कुल राशि (Fixed Price):")}</p>
                 <div className="budget-total">{formatRupees(total, localeOf(lang))}</div>
-                <small style={{ color: "var(--success)", fontWeight: 600 }}>
+                <small className="tool-small-success">
                     <i className="fas fa-shield-alt"></i> {tr("इसके अलावा ₹1 भी अतिरिक्त या छिपा हुआ शुल्क नहीं।")}
                 </small>
-                <div style={{ marginTop: "1rem" }}>
+                <div className="tool-mt">
                     <button
                         type="button"
                         className="book-btn"

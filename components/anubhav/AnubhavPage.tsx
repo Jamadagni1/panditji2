@@ -38,7 +38,7 @@ export default function AnubhavPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("वैदिक")}{" "}<span style={{ color: "var(--primary)" }}>{tr("अनुभव एवं शास्त्र स्पष्टता")}</span>
+                            {tr("वैदिक")}{" "}<span className="anb-accent">{tr("अनुभव एवं शास्त्र स्पष्टता")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("केवल बुकिंग नहीं—अनुष्ठान का वास्तविक भाव, भय-मुक्त शास्त्र ज्ञान, संस्कृत शब्द-मूल, परिवार के लिए संस्कार संवाद और पूजा के बाद की सात्विक दिनचर्या।")}

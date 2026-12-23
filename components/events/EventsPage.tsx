@@ -213,7 +213,7 @@ export default function EventsPage() {
     };
 
     return (
-        <div className="mp-page">
+        <div className="mp-page cp-page">
             <SubNavbar>
                 <li>
                     <Link className="nav-link" href="/services">
@@ -287,7 +287,7 @@ export default function EventsPage() {
                                 ))}
                             </select>
                         </label>
-                        <div className="mp-filter-actions" style={{ gridColumn: "span 1" }}>
+                        <div className="mp-filter-actions ev-filter-actions">
                             {(cityFilter || typeFilter) && (
                                 <button
                                     type="button"
@@ -316,7 +316,7 @@ export default function EventsPage() {
 
                 {/* Events Grid */}
                 {filteredEvents.length === 0 ? (
-                    <div className="mp-card mp-card-lg" style={{ textAlign: "center", alignItems: "center" }}>
+                    <div className="mp-card mp-card-lg ev-card-center">
                         <p className="mp-card-desc">
                             {tr("No events match these filters right now. Try resetting filters or submit a custom request below.")}
                         </p>
@@ -440,7 +440,7 @@ export default function EventsPage() {
                                 )}
                                 <div className="mp-summary-row">
                                     <span>{tr("Venue Address")}</span>
-                                    <strong style={{ textAlign: "right" }}>{confirmation.address}</strong>
+                                    <strong className="cp-text-end">{confirmation.address}</strong>
                                 </div>
                             </div>
 
@@ -475,7 +475,7 @@ export default function EventsPage() {
                         <div className="mp-card mp-card-lg">
                             <form className="mp-form" onSubmit={handleSubmit}>
                                 <div>
-                                    <span className="mp-badge mp-badge-accent" style={{ marginBottom: "0.5rem" }}>
+                                    <span className="mp-badge mp-badge-accent cp-badge-mb">
                                         {tr("Custom & Scheduled Bookings")}
                                     </span>
                                     <h2 className="mp-section-title">{tr("Request Katha / Religious Event Booking")}</h2>

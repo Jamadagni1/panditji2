@@ -193,7 +193,7 @@ export default function PilgrimagePage() {
     };
 
     return (
-        <div className="mp-page">
+        <div className="mp-page cp-page">
             <SubNavbar>
                 <li>
                     <Link className="nav-link" href="/services">
@@ -274,7 +274,7 @@ export default function PilgrimagePage() {
                                         </span>
                                         <span className="mp-badge mp-badge-muted">{tr(pkg.state)}</span>
                                     </div>
-                                    <div className="mp-price" style={{ textAlign: "right" }}>
+                                    <div className="mp-price cp-text-end">
                                         {formatInr(pkg.pricePaise, lang)}
                                         <span className="mp-price-unit">{tr("Per person")}</span>
                                     </div>
@@ -416,7 +416,7 @@ export default function PilgrimagePage() {
                             <div className="mp-card mp-card-lg">
                                 <form className="mp-form" onSubmit={handleSubmit}>
                                     <div>
-                                        <span className="mp-badge mp-badge-accent" style={{ marginBottom: "0.5rem" }}>
+                                        <span className="mp-badge mp-badge-accent cp-badge-mb">
                                             {tr("Yatra Booking Request")}
                                         </span>
                                         <h2 className="mp-section-title">{tr("Book Your Pilgrimage Package")}</h2>
@@ -572,7 +572,7 @@ export default function PilgrimagePage() {
                                     </h3>
                                     <div className="mp-summary-row">
                                         <span>{tr("Package")}</span>
-                                        <strong style={{ textAlign: "right" }}>{tr(selectedPkg.name)}</strong>
+                                        <strong className="cp-text-end">{tr(selectedPkg.name)}</strong>
                                     </div>
                                     <div className="mp-summary-row">
                                         <span>{tr("Duration")}</span>

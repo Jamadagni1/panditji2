@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
+import "../content-pages.css";
 import PilgrimagePage from "@/components/pilgrimage/PilgrimagePage";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

@@ -304,3 +304,24 @@
         padding: 20px;
     }
 }
+
+/* Anubhav panels (replace inline styles) */
+.anb-accent { color: var(--primary); }
+.anb-family-text { color: var(--text-secondary); margin-bottom: 14px; }
+.anb-lead-mb { margin-bottom: 16px; }
+.anb-muted { color: var(--muted); }
+.anb-search { max-width: 460px; margin-bottom: 20px; }
+.anb-search-grow { flex: 1 1 260px; margin-top: 0; }
+.anb-strong-danger { color: var(--danger); display: block; margin-bottom: 5px; }
+.anb-strong-success { color: var(--success); display: block; margin-bottom: 5px; }
+.anb-strong-text { color: var(--text); }
+.anb-text { color: var(--text); line-height: 1.65; }
+.anb-col-440 { max-width: 440px; }
+.anb-col-420 { max-width: 420px; }
+.anb-desc { color: var(--text-secondary); font-size: 0.94rem; }
+.anb-step-title { font-size: 0.92rem; color: var(--success); margin-bottom: 6px; }
+.anb-step-body { font-size: 0.92rem; color: var(--text-secondary); }
+.anb-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.anb-text-secondary { color: var(--text-secondary); }
+.anb-maroon { color: var(--maroon); }
+.anb-link-btn { text-decoration: none; width: auto; padding: 12px 22px; }

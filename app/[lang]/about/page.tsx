@@ -3,6 +3,7 @@ import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
+import "../content-pages.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -80,7 +81,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
     const isHi = lang === "hi";
 
     return (
-        <main className="mp-page">
+        <main className="mp-page cp-page">
             <SubNavbar>
                 <li><Link className="nav-link" href="/categories">{isHi ? "श्रेणियाँ" : "Categories"}</Link></li>
                 <li><Link className="nav-link" href="/services">{isHi ? "सेवाएं" : "Services"}</Link></li>

@@ -13,11 +13,11 @@ export default function TimelinePanel({ active }: { active: boolean }) {
                 <h2>
                     <i className="fas fa-route"></i>{" "}{tr("संकल्प से पूर्णाहुति तक — अनुष्ठान भाव व भूमिका गाइड")}
                 </h2>
-                <p className="exp-lead" style={{ marginBottom: "16px" }}>
+                <p className="exp-lead anb-lead-mb">
                     {tr("पूजा चुनें और जानें कि किस चरण में परिवार के सदस्यों की क्या भूमिका रहे और मन का भाव कैसा हो:")}
                 </p>
 
-                <div style={{ maxWidth: "420px" }}>
+                <div className="anb-col-420">
                     <select
                         className="exp-select"
                         aria-label={tr("पूजा चुनें")}
@@ -34,11 +34,11 @@ export default function TimelinePanel({ active }: { active: boolean }) {
                     {TIMELINE_GUIDES[puja].map((s) => (
                         <div key={s.stage} className="timeline-step-card">
                             <h4>{tr(s.stage)}</h4>
-                            <p style={{ fontSize: "0.92rem", color: "var(--success)", marginBottom: "6px" }}>
+                            <p className="anb-step-title">
                                 <strong>{tr("भाव:")}</strong> {tr(s.bhava)}
                             </p>
-                            <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}>
-                                <strong style={{ color: "var(--text)" }}>{tr("परिवार की भूमिका:")}</strong> {tr(s.role)}
+                            <p className="anb-step-body">
+                                <strong className="anb-strong-text">{tr("परिवार की भूमिका:")}</strong> {tr(s.role)}
                             </p>
                         </div>
                     ))}

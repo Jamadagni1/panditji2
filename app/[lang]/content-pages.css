@@ -1,0 +1,79 @@
+/* Shared polish for content pages built on marketplace.css (about, FAQ, legal,
+ * support, contact, events, pilgrimage). Scoped under `.cp-page` so it never
+ * leaks into commerce pages. Uses root tokens from app/globals.css only.
+ */
+
+.cp-page .mp-hero {
+    margin-bottom: 1.75rem;
+}
+
+@media (min-width: 640px) {
+    .cp-page .mp-hero {
+        margin-bottom: 2.5rem;
+    }
+}
+
+.cp-page .mp-title {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1.4;
+}
+
+.cp-page .mp-section-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.35;
+}
+
+.cp-page h1,
+.cp-page h2,
+.cp-page h3 {
+    line-height: 1.4;
+}
+
+/* Legal / info prose: readable measure and body size */
+.cp-page .mp-prose {
+    max-width: 72ch;
+    margin-inline: auto;
+    padding: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+@media (min-width: 640px) {
+    .cp-page .mp-prose {
+        padding: 2rem;
+    }
+}
+
+.cp-page .mp-prose h2 {
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    margin: 1.75rem 0 0.6rem;
+}
+
+.cp-page .mp-prose h3 {
+    font-size: 1.1rem;
+}
+
+.cp-page .mp-prose li,
+.cp-page .mp-prose p {
+    overflow-wrap: anywhere;
+}
+
+/* Phones: inputs at 16px stop iOS zoom-on-focus; no sideways scroll */
+@media (max-width: 639px) {
+    .cp-page .mp-input,
+    .cp-page .mp-form input,
+    .cp-page .mp-form select,
+    .cp-page .mp-form textarea {
+        font-size: 16px;
+    }
+
+    .cp-page .mp-card {
+        padding: 1rem;
+    }
+}
+
+/* Shared helpers for events and pilgrimage (replace inline styles) */
+.cp-text-end { text-align: end; }
+.cp-badge-mb { margin-bottom: 0.5rem; }
+.ev-filter-actions { grid-column: span 1; }
+.ev-card-center { text-align: center; align-items: center; }

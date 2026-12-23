@@ -36,7 +36,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
                     <ul className="checklist-ul">
                         {data.kit.map((item) => (
                             <li key={item}>
-                                <i className="fas fa-check-circle" style={{ color: "var(--success)" }}></i> {tr(item)}
+                                <i className="fas fa-check-circle tool-icon-success"></i> {tr(item)}
                             </li>
                         ))}
                     </ul>
@@ -47,7 +47,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
                     <ul key={puja} className="checklist-ul">
                         {data.home.map((item) => (
                             <li key={item}>
-                                <label style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }}>
+                                <label className="tool-check-label">
                                     <input type="checkbox" /> <span>{tr(item)}</span>
                                 </label>
                             </li>
@@ -57,8 +57,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
             </div>
             <button
                 type="button"
-                className="book-btn"
-                style={{ marginTop: "1.5rem" }}
+                className="book-btn tool-mt-lg"
                 onClick={() => window.open(whatsappShareLink(buildChecklistShareMessage(puja, tr)), "_blank")}
             >
                 <i className="fab fa-whatsapp"></i> {tr("घर के सामान की लिस्ट WhatsApp पर भेजें")}

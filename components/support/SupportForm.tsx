@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLang } from "@/lib/lang";
 import { useSiteConfig } from "@/lib/site-config";
+import "./support.css";
 
 export type SupportTopic = "contact" | "support" | "complaint";
 
@@ -137,25 +138,25 @@ export default function SupportForm({
     if (submittedId) {
         return (
             <div className="mp-card mp-card-lg" role="status" aria-live="polite">
-                <div className="mp-badge mp-badge-success" style={{ marginBottom: 12 }}>
+                <div className="mp-badge mp-badge-success sf-badge-mb">
                     <i className="fas fa-check-circle" aria-hidden="true"></i>{" "}
                     {isHi ? "संदेश प्राप्त हुआ" : "Request Received"}
                 </div>
-                <h3 className="mp-card-title" style={{ marginBottom: 8 }}>
+                <h3 className="mp-card-title sf-title-mb">
                     {isHi ? "धन्यवाद! हमारी टीम शीघ्र संपर्क करेगी।" : "Thank you! Our team will respond shortly."}
                 </h3>
-                <p className="mp-card-desc" style={{ marginBottom: 12 }}>
+                <p className="mp-card-desc sf-desc-mb">
                     {isHi
                         ? `आपका ${topicLabels[activeTopic]} सफलतापूर्वक दर्ज हो गया है।`
                         : `Your ${topicLabels[activeTopic].toLowerCase()} has been submitted successfully.`}
                 </p>
                 {submittedId !== "RECEIVED" && (
-                    <p style={{ fontSize: "0.92rem", opacity: 0.9, marginBottom: 16 }}>
+                    <p className="sf-note">
                         <strong>{isHi ? "संदर्भ ID:" : "Reference ID:"}</strong>{" "}
                         <code>{submittedId}</code>
                     </p>
                 )}
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <div className="sf-actions">
                     <a
                         href={whatsappHref}
                         target="_blank"
@@ -179,14 +180,14 @@ export default function SupportForm({
 
     return (
         <div className="mp-card">
-            {heading && <h2 style={{ marginBottom: 6 }}>{heading}</h2>}
-            {subtitle && <p style={{ opacity: 0.82, marginBottom: 16 }}>{subtitle}</p>}
+            {heading && <h2 className="sf-heading">{heading}</h2>}
+            {subtitle && <p className="sf-subtitle">{subtitle}</p>}
 
             {allowComplaintToggle && (
                 <div
                     role="group"
                     aria-label={isHi ? "अनुरोध का प्रकार" : "Request type"}
-                    style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}
+                    className="sf-type-group"
                 >
                     <button
                         type="button"
@@ -225,12 +226,7 @@ export default function SupportForm({
                     />
                 </div>
 
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                        gap: 12
-                    }}
+                <div className="sf-grid-fields"
                 >
                     <div className="mp-field">
                         <label htmlFor="support-phone">
@@ -296,7 +292,7 @@ export default function SupportForm({
                     </div>
                 )}
 
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <div className="sf-actions sf-actions--center">
                     <button type="submit" className="mp-btn" disabled={submitting}>
                         <i className="fas fa-paper-plane" aria-hidden="true"></i>{" "}
                         {submitting

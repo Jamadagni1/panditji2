@@ -336,3 +336,25 @@
         transition: none;
     }
 }
+
+/* Page-level helpers (replace inline styles) */
+.panchang-accent { color: var(--primary); }
+.panchang-date-meta { font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); }
+.panchang-clock { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+.panchang-box-title { color: var(--maroon); margin-bottom: 14px; }
+.panchang-box-text { font-size: 1.02rem; line-height: 2; color: var(--text-secondary); }
+.panchang-section-title { color: var(--maroon); }
+.panchang-icon { color: var(--primary); }
+.panchang-guide-title { color: var(--maroon); margin-bottom: 10px; }
+.panchang-guide-line { margin-top: 8px; }
+.panchang-good { color: var(--success); }
+.panchang-guide-warn { color: var(--danger); }
+.panchang-choghadiya-title { color: var(--maroon); margin-bottom: 6px; }
+.panchang-muted { color: var(--muted); font-size: 0.95rem; }
+.panchang-slot { font-size: 0.88rem; color: var(--muted); }
+.panchang-status { font-size: 1.12rem; margin: 4px 0; }
+.panchang-slot-note { font-size: 0.86rem; color: var(--text-secondary); }
+.panchang-tools-title { color: var(--maroon); margin-bottom: 4px; }
+.panchang-tools-copy { color: var(--text-secondary); font-size: 0.95rem; }
+.panchang-tool-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.panchang-tool-link { text-decoration: none; }

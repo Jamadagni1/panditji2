@@ -79,7 +79,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
     return (
         <div className={`tool-panel${active ? " active" : ""}`}>
             <h2 className="tool-heading">{tr("3. मेरा संकल्प कार्ड (सभी विवरण बॉक्स)")}</h2>
-            <p style={{ marginBottom: "1.2rem", color: "var(--text-secondary)" }}>
+            <p className="tool-intro-sm">
                 {introStart}<code>{BLANK}</code>{introEnd}
             </p>
 
@@ -99,7 +99,7 @@ export default function SankalpPanel({ active }: { active: boolean }) {
                 ))}
             </div>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "1.2rem" }}>
+            <div className="tool-actions">
                 <button type="button" className="book-btn" onClick={generate}>
                     <i className="fas fa-magic"></i> {tr("संकल्प कार्ड बनाएं")}
                 </button>
@@ -109,24 +109,24 @@ export default function SankalpPanel({ active }: { active: boolean }) {
             </div>
 
             {card && (
-                <div className="sankalp-card" style={{ display: "block" }}>
-                    <h3 style={{ color: "var(--maroon)", marginBottom: "12px" }}>
-                        <i className="fas fa-om" style={{ color: "var(--primary)" }}></i> {tr("आपका पूजा संकल्प")}
+                <div className="sankalp-card tool-block">
+                    <h3 className="tool-h3-maroon">
+                        <i className="fas fa-om tool-icon-primary"></i> {tr("आपका पूजा संकल्प")}
                     </h3>
-                    <div ref={cardTextRef} lang="sa" dir="ltr" style={{ lineHeight: 1.9, fontSize: "1rem", color: "var(--text)" }}>
+                    <div ref={cardTextRef} lang="sa" dir="ltr" className="tool-sankalp-text">
                         <p>
                             ॐ तत्सत् श्रीब्रह्मणो द्वितीयपरार्धे श्रीश्वेतवाराहकल्पे वैवस्वतमन्वन्तरे अष्टाविंशतितमे कलियुगे कलिप्रथमचरणे जम्बूद्वीपे भारतवर्षे भरतखण्डे आर्यावर्तैकदेशान्तर्गते पुण्यप्रदेशे {filled(card.city)} नगरे {filled(card.place)} स्थाने प्रवर्तमानस्याद्यब्रह्मणो द्वितीयपरार्धे श्रीश्वेतवाराहकल्पे वैवस्वतमन्वन्तरे अष्टाविंशतितमे कलियुगे कलिप्रथमचरणे {filled(card.samvatsara)} नाम संवत्सरे {filled(card.ayana)} अयने {filled(card.ritu)} ऋतौ {filled(card.masa)} मासे {filled(card.paksha)} पक्षे {filled(card.tithi)} तिथौ {filled(card.vasara)} वासरे {filled(card.nakshatra)} नक्षत्रे {filled(card.yoga)} योगे {filled(card.karana)} करणे एवं गुणविशेषणविशिष्टायां शुभपुण्यतिथौ।
                         </p>
-                        <p style={{ marginTop: "10px" }}>
+                        <p className="tool-mt-sm">
                             {card.gotra ? <strong>{card.gotra}</strong> : <strong>कश्यप</strong>} गोत्रोत्पन्नः अहं <strong>{card.name || "यजमान"}</strong> सपरिवारः मम आत्मनः श्रुतिस्मृतिपुराणोक्तफलप्राप्त्यर्थं सकलपापक्षयपूर्वकं सर्वारिष्टनिवारणार्थम्, आयुरारोग्यैश्वर्याभिवृद्ध्यर्थं, धर्मार्थकाममोक्षचतुर्विधपुरुषार्थसिद्ध्यर्थं, श्रीपरमेश्वरप्रीत्यर्थं, श्रीसाम्बसदाशिवप्रीत्यर्थं {filled(card.puja)} पूजा/यज्ञ/पाठ/कथा करिष्ये।
                         </p>
                     </div>
                     {!card.gotra && (
-                        <p style={{ fontSize: "0.85rem", color: "var(--gold)", marginTop: "10px", fontWeight: 600 }}>
+                        <p className="tool-small-gold">
                             {tr("*शास्त्र नियम: यदि अपना गोत्र ज्ञात न हो, तो महर्षि कश्यप (कश्यप गोत्र) का उच्चारण करना सर्वमान्य है।")}
                         </p>
                     )}
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "1rem" }}>
+                    <div className="tool-actions-sm">
                         <button type="button" className="tool-tab" onClick={copyText}>
                             <i className="fas fa-copy"></i> {tr("पाठ कॉपी करें")}
                         </button>

@@ -368,3 +368,39 @@
     .yoga-modal,
     .yoga-modal-card { transition: none; }
 }
+
+/* Shared page-level helpers (replace inline styles) */
+.yoga-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
+.yoga-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 26px; text-decoration: none; }
+.yoga-cta--lg { padding: 14px 32px; }
+.yoga-cta--block { width: 100%; padding: 14px; }
+.yoga-cta--success { background: var(--success); color: var(--surface); }
+.yoga-cta--primary { background: var(--primary); color: var(--surface); }
+.yoga-programs-section { padding-top: 48px; padding-bottom: 56px; }
+.yoga-programs-title { font-family: var(--font-serif); color: var(--text); margin-bottom: 20px; font-size: var(--fs-h2); border-inline-start: 4px solid var(--success); padding-inline-start: 14px; }
+.yoga-card-title { font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 10px; color: var(--maroon); }
+.yoga-card-title--hot { color: var(--primary); }
+.yoga-card-desc { color: var(--text-secondary); margin-bottom: 14px; line-height: 1.65; }
+.yoga-demo-btn { flex: 1; padding: 11px 16px; min-height: 44px; font-size: 0.92rem; background: var(--success); color: var(--surface); }
+.yoga-demo-btn--hot { background: var(--primary); }
+.yoga-kicker { display: inline-block; padding: 5px 14px; border-radius: var(--radius-pill); background: var(--primary-soft); border: 1px solid rgba(194, 65, 12, 0.25); color: var(--primary); font-weight: 700; font-size: 0.82rem; margin-bottom: 12px; }
+.yoga-kicker--success { background: var(--success-soft); border-color: rgba(21, 128, 61, 0.25); color: var(--success); }
+.yoga-spotlight-title { font-family: var(--font-serif); color: var(--maroon); font-size: clamp(1.45rem, 2.8vw, 1.9rem); margin-bottom: 12px; }
+.yoga-spotlight-copy { color: var(--text-secondary); line-height: 1.75; margin-bottom: 14px; }
+.yoga-hot-list i { color: var(--primary); }
+.yoga-instructors { background: var(--bg-subtle); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-top: 56px; padding-bottom: 56px; }
+.yoga-instructors-title { font-family: var(--font-serif); color: var(--text); margin-bottom: 36px; text-align: center; font-size: clamp(1.7rem, 3.2vw, 2.25rem); }
+.yoga-text-success { color: var(--success); }
+.yoga-avatar--success { background: var(--success-soft); border-color: rgba(21, 128, 61, 0.35); color: var(--success); }
+.yoga-muted { color: var(--text-secondary); }
+.yoga-booking-section { padding-top: 56px; padding-bottom: 72px; }
+.yoga-booking-title { font-family: var(--font-serif); color: var(--success); font-size: clamp(1.45rem, 2.8vw, 1.85rem); margin-bottom: 8px; }
+.yoga-field-label { color: var(--text); font-weight: 600; font-size: 0.92rem; }
+.yoga-submit-row { margin-top: 24px; }
+.yoga-modal-title { font-family: var(--font-serif); color: var(--maroon); font-size: 1.65rem; margin-bottom: 10px; }
+.yoga-modal-title--hot { color: var(--primary); }
+.yoga-modal-desc { color: var(--text); line-height: 1.75; margin-bottom: 16px; }
+.yoga-modal-subtitle { font-family: var(--font-serif); color: var(--success); margin-bottom: 6px; }
+.yoga-modal-benefits { color: var(--text-secondary); line-height: 1.85; padding-inline-start: 20px; margin-bottom: 16px; }
+.yoga-asanas-note { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--success-soft); border-inline-start: 4px solid var(--success); color: var(--text); margin-bottom: 22px; }
+.yoga-asanas-note strong { color: var(--success); }

@@ -4,6 +4,7 @@ import SubNavbar from "@/components/SubNavbar";
 import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
+import "../content-pages.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -22,7 +23,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
     return (
         <>
             <SubNavbar />
-            <main className="mp-page">
+            <main className="mp-page cp-page">
                 <div className="mp-container-narrow">
                 <section className="mp-hero">
                     <span className="mp-eyebrow">

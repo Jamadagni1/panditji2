@@ -18,7 +18,7 @@ export default function FamilyPanel({ active }: { active: boolean }) {
                     {FAMILY_SANSKAAR_STORIES.map((item) => (
                         <div key={item.title} className="story-card">
                             <h3>{tr(item.title)}</h3>
-                            <p style={{ color: "var(--text-secondary)", marginBottom: "14px" }}>{tr(item.essence)}</p>
+                            <p className="anb-family-text">{tr(item.essence)}</p>
                             <div className="kid-tip-pill">{tr(item.kidExplain)}</div>
                         </div>
                     ))}

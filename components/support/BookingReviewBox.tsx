@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import "./support.css";
 
 type Props = {
     bookingId: string;
@@ -20,7 +21,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
 
     if (done) {
         return (
-            <p className="muted" style={{ marginTop: "0.65rem", color: "var(--success)" }} role="status">
+            <p className="muted brb-status" role="status">
                 {isHi
                     ? "धन्यवाद! आपकी समीक्षा स्वीकृति के लिए दर्ज कर ली गई है।"
                     : "Thank you! Your review has been submitted for approval."}
@@ -68,8 +69,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
         return (
             <button
                 type="button"
-                className="link-btn"
-                style={{ marginTop: "0.5rem" }}
+                className="link-btn brb-open"
                 onClick={() => setOpen(true)}
             >
                 {isHi ? "समीक्षा लिखें" : "Write a Review"}
@@ -78,8 +78,8 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
     }
 
     return (
-        <form onSubmit={handleSubmit} style={{ marginTop: "0.75rem", display: "grid", gap: "0.5rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+        <form onSubmit={handleSubmit} className="brb-form">
+            <div className="brb-rating">
                 <span className="muted">{isHi ? "रेटिंग:" : "Rating:"}</span>
                 {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -88,14 +88,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                         aria-label={`${star} star${star > 1 ? "s" : ""}`}
                         aria-pressed={rating >= star}
                         onClick={() => setRating(star)}
-                        style={{
-                            background: "transparent",
-                            border: "none",
-                            cursor: "pointer",
-                            fontSize: "1.15rem",
-                            color: rating >= star ? "#fbbf24" : "#64748b",
-                            padding: "0 0.1rem"
-                        }}
+                        className={`brb-star${rating >= star ? " is-on" : ""}`}
                     >
                         ★
                     </button>
@@ -107,7 +100,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 onChange={(e) => setCity(e.target.value)}
                 maxLength={100}
                 placeholder={isHi ? "आपका शहर (वैकल्पिक)" : "Your city (optional)"}
-                style={{ padding: "0.5rem 0.7rem", borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "inherit" }}
+                className="brb-input"
             />
             <textarea
                 rows={2}
@@ -116,10 +109,10 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 maxLength={1000}
                 required
                 placeholder={isHi ? "पूजा सेवा का आपका अनुभव..." : "Share your experience with the ritual service..."}
-                style={{ padding: "0.5rem 0.7rem", borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "inherit" }}
+                className="brb-input"
             />
-            {error && <p className="muted" style={{ color: "var(--danger)" }} role="alert">{error}</p>}
-            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+            {error && <p className="muted brb-error" role="alert">{error}</p>}
+            <div className="brb-actions">
                 <button type="submit" className="link-btn" disabled={submitting}>
                     {submitting ? (isHi ? "भेज रहे हैं..." : "Submitting...") : isHi ? "समीक्षा भेजें" : "Submit Review"}
                 </button>

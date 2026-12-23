@@ -40,7 +40,7 @@ export default function ToolsPage() {
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("वैदिक")} <span style={{ color: "var(--primary)" }}>{tr("पूजा टूल्स व गाइड")}</span>
+                            {tr("वैदिक")} <span className="tool-accent">{tr("पूजा टूल्स व गाइड")}</span>
                         </h1>
                         <p className="section-subtitle">{tr("पूजा की तैयारी, बजट, संकल्प और शास्त्र-सम्मत जानकारी — सब एक ही जगह।")}</p>
                     </div>

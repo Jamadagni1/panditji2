@@ -9,12 +9,12 @@ function AudioClip({ src }: { src: string }) {
 
     if (failed) {
         return (
-            <p style={{ marginTop: "10px", color: "var(--muted)" }}>{tr("ऑडियो अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।")}</p>
+            <p className="tool-note">{tr("ऑडियो अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।")}</p>
         );
     }
 
     return (
-        <audio controls preload="none" style={{ width: "100%", marginTop: "10px" }}>
+        <audio controls preload="none" className="tool-audio">
             <source src={src} type="audio/mpeg" onError={() => setFailed(true)} />
             {tr("आपका ब्राउज़र ऑडियो सपोर्ट नहीं करता।")}
         </audio>
@@ -26,7 +26,7 @@ export default function AudioPanel({ active }: { active: boolean }) {
     return (
         <div className={`tool-panel${active ? " active" : ""}`}>
             <h2 className="tool-heading">{tr("5. प्रमाणित विद्वानों का मंत्र उच्चारण सुनें")}</h2>
-            <p style={{ marginBottom: "1.5rem", color: "var(--text-secondary)" }}>
+            <p className="tool-intro">
                 {tr("बुकिंग से पहले हमारे गुरुकुल एवं संस्कृत विश्वविद्यालय से शिक्षित पंडितों का शुद्ध वैदिक उच्चारण सुनें।")}
             </p>
             <div className="audio-grid">

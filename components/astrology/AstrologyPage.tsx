@@ -1,5 +1,5 @@
 "use client";
-import { ChangeEvent, CSSProperties, useMemo, useState } from "react";
+import { ChangeEvent, useMemo, useState } from "react";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
@@ -16,17 +16,6 @@ import {
     buildAstroQueryMessage,
     whatsappLink
 } from "@/lib/astrology-data";
-
-const sectionTitleStyle: CSSProperties = {
-    color: "var(--maroon)",
-    marginBottom: "1.2rem",
-    fontSize: "1.9rem",
-    borderInlineStart: "4px solid var(--primary)",
-    paddingInlineStart: "15px"
-};
-
-const goldLabelStyle: CSSProperties = { color: "var(--text)", fontWeight: 600 };
-const mutedStyle: CSSProperties = { color: "var(--muted)" };
 
 export default function AstrologyPage({ items }: { items: Astrologer[] }) {
     const { lang, tr } = useLang();
@@ -54,21 +43,21 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
             <Reveal />
 
             {/* HERO & HIGHLIGHTS */}
-            <section className="section" style={{ paddingTop: "calc(var(--nav-h) + 32px)", paddingBottom: "40px" }}>
+            <section className="section astro-hero">
                 <div className="container">
                     <div className="section-header">
                         <h1 className="section-title">
-                            {tr("वैदिक")} <span style={{ color: "var(--primary)" }}>{tr("ज्योतिष परामर्श")}</span>
+                            {tr("वैदिक")} <span className="astro-accent">{tr("ज्योतिष परामर्श")}</span>
                         </h1>
                         <p className="section-subtitle">
                             {tr("जन्म कुंडली, विवाह व गुण मिलान, करियर दिशा, मुहूर्त और वास्तु — अनुभवी आचार्यों व ज्योतिषियों से स्पष्ट, व्यावहारिक और भय-मुक्त मार्गदर्शन।")}
                         </p>
 
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "1.5rem" }}>
-                            <a href="#astroBookingFormSection" className="book-btn" style={{ textDecoration: "none", padding: "0.95rem 2rem" }}>
+                        <div className="astro-hero-actions">
+                            <a href="#astroBookingFormSection" className="book-btn astro-cta">
                                 <i className="fab fa-whatsapp"></i> {tr("जन्म विवरण भेजकर परामर्श लें")}
                             </a>
-                            <a href="#astrologersSection" className="tool-tab" style={{ textDecoration: "none", padding: "0.95rem 1.8rem" }}>
+                            <a href="#astrologersSection" className="tool-tab astro-cta astro-cta--alt">
                                 <i className="fas fa-user-tie"></i> {tr("विशेषज्ञ देखें")}
                             </a>
                         </div>
@@ -100,10 +89,10 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
             </section>
 
             {/* CONSULTATION TOPICS */}
-            <section className="section" style={{ paddingTop: "15px", paddingBottom: "35px" }}>
+            <section className="section astro-topics">
                 <div className="container">
-                    <h2 style={{ ...sectionTitleStyle, marginBottom: "0.6rem", fontSize: "1.9rem" }}>{tr("प्रमुख परामर्श विषय")}</h2>
-                    <p style={mutedStyle}>{tr("जीवन के विभिन्न चरणों में स्पष्ट निर्णय के लिए परामर्श क्षेत्र चुनें:")}</p>
+                    <h2 className="astro-section-title astro-section-title--tight">{tr("प्रमुख परामर्श विषय")}</h2>
+                    <p className="astro-muted">{tr("जीवन के विभिन्न चरणों में स्पष्ट निर्णय के लिए परामर्श क्षेत्र चुनें:")}</p>
 
                     <div className="astro-services-grid">
                         <div className="astro-topic-card">
@@ -127,9 +116,9 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
             </section>
 
             {/* ASTROLOGERS SECTION */}
-            <section id="astrologersSection" className="section" style={{ paddingTop: "20px" }}>
+            <section id="astrologersSection" className="section astro-people-section">
                 <div className="container">
-                    <h2 style={sectionTitleStyle}>{tr("हमारे अनुभवी ज्योतिषी एवं परामर्शदाता")}</h2>
+                    <h2 className="astro-section-title">{tr("हमारे अनुभवी ज्योतिषी एवं परामर्शदाता")}</h2>
 
                     <div className="astro-filter-bar">
                         {ASTROLOGER_FILTERS.map((f) => (
@@ -150,9 +139,9 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                             <div key={person.id} className="pandit-card">
                                 <div className="pandit-avatar"><i className={person.avatar}></i></div>
                                 <h3>{person.name}</h3>
-                                <p style={{ color: "var(--gold)", marginBottom: "10px", fontWeight: 600 }}>{tr(person.role)}</p>
-                                <p style={{ color: "var(--text-secondary)", lineHeight: 1.65 }}>{tr(person.exp)}</p>
-                                <div className="service-price" style={{ fontSize: "1.7rem", margin: "15px 0" }}>{tr(person.fee)}</div>
+                                <p className="astro-role">{tr(person.role)}</p>
+                                <p className="astro-exp">{tr(person.exp)}</p>
+                                <div className="service-price astro-fee">{tr(person.fee)}</div>
                                 <button
                                     type="button"
                                     className="book-btn"
@@ -172,19 +161,19 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
             </section>
 
             {/* DETAILED BIRTH DETAILS & CONSULTATION FORM */}
-            <section id="astroBookingFormSection" className="section" style={{ paddingTop: "20px" }}>
+            <section id="astroBookingFormSection" className="section astro-booking-section">
                 <div className="container">
                     <div className="astro-form-panel">
-                        <h2 style={{ color: "var(--maroon)", fontSize: "1.9rem", marginBottom: "6px" }}>
-                            <i className="fas fa-star-and-crescent" style={{ color: "var(--primary)" }}></i> {tr("अपना जन्म विवरण और प्रश्न भेजें")}
+                        <h2 className="astro-form-title">
+                            <i className="fas fa-star-and-crescent astro-accent"></i> {tr("अपना जन्म विवरण और प्रश्न भेजें")}
                         </h2>
-                        <p style={mutedStyle}>
+                        <p className="astro-muted">
                             {tr("सटीक मार्गदर्शन के लिए अपनी जन्मतिथि, समय और स्थान भरें — विवरण सीधे WhatsApp पर तैयार हो जाएगा।")}
                         </p>
 
                         <div className="astro-form-grid">
                             <div>
-                                <label htmlFor="astroName" style={goldLabelStyle}>{tr("आपका नाम")}</label>
+                                <label htmlFor="astroName" className="astro-field-label">{tr("आपका नाम")}</label>
                                 <input
                                     id="astroName"
                                     type="text"
@@ -195,15 +184,15 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                                 />
                             </div>
                             <div>
-                                <label htmlFor="astroDob" style={goldLabelStyle}>{tr("जन्मतिथि (Date of Birth)")}</label>
+                                <label htmlFor="astroDob" className="astro-field-label">{tr("जन्मतिथि (Date of Birth)")}</label>
                                 <input id="astroDob" type="date" min="1900-01-01" max="2100-12-31" className="astro-input" value={form.dob} onChange={setField("dob")} />
                             </div>
                             <div>
-                                <label htmlFor="astroTime" style={goldLabelStyle}>{tr("जन्म समय (अनुमानित भी चल सकता है)")}</label>
+                                <label htmlFor="astroTime" className="astro-field-label">{tr("जन्म समय (अनुमानित भी चल सकता है)")}</label>
                                 <input id="astroTime" type="time" className="astro-input" value={form.time} onChange={setField("time")} />
                             </div>
                             <div>
-                                <label htmlFor="astroPlace" style={goldLabelStyle}>{tr("जन्म स्थान (शहर / जिला / राज्य)")}</label>
+                                <label htmlFor="astroPlace" className="astro-field-label">{tr("जन्म स्थान (शहर / जिला / राज्य)")}</label>
                                 <input
                                     id="astroPlace"
                                     type="text"
@@ -214,7 +203,7 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                                 />
                             </div>
                             <div>
-                                <label htmlFor="astroTopic" style={goldLabelStyle}>{tr("परामर्श का मुख्य विषय")}</label>
+                                <label htmlFor="astroTopic" className="astro-field-label">{tr("परामर्श का मुख्य विषय")}</label>
                                 <select id="astroTopic" className="astro-input" value={form.topic} onChange={setField("topic")}>
                                     {ASTRO_TOPICS.map((topic) => (
                                         <option key={topic} value={topic}>{tr(topic)}</option>
@@ -222,7 +211,7 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="astroMedium" style={goldLabelStyle}>{tr("परामर्श का माध्यम")}</label>
+                                <label htmlFor="astroMedium" className="astro-field-label">{tr("परामर्श का माध्यम")}</label>
                                 <select id="astroMedium" className="astro-input" value={form.medium} onChange={setField("medium")}>
                                     {ASTRO_MEDIUMS.map((medium) => (
                                         <option key={medium} value={medium}>{tr(medium)}</option>
@@ -231,8 +220,8 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                             </div>
                         </div>
 
-                        <div style={{ marginTop: "1.1rem", textAlign: "left" }}>
-                            <label htmlFor="astroQuestion" style={goldLabelStyle}>{tr("आपके मुख्य प्रश्न (वैकल्पिक)")}</label>
+                        <div className="astro-field-tight">
+                            <label htmlFor="astroQuestion" className="astro-field-label">{tr("आपके मुख्य प्रश्न (वैकल्पिक)")}</label>
                             <textarea
                                 id="astroQuestion"
                                 className="astro-input"
@@ -243,11 +232,10 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                             />
                         </div>
 
-                        <div style={{ marginTop: "1.5rem", textAlign: "center" }}>
+                        <div className="astro-submit-row">
                             <button
                                 type="button"
-                                className="book-btn"
-                                style={{ width: "auto", padding: "1.05rem 2.5rem" }}
+                                className="book-btn astro-cta--submit"
                                 onClick={() => window.open(whatsappLink(buildAstroQueryMessage(form, tr, lang)), "_blank")}
                             >
                                 <i className="fab fa-whatsapp"></i> {tr("WhatsApp पर परामर्श अनुरोध भेजें")}

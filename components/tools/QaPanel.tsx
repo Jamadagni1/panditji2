@@ -20,21 +20,20 @@ export default function QaPanel({ active }: { active: boolean }) {
             <h2 className="tool-heading">{tr("6. आम सवाल, शास्त्र का सीधा जवाब (बिना डर के)")}</h2>
             <input
                 type="search"
-                className="tool-input"
+                className="tool-input tool-search"
                 aria-label={tr("सवाल खोजें")}
                 placeholder={tr("सवाल खोजें (जैसे: मंदिर, खंडित मूर्ति, गोत्र)...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                style={{ marginBottom: "1.2rem" }}
             />
             <div className="qa-list">
                 {items.length === 0 ? (
-                    <p style={{ color: "var(--muted)" }}>{tr("कोई मिलता-जुलता सवाल नहीं मिला।")}</p>
+                    <p className="tool-muted">{tr("कोई मिलता-जुलता सवाल नहीं मिला।")}</p>
                 ) : (
                     items.map((item) => (
                         <div key={item.q} className="qa-card">
                             <h4>
-                                <i className="fas fa-lightbulb" style={{ color: "var(--gold)" }}></i> {tr(item.q)}
+                                <i className="fas fa-lightbulb tool-icon-gold"></i> {tr(item.q)}
                             </h4>
                             <p>{tr(item.a)}</p>
                         </div>

@@ -1,0 +1,22 @@
+
+
+/* Support form and booking review box (replace inline styles) */
+.sf-badge-mb { margin-bottom: 12px; }
+.sf-title-mb { margin-bottom: 8px; }
+.sf-desc-mb { margin-bottom: 12px; }
+.sf-note { font-size: 0.92rem; opacity: 0.9; margin-bottom: 16px; }
+.sf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sf-actions--center { align-items: center; }
+.sf-heading { margin-bottom: 6px; }
+.sf-subtitle { opacity: 0.82; margin-bottom: 16px; }
+.sf-type-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.sf-grid-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.brb-status { margin-top: 0.65rem; color: var(--success); }
+.brb-open { margin-top: 0.5rem; }
+.brb-form { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+.brb-rating { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.brb-star { background: transparent; border: none; cursor: pointer; font-size: 1.15rem; color: #64748b; padding: 0 0.1rem; }
+.brb-star.is-on { color: #fbbf24; }
+.brb-input { padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: inherit; }
+.brb-error { color: var(--danger); }
+.brb-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }

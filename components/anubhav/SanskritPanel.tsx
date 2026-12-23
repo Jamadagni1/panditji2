@@ -28,11 +28,10 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                     ))}
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "20px" }}>
+                <div className="anb-row">
                     <input
                         type="text"
-                        className="exp-input"
-                        style={{ flex: "1 1 260px", marginTop: 0 }}
+                        className="exp-input anb-search-grow"
                         aria-label={tr("शब्द या नाम खोजें")}
                         placeholder={tr("शब्द या नाम लिखें (जैसे: अद्वैत, संकल्प, आर्य)...")}
                         value={word}
@@ -42,8 +41,7 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                         href="https://naamin.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="book-btn"
-                        style={{ textDecoration: "none", width: "auto", padding: "12px 22px" }}
+                        className="book-btn anb-link-btn"
                     >
                         <i className="fas fa-wand-sparkles"></i>{" "}{tr("Naamin पर 1 लाख+ नाम खोजें")}
                     </a>
@@ -53,8 +51,8 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                     {result.kind === "none" ? (
                         <>
                             <h3>{tr('शब्द: "{word}"', { word: result.word })}</h3>
-                            <p style={{ color: "var(--text-secondary)" }}>
-                                {beforeSite}<strong style={{ color: "var(--maroon)" }}>Naamin (naamin.com)</strong>{afterSite}
+                            <p className="anb-text-secondary">
+                                {beforeSite}<strong className="anb-maroon">Naamin (naamin.com)</strong>{afterSite}
                             </p>
                         </>
                     ) : (
@@ -62,9 +60,9 @@ export default function SanskritPanel({ active }: { active: boolean }) {
                             <h3>
                                 {tr(result.kind === "example" ? "उदाहरण: {word}" : "शब्द: {word}", { word: result.key })}
                             </h3>
-                            <p><strong style={{ color: "var(--maroon)" }}>{tr("धातु व व्युत्पत्ति:")}</strong> {tr(result.entry.root)}</p>
-                            <p><strong style={{ color: "var(--maroon)" }}>{tr("शास्त्रीय अर्थ:")}</strong> {tr(result.entry.meaning)}</p>
-                            <p><strong style={{ color: "var(--maroon)" }}>{tr("जीवन-प्रेरणा:")}</strong> {tr(result.entry.lifeValue)}</p>
+                            <p><strong className="anb-maroon">{tr("धातु व व्युत्पत्ति:")}</strong> {tr(result.entry.root)}</p>
+                            <p><strong className="anb-maroon">{tr("शास्त्रीय अर्थ:")}</strong> {tr(result.entry.meaning)}</p>
+                            <p><strong className="anb-maroon">{tr("जीवन-प्रेरणा:")}</strong> {tr(result.entry.lifeValue)}</p>
                         </>
                     )}
                 </div>

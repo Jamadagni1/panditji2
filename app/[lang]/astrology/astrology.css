@@ -227,3 +227,24 @@
         transform: none;
     }
 }
+
+/* Page-level helpers (replace inline styles) */
+.astro-hero { padding-top: calc(var(--nav-h) + 32px); padding-bottom: 40px; }
+.astro-topics { padding-top: 15px; padding-bottom: 35px; }
+.astro-people-section { padding-top: 20px; }
+.astro-booking-section { padding-top: 20px; }
+.astro-accent { color: var(--primary); }
+.astro-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 1.5rem; }
+.astro-cta { text-decoration: none; padding: 0.95rem 2rem; }
+.astro-cta--alt { text-decoration: none; padding: 0.95rem 1.8rem; }
+.astro-cta--submit { width: auto; padding: 1.05rem 2.5rem; }
+.astro-section-title { color: var(--maroon); margin-bottom: 1.2rem; font-size: 1.9rem; border-inline-start: 4px solid var(--primary); padding-inline-start: 15px; }
+.astro-section-title--tight { margin-bottom: 0.6rem; }
+.astro-muted { color: var(--muted); }
+.astro-role { color: var(--gold); margin-bottom: 10px; font-weight: 600; }
+.astro-exp { color: var(--text-secondary); line-height: 1.65; }
+.astro-fee { font-size: 1.7rem; margin: 15px 0; }
+.astro-form-title { color: var(--maroon); font-size: 1.9rem; margin-bottom: 6px; }
+.astro-field-label { color: var(--text); font-weight: 600; }
+.astro-field-tight { margin-top: 1.1rem; text-align: start; }
+.astro-submit-row { margin-top: 1.5rem; text-align: center; }
