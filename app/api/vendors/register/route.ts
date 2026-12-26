@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { insertRow, insertRowReturning } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { VENDOR_CATEGORIES } from "@/lib/marketplace-data";
+import { isOwnPhotoUrl } from "@/app/api/vendors/_lib/vendor";
 
 const text = (value: unknown, max: number): string => {
     const s = typeof value === "string" ? value.trim() : "";
@@ -69,11 +70,19 @@ export async function POST(request: Request) {
     if (!isHttpUrl(kycDocUrl)) {
         return NextResponse.json({ error: "invalid kycDocUrl" }, { status: 400 });
     }
+    if (body.termsAccepted !== true) {
+        return NextResponse.json({ error: "Please accept the Terms and Privacy Policy to register." }, { status: 400 });
+    }
     if (bankAccountLast4 && !/^\d{4}$/.test(bankAccountLast4)) {
         return NextResponse.json({ error: "bankAccountLast4 must be 4 digits" }, { status: 400 });
     }
 
     const user = await currentUser().catch(() => null);
+
+    const photoUrl = typeof body.photoUrl === "string" ? body.photoUrl.trim() : "";
+    if (photoUrl && !(user && isOwnPhotoUrl(photoUrl, user.id))) {
+        return NextResponse.json({ error: "Add the profile photo after signing in." }, { status: 400 });
+    }
 
     const payload: Record<string, unknown> = {
         user_id: user?.id ?? null,
@@ -88,6 +97,7 @@ export async function POST(request: Request) {
         languages,
         service_area: serviceArea,
         kyc_doc_url: kycDocUrl || null,
+        photo_url: photoUrl || null,
         bank_account_name: bankAccountName || null,
         bank_ifsc: bankIfsc || null,
         bank_account_last4: bankAccountLast4 || null,
@@ -111,7 +121,7 @@ export async function POST(request: Request) {
             action: "vendor_registered",
             target_type: "vendor",
             target_id: inserted?.id ?? "",
-            meta: { name, category, city }
+            meta: { name, category, city, termsAccepted: true }
         });
     } catch (error) {
         console.error("audit log failed for vendor registration", error);

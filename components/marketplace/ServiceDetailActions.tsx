@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "@/components/LocalLink";
+import ServiceBookingForm from "./ServiceBookingForm";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/lang";
 
@@ -28,6 +29,9 @@ export default function ServiceDetailActions({
     const { lang } = useLang();
     const isHi = lang === "hi";
     const [added, setAdded] = useState(false);
+    const [booking, setBooking] = useState(false);
+    // Vendor services have no category booking page: they are booked right here.
+    const bookHere = bookingHref === `/services/${slug}`;
 
     const handleAdd = () => {
         addItem({
@@ -45,10 +49,21 @@ export default function ServiceDetailActions({
 
     return (
         <div className="mp-form mp-form-tight">
-            <Link href={bookingHref} className="mp-btn mp-btn-block">
-                <i className="fas fa-calendar-check" aria-hidden="true" />
-                {isHi ? "अभी बुक करें" : "Book Now"}
-            </Link>
+            {bookHere ? (
+                booking ? (
+                    <ServiceBookingForm serviceId={id} name={name} />
+                ) : (
+                    <button type="button" className="mp-btn mp-btn-block" onClick={() => setBooking(true)}>
+                        <i className="fas fa-calendar-check" aria-hidden="true" />
+                        {isHi ? "अभी बुक करें" : "Book Now"}
+                    </button>
+                )
+            ) : (
+                <Link href={bookingHref} className="mp-btn mp-btn-block">
+                    <i className="fas fa-calendar-check" aria-hidden="true" />
+                    {isHi ? "अभी बुक करें" : "Book Now"}
+                </Link>
+            )}
 
             <button
                 type="button"

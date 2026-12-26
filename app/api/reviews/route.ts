@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { insertRow, insertRowReturning, selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
+import { serviceReviews } from "@/app/api/reviews/_lib/ratings";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +29,20 @@ export async function GET(request: Request) {
     const limitRaw = Number.parseInt(searchParams.get("limit") ?? "20", 10);
     const limit = Number.isFinite(limitRaw) ? Math.min(50, Math.max(1, limitRaw)) : 20;
 
+    // ?serviceId=<uuid> returns approved reviews of bookings made for that service.
+    const serviceId = searchParams.get("serviceId")?.trim() ?? "";
+    if (serviceId && !UUID_RE.test(serviceId)) {
+        return NextResponse.json({ error: "invalid serviceId" }, { status: 400 });
+    }
+
     try {
-        const reviews = await selectRows<ReviewRow>(
-            "reviews",
-            `select=id,created_at,name,city,rating,body,lang&approved=eq.true&order=created_at.desc&limit=${limit}`,
-            60
-        );
+        const reviews = serviceId
+            ? await serviceReviews(serviceId, limit)
+            : await selectRows<ReviewRow>(
+                  "reviews",
+                  `select=id,created_at,name,city,rating,body,lang&approved=eq.true&order=created_at.desc&limit=${limit}`,
+                  60
+              );
         return NextResponse.json({ reviews, source: "supabase" });
     } catch {
         return NextResponse.json({ reviews: [], source: "empty" });

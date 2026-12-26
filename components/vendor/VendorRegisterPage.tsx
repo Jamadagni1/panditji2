@@ -6,6 +6,7 @@ import { useLang } from "@/lib/lang";
 import { useSiteConfig } from "@/lib/site-config";
 import { VENDOR_CATEGORIES } from "@/lib/marketplace-data";
 import { PANDIT_CITIES, PREFERRED_LANGUAGES } from "@/lib/pandit-booking-data";
+import VendorPhotoField from "@/components/vendor/VendorPhotoField";
 import "./vendor.css";
 
 const VERIFICATION_CHECKLIST = [
@@ -55,6 +56,8 @@ export default function VendorRegisterPage() {
     const [serviceArea, setServiceArea] = useState("");
     const [bio, setBio] = useState("");
     const [kycDocUrl, setKycDocUrl] = useState("");
+    const [photoUrl, setPhotoUrl] = useState("");
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const [bankAccountName, setBankAccountName] = useState("");
     const [bankIfsc, setBankIfsc] = useState("");
     const [bankAccountLast4, setBankAccountLast4] = useState("");
@@ -142,6 +145,11 @@ export default function VendorRegisterPage() {
             }
         }
 
+        if (!termsAccepted) {
+            setError(tr("Please accept the Terms and Privacy Policy to continue."));
+            return;
+        }
+
         setSubmitting(true);
         try {
             const res = await fetch("/api/vendors/register", {
@@ -162,7 +170,9 @@ export default function VendorRegisterPage() {
                     kycDocUrl: kycDocUrl.trim() || undefined,
                     bankAccountName: bankAccountName.trim() || undefined,
                     bankIfsc: bankIfsc.trim().toUpperCase() || undefined,
-                    bankAccountLast4: trimmedLast4 || undefined
+                    bankAccountLast4: trimmedLast4 || undefined,
+                    photoUrl: photoUrl || undefined,
+                    termsAccepted: true
                 })
             });
             const data = await res.json().catch(() => ({}));
@@ -551,6 +561,17 @@ export default function VendorRegisterPage() {
                                         </div>
                                     </div>
 
+                                    {loggedInUser && (
+                                        <div className="mp-summary">
+                                            <VendorPhotoField
+                                                label={tr("Profile Photo / Logo (Optional)")}
+                                                value={photoUrl}
+                                                onChange={setPhotoUrl}
+                                                hint="JPEG, PNG or WebP, up to 3 MB."
+                                            />
+                                        </div>
+                                    )}
+
                                     {/* Bank details section */}
                                     <div className="mp-summary">
                                         <h3 className="mp-summary-title">
@@ -609,8 +630,26 @@ export default function VendorRegisterPage() {
                                         </div>
                                     )}
 
+                                    <div className="mp-field mp-field-full">
+                                        <label className="mp-checkbox-row">
+                                            <input
+                                                type="checkbox"
+                                                checked={termsAccepted}
+                                                onChange={(e) => setTermsAccepted(e.target.checked)}
+                                                required
+                                            />
+                                            <span>
+                                                {tr("I agree to the")}{" "}
+                                                <Link href="/terms" target="_blank" rel="noopener noreferrer">{tr("Terms & Conditions")}</Link>
+                                                {" "}{tr("and")}{" "}
+                                                <Link href="/privacy" target="_blank" rel="noopener noreferrer">{tr("Privacy Policy")}</Link>
+                                                {tr(". I confirm the details above are true.")}
+                                            </span>
+                                        </label>
+                                    </div>
+
                                     <div className="mp-inline-actions">
-                                        <button type="submit" className="mp-btn" disabled={submitting}>
+                                        <button type="submit" className="mp-btn" disabled={submitting || !termsAccepted}>
                                             <i className={submitting ? "fas fa-spinner fa-spin" : "fas fa-paper-plane"} aria-hidden="true"></i>{" "}
                                             {submitting ? tr("Submitting Application...") : tr("Submit Partner Registration")}
                                         </button>

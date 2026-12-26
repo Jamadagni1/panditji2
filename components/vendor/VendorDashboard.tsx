@@ -6,6 +6,9 @@ import { useLang } from "@/lib/lang";
 import { Lang, localeOf } from "@/lib/i18n/config";
 import { useSiteConfig } from "@/lib/site-config";
 import { PREFERRED_LANGUAGES } from "@/lib/pandit-booking-data";
+import VendorServices from "@/components/vendor/VendorServices";
+import VendorPhotoField from "@/components/vendor/VendorPhotoField";
+import VendorAvailability, { type Availability } from "@/components/vendor/VendorAvailability";
 import "./vendor.css";
 
 type VendorStatus = "pending" | "approved" | "rejected" | "suspended";
@@ -28,6 +31,9 @@ type VendorRecord = {
     bankAccountLast4: string | null;
     status: VendorStatus;
     rating: number;
+    ratingCount: number;
+    photoUrl: string;
+    availability: Availability;
     active: boolean;
     bio: string;
 };
@@ -65,13 +71,13 @@ type VendorStats = {
 
 type PayoutRow = {
     id: string;
-    bookingId: string;
-    serviceName: string;
-    date: string;
-    grossPaise: number;
+    createdAt: string;
+    paidAt: string | null;
+    amountPaise: number;
     commissionPaise: number;
-    netPayablePaise: number;
+    bookingCount: number;
     status: string;
+    reference: string;
 };
 
 type PayoutSummary = {
@@ -80,11 +86,11 @@ type PayoutSummary = {
     commissionPaise: number;
     netPayablePaise: number;
     settledPaise: number;
-    pendingPaise: number;
-    rows: PayoutRow[];
+    pendingPayoutPaise: number;
+    unscheduledPaise: number;
 };
 
-type TabKey = "bookings" | "profile" | "earnings" | "support";
+type TabKey = "bookings" | "services" | "profile" | "earnings" | "support";
 
 function formatInr(paise: number, lang: Lang): string {
     const rupees = Math.round((Number(paise) || 0) / 100);
@@ -115,6 +121,13 @@ function normalizeVendor(raw: Record<string, any>): VendorRecord {
         bankAccountLast4: raw.bankAccountLast4 ?? raw.bank_account_last4 ?? null,
         status,
         rating: Number(raw.rating ?? 0),
+        ratingCount: Number(raw.ratingCount ?? 0),
+        photoUrl: String(raw.photoUrl ?? ""),
+        availability: {
+            days: Array.isArray(raw.availability?.days) ? raw.availability.days.map(String) : [],
+            slots: Array.isArray(raw.availability?.slots) ? raw.availability.slots.map(String) : [],
+            offDates: Array.isArray(raw.availability?.offDates) ? raw.availability.offDates.map(String) : []
+        },
         active: Boolean(raw.active),
         bio: String(raw.bio ?? "")
     };
@@ -143,11 +156,7 @@ function normalizeBooking(raw: Record<string, any>): VendorBooking {
     };
 }
 
-function normalizeStats(
-    raw: Record<string, any> | undefined,
-    bookings: VendorBooking[],
-    payouts: PayoutSummary
-): VendorStats {
+function normalizeStats(raw: Record<string, any> | undefined, bookings: VendorBooking[], payouts: PayoutSummary): VendorStats {
     if (raw) {
         return {
             totalBookings: Number(raw.totalBookings ?? raw.total_bookings ?? bookings.length),
@@ -155,8 +164,8 @@ function normalizeStats(
             acceptedBookings: Number(raw.acceptedBookings ?? raw.accepted_bookings ?? 0),
             completedBookings: Number(raw.completedBookings ?? raw.completed_bookings ?? 0),
             cancelledBookings: Number(raw.cancelledBookings ?? raw.cancelled_bookings ?? 0),
-            totalEarningsPaise: Number(raw.totalEarningsPaise ?? payouts.netPayablePaise),
-            pendingPayoutsPaise: Number(raw.pendingPayoutsPaise ?? payouts.pendingPaise)
+            totalEarningsPaise: payouts.netPayablePaise,
+            pendingPayoutsPaise: payouts.pendingPayoutPaise
         };
     }
     return {
@@ -166,68 +175,44 @@ function normalizeStats(
         completedBookings: bookings.filter((b) => b.status === "done" || b.status === "completed").length,
         cancelledBookings: bookings.filter((b) => b.status === "cancelled").length,
         totalEarningsPaise: payouts.netPayablePaise,
-        pendingPayoutsPaise: payouts.pendingPaise
+        pendingPayoutsPaise: payouts.pendingPayoutPaise
     };
 }
 
-function normalizePayoutSummary(raw: Record<string, any> | undefined, bookings: VendorBooking[]): PayoutSummary {
-    const commissionPercent = Number(raw?.commissionPercent ?? 15);
-    const rawRows: any[] = Array.isArray(raw?.items)
-        ? raw.items
-        : Array.isArray(raw?.rows)
-          ? raw.rows
-          : [];
+const EMPTY_PAYOUT_SUMMARY: PayoutSummary = {
+    commissionPercent: 15,
+    grossPaise: 0,
+    commissionPaise: 0,
+    netPayablePaise: 0,
+    settledPaise: 0,
+    pendingPayoutPaise: 0,
+    unscheduledPaise: 0
+};
 
-    const rows: PayoutRow[] =
-        rawRows.length > 0
-            ? rawRows.map((item, idx) => {
-                  const bookingStatus = String(item.status ?? "").toLowerCase();
-                  const paymentStatus = String(item.paymentStatus ?? item.payment_status ?? "unpaid").toLowerCase();
-                  const payoutStatus =
-                      bookingStatus === "done" && paymentStatus === "paid" ? "settled" : "unpaid";
-                  return {
-                      id: String(item.id ?? item.bookingId ?? `payout-${idx}`),
-                      bookingId: String(item.bookingId ?? item.booking_id ?? item.id ?? ""),
-                      serviceName: String(item.poojaType ?? item.serviceName ?? item.pooja_type ?? "Service"),
-                      date: String(item.poojaDate ?? item.date ?? item.pooja_date ?? ""),
-                      grossPaise: Number(item.grossPaise ?? item.gross_paise ?? 0),
-                      commissionPaise: Number(item.commissionPaise ?? item.commission_paise ?? 0),
-                      netPayablePaise: Number(item.netPayablePaise ?? item.net_payable_paise ?? 0),
-                      status: payoutStatus
-                  };
-              })
-            : bookings
-                  .filter((b) => b.status !== "cancelled" && b.amountPaise > 0)
-                  .map((b) => {
-                      const commission = Math.round((b.amountPaise * commissionPercent) / 100);
-                      return {
-                          id: b.id,
-                          bookingId: b.id,
-                          serviceName: b.poojaType,
-                          date: b.poojaDate || b.createdAt.slice(0, 10),
-                          grossPaise: b.amountPaise,
-                          commissionPaise: commission,
-                          netPayablePaise: Math.max(0, b.amountPaise - commission),
-                          status: b.paymentStatus === "paid" && b.status === "done" ? "settled" : "unpaid"
-                      };
-                  });
-
-    const sumGross = rows.reduce((s, r) => s + r.grossPaise, 0);
-    const sumCommission = rows.reduce((s, r) => s + r.commissionPaise, 0);
-    const sumNet = rows.reduce((s, r) => s + r.netPayablePaise, 0);
-    const sumSettled = rows
-        .filter((r) => r.status === "settled" || r.status === "paid")
-        .reduce((s, r) => s + r.netPayablePaise, 0);
-    const sumPending = Math.max(0, sumNet - sumSettled);
-
+/** Totals from the API. Settled and pending come from the payouts table; the API computes them. */
+function normalizePayoutSummary(raw: Record<string, any> | undefined): PayoutSummary {
+    if (!raw) return EMPTY_PAYOUT_SUMMARY;
     return {
-        commissionPercent,
-        grossPaise: Number(raw?.grossPaise ?? raw?.gross_paise ?? sumGross),
-        commissionPaise: Number(raw?.commissionPaise ?? raw?.commission_paise ?? sumCommission),
-        netPayablePaise: Number(raw?.netPayablePaise ?? raw?.net_payable_paise ?? sumNet),
-        settledPaise: Number(raw?.settledPaise ?? raw?.settled_paise ?? sumSettled),
-        pendingPaise: Number(raw?.pendingPayoutPaise ?? raw?.pendingPaise ?? sumPending),
-        rows
+        commissionPercent: Number(raw.commissionPercent ?? 15),
+        grossPaise: Number(raw.grossPaise ?? 0),
+        commissionPaise: Number(raw.commissionPaise ?? 0),
+        netPayablePaise: Number(raw.netPayablePaise ?? 0),
+        settledPaise: Number(raw.settledPaise ?? 0),
+        pendingPayoutPaise: Number(raw.pendingPayoutPaise ?? 0),
+        unscheduledPaise: Number(raw.unscheduledPaise ?? 0)
+    };
+}
+
+function normalizePayout(raw: Record<string, any>): PayoutRow {
+    return {
+        id: String(raw.id ?? ""),
+        createdAt: String(raw.createdAt ?? ""),
+        paidAt: raw.paidAt ? String(raw.paidAt) : null,
+        amountPaise: Number(raw.amountPaise ?? 0),
+        commissionPaise: Number(raw.commissionPaise ?? 0),
+        bookingCount: Number(raw.bookingCount ?? 0),
+        status: String(raw.status ?? "pending").toLowerCase(),
+        reference: String(raw.reference ?? "")
     };
 }
 
@@ -277,6 +262,7 @@ export default function VendorDashboard() {
     const [bookings, setBookings] = useState<VendorBooking[]>([]);
     const [stats, setStats] = useState<VendorStats | null>(null);
     const [payoutSummary, setPayoutSummary] = useState<PayoutSummary | null>(null);
+    const [payouts, setPayouts] = useState<PayoutRow[]>([]);
 
     const [activeTab, setActiveTab] = useState<TabKey>("bookings");
     const [bookingFilter, setBookingFilter] = useState<string>("all");
@@ -288,6 +274,7 @@ export default function VendorDashboard() {
     const [serviceArea, setServiceArea] = useState("");
     const [experienceYears, setExperienceYears] = useState("0");
     const [languages, setLanguages] = useState<string[]>([]);
+    const [photoUrl, setPhotoUrl] = useState("");
     const [savingProfile, setSavingProfile] = useState(false);
     const [profileMsg, setProfileMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
@@ -317,20 +304,23 @@ export default function VendorDashboard() {
                 setBookings([]);
                 setStats(null);
                 setPayoutSummary(null);
+                setPayouts([]);
                 return;
             }
             const v = normalizeVendor(data.vendor);
             const list = Array.isArray(data.bookings) ? data.bookings.map(normalizeBooking) : [];
-            const normalizedPayouts = normalizePayoutSummary(data.payoutSummary, list);
+            const normalizedPayouts = normalizePayoutSummary(data.payoutSummary);
             setVendor(v);
             setBookings(list);
             setPayoutSummary(normalizedPayouts);
+            setPayouts(Array.isArray(data.payouts) ? data.payouts.map(normalizePayout) : []);
             setStats(normalizeStats(data.stats, list, normalizedPayouts));
 
             setBio(v.bio);
             setServiceArea(v.serviceArea);
             setExperienceYears(String(v.experienceYears));
             setLanguages(v.languages);
+            setPhotoUrl(v.photoUrl);
         } catch {
             setLoadError(tr("Network error while loading your Vendor Dashboard."));
         } finally {
@@ -373,7 +363,7 @@ export default function VendorDashboard() {
         return bookings;
     }, [bookings, bookingFilter]);
 
-    const handleBookingAction = async (bookingId: string, action: "accept_booking" | "reject_booking") => {
+    const handleBookingAction = async (bookingId: string, action: "accept_booking" | "reject_booking" | "complete_booking") => {
         setActionBookingId(bookingId);
         setBookingMsg(null);
         try {
@@ -387,10 +377,13 @@ export default function VendorDashboard() {
                 setBookingMsg({ kind: "err", text: data?.error || tr("Failed to update booking status.") });
                 return;
             }
-            setBookingMsg({
-                kind: "ok",
-                text: action === "accept_booking" ? tr("Booking accepted successfully.") : tr("Booking rejected.")
-            });
+            const successText =
+                action === "accept_booking"
+                    ? tr("Booking accepted successfully.")
+                    : action === "complete_booking"
+                      ? tr("Booking marked as completed.")
+                      : tr("Booking rejected.");
+            setBookingMsg({ kind: "ok", text: successText });
             await loadDashboard();
         } catch {
             setBookingMsg({ kind: "err", text: tr("Network error while updating booking.") });
@@ -432,7 +425,8 @@ export default function VendorDashboard() {
                     bio: bio.trim(),
                     serviceArea: serviceArea.trim(),
                     experienceYears: expNum,
-                    languages
+                    languages,
+                    photoUrl
                 })
             });
             const data = await res.json().catch(() => ({}));
@@ -566,7 +560,7 @@ export default function VendorDashboard() {
         }
 
         const statusMeta = STATUS_META[vendor.status];
-        const safePayouts = payoutSummary ?? normalizePayoutSummary(undefined, bookings);
+        const safePayouts = payoutSummary ?? EMPTY_PAYOUT_SUMMARY;
         const safeStats = stats ?? normalizeStats(undefined, bookings, safePayouts);
 
         const kpiCards = [
@@ -582,13 +576,14 @@ export default function VendorDashboard() {
             },
             {
                 label: "Pending Payouts",
-                value: formatInr(safeStats.pendingPayoutsPaise || safePayouts.pendingPaise, lang),
+                value: formatInr(safePayouts.pendingPayoutPaise, lang),
                 sub: "Awaiting settlement"
             }
         ];
 
         const tabs: { key: TabKey; label: string; icon: string }[] = [
             { key: "bookings", label: "Bookings", icon: "fas fa-list-ul" },
+            { key: "services", label: "Services & Prices", icon: "fas fa-concierge-bell" },
             { key: "profile", label: "Profile & Area", icon: "fas fa-user-cog" },
             { key: "earnings", label: "Earnings & Payouts", icon: "fas fa-money-check-alt" },
             { key: "support", label: "Help & Complaints", icon: "fas fa-headset" }
@@ -611,7 +606,7 @@ export default function VendorDashboard() {
                             <span><i className="fas fa-award" aria-hidden="true"></i> {vendor.experienceYears} {tr("yrs exp")}</span>
                             <span><i className="fas fa-compass" aria-hidden="true"></i> {vendor.serviceArea || tr("Not set")}</span>
                             {vendor.rating > 0 && (
-                                <span><i className="fas fa-star" aria-hidden="true"></i> {vendor.rating.toFixed(1)}</span>
+                                <span><i className="fas fa-star" aria-hidden="true"></i> {vendor.rating.toFixed(1)} ({vendor.ratingCount} {tr("reviews")})</span>
                             )}
                         </div>
                     </div>
@@ -704,8 +699,10 @@ export default function VendorDashboard() {
                         ) : (
                             <div className="vd-stack">
                                 {filteredBookings.map((b) => {
-                                    const canAccept = b.status === "new";
-                                    const canReject = b.status === "new" || b.status === "confirmed";
+                                    const canAct = vendor.status === "approved";
+                                    const canAccept = canAct && b.status === "new";
+                                    const canReject = canAct && (b.status === "new" || b.status === "confirmed");
+                                    const canComplete = canAct && b.status === "confirmed";
                                     const isBusy = actionBookingId === b.id;
                                     return (
                                         <article key={b.id} className="mp-summary">
@@ -773,6 +770,20 @@ export default function VendorDashboard() {
                                                         {tr("Reject")}
                                                     </button>
                                                 )}
+                                                {canComplete && (
+                                                    <button
+                                                        type="button"
+                                                        className="mp-btn mp-btn-sm"
+                                                        disabled={isBusy}
+                                                        onClick={() => handleBookingAction(b.id, "complete_booking")}
+                                                    >
+                                                        <i className="fas fa-flag-checkered" aria-hidden="true"></i>{" "}
+                                                        {tr("Mark Completed")}
+                                                    </button>
+                                                )}
+                                                {!canAct && (
+                                                    <span className="mp-hint">{tr("Booking actions unlock once your profile is approved.")}</span>
+                                                )}
                                                 {b.phone && (b.trackingStage === "accepted" || b.status === "confirmed") && (
                                                     <a href={`tel:${b.phone}`} className="mp-btn-ghost mp-btn-sm">
                                                         <i className="fas fa-phone-alt" aria-hidden="true"></i>{" "}
@@ -788,6 +799,9 @@ export default function VendorDashboard() {
                     </section>
                 )}
 
+                {/* Tab: Services & Prices */}
+                {activeTab === "services" && <VendorServices vendorStatus={vendor.status} />}
+
                 {/* Tab 2: Profile & Area */}
                 {activeTab === "profile" && (
                     <section className="mp-card mp-card-lg">
@@ -802,6 +816,14 @@ export default function VendorDashboard() {
 
                         <form className="mp-form" onSubmit={handleSaveProfile}>
                             <div className="mp-form-grid">
+                                <div className="mp-field mp-field-full">
+                                    <VendorPhotoField
+                                        label={tr("Profile Photo / Logo")}
+                                        value={photoUrl}
+                                        onChange={setPhotoUrl}
+                                        hint="JPEG, PNG or WebP, up to 3 MB."
+                                    />
+                                </div>
                                 <div className="mp-field">
                                     <label className="mp-label" htmlFor="dash-service-area">{tr("Service Area")}</label>
                                     <input
@@ -877,6 +899,8 @@ export default function VendorDashboard() {
                             </div>
                         </form>
 
+                        <VendorAvailability key={vendor.id} initial={vendor.availability} />
+
                         <div className="mp-summary">
                             <h4 className="mp-summary-title">{tr("Verified Account Details (Read-only)")}</h4>
                             <div className="mp-summary-row">
@@ -934,54 +958,47 @@ export default function VendorDashboard() {
                                 <strong className="mp-kpi-value">{formatInr(safePayouts.netPayablePaise, lang)}</strong>
                             </div>
                             <div className="mp-kpi">
-                                <span className="mp-kpi-label">{tr("Settled / Pending")}</span>
+                                <span className="mp-kpi-label">{tr("Settled (Paid Out)")}</span>
                                 <strong className="mp-kpi-value vd-kpi-success">{formatInr(safePayouts.settledPaise, lang)}</strong>
-                                <span className="mp-kpi-sub">{tr("Pending")}: {formatInr(safePayouts.pendingPaise, lang)}</span>
+                            </div>
+                            <div className="mp-kpi">
+                                <span className="mp-kpi-label">{tr("Pending Payout")}</span>
+                                <strong className="mp-kpi-value">{formatInr(safePayouts.pendingPayoutPaise, lang)}</strong>
+                                <span className="mp-kpi-sub">{tr("Awaiting bank transfer")}: {formatInr(safePayouts.unscheduledPaise, lang)}</span>
                             </div>
                         </div>
 
-                        {safePayouts.rows.length === 0 ? (
+                        {payouts.length === 0 ? (
                             <div className="mp-empty">
                                 <i className="fas fa-wallet" aria-hidden="true"></i>
-                                <p>{tr("No payout records yet. Completed paid bookings will appear here with commission breakdown.")}</p>
+                                <p>{tr("No payouts yet. Payout records appear here once Panditji Seva settles your completed bookings.")}</p>
                             </div>
                         ) : (
                             <div className="mp-table-wrap">
                                 <table className="mp-table">
                                     <thead>
                                         <tr>
-                                            <th>{tr("Service / Booking")}</th>
                                             <th>{tr("Date")}</th>
-                                            <th>{tr("Gross")}</th>
+                                            <th>{tr("Bookings")}</th>
                                             <th>{tr("Commission")}</th>
-                                            <th>{tr("Net Payable")}</th>
+                                            <th>{tr("Amount")}</th>
                                             <th>{tr("Status")}</th>
+                                            <th>{tr("Reference")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {safePayouts.rows.map((row) => (
+                                        {payouts.map((row) => (
                                             <tr key={row.id}>
-                                                <td>
-                                                    <strong>{row.serviceName}</strong>
-                                                    <div className="mp-hint">{row.bookingId}</div>
-                                                </td>
-                                                <td>{row.date || "—"}</td>
-                                                <td>{formatInr(row.grossPaise, lang)}</td>
+                                                <td>{(row.paidAt || row.createdAt).slice(0, 10) || "—"}</td>
+                                                <td>{row.bookingCount}</td>
                                                 <td>{formatInr(row.commissionPaise, lang)}</td>
-                                                <td className="vd-cell-gold">
-                                                    {formatInr(row.netPayablePaise, lang)}
-                                                </td>
+                                                <td className="vd-cell-gold">{formatInr(row.amountPaise, lang)}</td>
                                                 <td>
-                                                    <span
-                                                        className={`mp-badge ${
-                                                            row.status === "settled" || row.status === "paid"
-                                                                ? "mp-badge-success"
-                                                                : "mp-badge-warning"
-                                                        }`}
-                                                    >
-                                                        {row.status}
+                                                    <span className={`mp-badge ${row.status === "paid" ? "mp-badge-success" : "mp-badge-warning"}`}>
+                                                        {row.status === "paid" ? tr("Paid") : tr("Pending")}
                                                     </span>
                                                 </td>
+                                                <td>{row.reference || "—"}</td>
                                             </tr>
                                         ))}
                                     </tbody>

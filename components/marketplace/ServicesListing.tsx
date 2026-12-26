@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
+import { fallbackListItems, type ServiceListItem } from "@/components/marketplace/types";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/lang";
 import {
@@ -87,7 +88,7 @@ export default function ServicesListing() {
     const [minRating, setMinRating] = useState("0");
     const [query, setQuery] = useState(searchParams.get("q") ?? "");
 
-    const [services, setServices] = useState<ServiceItem[]>(FALLBACK_SERVICES);
+    const [services, setServices] = useState<ServiceListItem[]>(fallbackListItems());
     const [source, setSource] = useState<"supabase" | "fallback">("fallback");
     const [loading, setLoading] = useState(false);
     const [addedId, setAddedId] = useState<string | null>(null);
@@ -127,7 +128,7 @@ export default function ServicesListing() {
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = (await res.json()) as {
-                    services?: ServiceItem[];
+                    services?: ServiceListItem[];
                     source?: "supabase" | "fallback";
                 };
                 if (Array.isArray(data.services)) {
@@ -140,7 +141,7 @@ export default function ServicesListing() {
                 if ((err as Error)?.name === "AbortError") return;
                 // Seamless local fallback if API is unreachable
                 const q = query.trim().toLowerCase();
-                const filtered = FALLBACK_SERVICES.filter((item) => {
+                const filtered = fallbackListItems().filter((item) => {
                     if (category && item.category !== category) return false;
                     if (city && !item.cities.some((c) => c.toLowerCase() === city.toLowerCase())) return false;
                     if (language && !item.languages.some((l) => l.toLowerCase() === language.toLowerCase())) return false;
@@ -420,10 +421,12 @@ export default function ServicesListing() {
                                             <i className={iconClass} aria-hidden="true" />
                                             {svc.tag || catMeta?.name || svc.category}
                                         </span>
-                                        <span className="mp-badge mp-badge-success">
-                                            <i className="fas fa-star" aria-hidden="true" />
-                                            {svc.rating.toFixed(1)}
-                                        </span>
+                                        {svc.reviewCount > 0 && (
+                                            <span className="mp-badge mp-badge-success">
+                                                <i className="fas fa-star" aria-hidden="true" />
+                                                {svc.rating.toFixed(1)}
+                                            </span>
+                                        )}
                                     </div>
 
                                     <div className="mp-card-head">

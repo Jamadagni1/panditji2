@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import ServiceDetailActions from "@/components/marketplace/ServiceDetailActions";
+import { loadServiceBySlug } from "@/app/api/services/_lib/catalog";
 import { LANGS } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import { ALL_CATEGORIES, FALLBACK_SERVICES } from "@/lib/marketplace-data";
 import "../../marketplace.css";
+import "../services.css";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -38,10 +40,11 @@ export async function generateMetadata({
     params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
     const { lang, slug } = await params;
-    const svc = FALLBACK_SERVICES.find((item) => item.slug === slug);
-    if (!svc) {
+    const found = await loadServiceBySlug(slug);
+    if (!found) {
         return pageMetadata(lang, `/services/${slug}`, "Service Not Found | Panditji Seva");
     }
+    const svc = found.svc;
     return pageMetadata(
         lang,
         `/services/${svc.slug}`,
@@ -56,8 +59,9 @@ export default async function ServiceDetailPage({
     params: Promise<{ lang: string; slug: string }>;
 }) {
     const { lang, slug } = await params;
-    const svc = FALLBACK_SERVICES.find((item) => item.slug === slug);
-    if (!svc) notFound();
+    const found = await loadServiceBySlug(slug);
+    if (!found) notFound();
+    const { svc, reviews } = found;
 
     const isHi = lang === "hi";
     const category = categoryMap.get(svc.category);
@@ -85,11 +89,15 @@ export default async function ServiceDetailPage({
                 availability: "https://schema.org/InStock",
                 url: `${baseUrl}/${lang}/services/${svc.slug}`
             },
-            aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: svc.rating,
-                reviewCount: 48
-            }
+            ...(svc.reviewCount > 0
+                ? {
+                      aggregateRating: {
+                          "@type": "AggregateRating",
+                          ratingValue: svc.rating,
+                          reviewCount: svc.reviewCount
+                      }
+                  }
+                : {})
         },
         {
             "@context": "https://schema.org",
@@ -128,6 +136,8 @@ export default async function ServiceDetailPage({
                 <div className="mp-split">
                     {/* Left: Detailed Service Information */}
                     <div className="mp-stack">
+                        {svc.photoUrl && <img src={svc.photoUrl} alt={svc.name} className="svc-photo" />}
+
                         <article className="mp-card mp-card-lg mp-card-featured">
                             <div className="mp-chips">
                                 <span className="mp-badge mp-badge-gold">
@@ -135,10 +145,12 @@ export default async function ServiceDetailPage({
                                     {category?.name ?? svc.category}
                                 </span>
                                 <span className="mp-badge mp-badge-accent">{svc.tag}</span>
-                                <span className="mp-badge mp-badge-success">
-                                    <i className="fas fa-star" aria-hidden="true" />
-                                    {svc.rating.toFixed(1)} Verified Rating
-                                </span>
+                                {svc.reviewCount > 0 && (
+                                    <span className="mp-badge mp-badge-success">
+                                        <i className="fas fa-star" aria-hidden="true" />
+                                        {svc.rating.toFixed(1)} ({svc.reviewCount} {isHi ? "समीक्षाएं" : "reviews"})
+                                    </span>
+                                )}
                             </div>
 
                             <h1 className="mp-title mp-title-start">
@@ -199,6 +211,22 @@ export default async function ServiceDetailPage({
                                 </ul>
                             </article>
                         </div>
+
+                        {reviews.length > 0 && (
+                            <article className="mp-card">
+                                <h2 className="mp-card-title">{isHi ? "ग्राहक समीक्षाएं" : "Customer Reviews"}</h2>
+                                <ul className="mp-list">
+                                    {reviews.map((review) => (
+                                        <li key={review.id}>
+                                            <strong>{review.name}</strong>
+                                            {review.city ? `, ${review.city}` : ""} · {"★".repeat(review.rating)}{" "}
+                                            <span className="mp-hint">{review.created_at.slice(0, 10)}</span>
+                                            <p className="mp-card-desc">{review.body}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </article>
+                        )}
 
                         {/* Samagri Responsibility & Provider Info */}
                         <div className="mp-grid-2">
@@ -293,7 +321,13 @@ export default async function ServiceDetailPage({
                         </div>
                         <div className="mp-summary-row">
                             <span>{isHi ? "रेटिंग" : "Rating"}</span>
-                            <strong>{svc.rating.toFixed(1)} ★</strong>
+                            <strong>
+                                {svc.reviewCount > 0
+                                    ? `${svc.rating.toFixed(1)} ★ (${svc.reviewCount})`
+                                    : isHi
+                                      ? "अभी कोई समीक्षा नहीं"
+                                      : "No reviews yet"}
+                            </strong>
                         </div>
                         <div className="mp-summary-row">
                             <span>{isHi ? "भाषाएं" : "Languages"}</span>
@@ -347,7 +381,6 @@ export default async function ServiceDetailPage({
                                     <p className="mp-card-desc">{item.desc}</p>
                                     <div className="mp-card-meta">
                                         <span><i className="fas fa-clock" aria-hidden="true" /> {item.duration}</span>
-                                        <span><i className="fas fa-star" aria-hidden="true" /> {item.rating.toFixed(1)}</span>
                                     </div>
                                 </Link>
                             ))}
