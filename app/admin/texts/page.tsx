@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { getTextOverrides } from "@/lib/content";
 import { LANGS, isLang } from "@/lib/i18n/config";
 import { sortEntries, textEntries } from "@/lib/admin-texts";
@@ -12,8 +11,7 @@ const PAGE = 40;
 type Props = { searchParams: Promise<{ lang?: string; q?: string; p?: string; ok?: string; err?: string }> };
 
 export default async function TextsPage({ searchParams }: Props) {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("content");
     const sp = await searchParams;
     const lang = isLang(sp.lang) ? sp.lang : "hi";
     const q = (sp.q ?? "").trim().slice(0, 60);
@@ -26,7 +24,7 @@ export default async function TextsPage({ searchParams }: Props) {
     const url = (p: number) => `/admin/texts?lang=${lang}&q=${encodeURIComponent(q)}&p=${p}`;
 
     return (
-        <Shell email={email} active="texts" title="Site texts" flash={{ ok: sp.ok, err: sp.err }}>
+        <Shell email={admin.username} role={admin.role} active="texts" title="Site texts" flash={{ ok: sp.ok, err: sp.err }}>
             <p className="muted">Every heading, button and sentence on the site, per language. Short ids (hero_h1, nav_home…) come first. Change a text and save; clear it to restore the original. {Object.keys(overrides).length} changed in this language.</p>
             <form className="filters" method="get">
                 <select name="lang" defaultValue={lang}>

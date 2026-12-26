@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { insertRow, updateRow } from "@/lib/supabase";
+import { recordAudit } from "./audit";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -13,9 +14,8 @@ const withMsg = (path: string, key: "ok" | "err", msg: string) =>
 const message = (e: unknown) => (e instanceof Error ? e.message : "failed").slice(0, 300);
 
 async function requireAdminEmail(): Promise<string> {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
-    return email;
+    const admin = await requireAdmin("vendors");
+    return admin.username;
 }
 
 async function setVendorStatus(
@@ -63,4 +63,15 @@ export async function rejectVendor(formData: FormData) {
 
 export async function suspendVendor(formData: FormData) {
     return setVendorStatus(formData, "suspended", false, "vendor_suspended", "suspended");
+}
+
+export async function toggleVendorFeatured(formData: FormData) {
+    const admin = await requireAdmin("vendors");
+    const id = text(formData, "id");
+    const featured = text(formData, "featured") === "true";
+    if (!UUID.test(id)) redirect(withMsg("/admin/vendors", "err", "Invalid vendor ID."));
+    await updateRow("vendors", id, { featured });
+    await recordAudit(admin.username, featured ? "vendor_featured" : "vendor_unfeatured", "vendor", id);
+    revalidatePath("/admin/vendors");
+    redirect(withMsg("/admin/vendors", "ok", featured ? "Vendor marked featured." : "Vendor removed from featured."));
 }

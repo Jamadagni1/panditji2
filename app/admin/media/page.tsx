@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { mediaUrl, storage } from "@/lib/supabase";
 import { deleteMedia, uploadMedia } from "../actions";
 import Shell from "../Shell";
@@ -10,8 +9,7 @@ type Obj = { name: string; metadata?: { size?: number } | null };
 type Props = { searchParams: Promise<{ ok?: string; err?: string }> };
 
 export default async function MediaPage({ searchParams }: Props) {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("content");
     const { ok, err } = await searchParams;
 
     let files: Obj[] = [];
@@ -28,7 +26,7 @@ export default async function MediaPage({ searchParams }: Props) {
     }
 
     return (
-        <Shell email={email} active="media" title="Media" flash={{ ok, err: err ?? failure }}>
+        <Shell email={admin.username} role={admin.role} active="media" title="Media" flash={{ ok, err: err ?? failure }}>
             <form action={uploadMedia} className="filters">
                 <input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" required />
                 <button type="submit">Upload (max 4 MB)</button>

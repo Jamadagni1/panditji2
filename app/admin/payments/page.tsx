@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { COMMISSION_DEFAULTS } from "@/lib/marketplace-data";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
@@ -46,6 +45,22 @@ type SettlementBucket = {
     refundPaise: number;
 };
 
+type GatewayRow = {
+    target_type: "booking" | "order";
+    target_id: string;
+    gateway_order_id: string;
+    gateway_payment_id: string | null;
+};
+
+/** Gateway ids for one booking or order; a target can have several payment attempts. */
+function gatewayIds(rows: GatewayRow[], type: "booking" | "order", id: string) {
+    const hits = rows.filter((p) => p.target_type === type && p.target_id === id);
+    return {
+        gatewayOrderId: hits.map((p) => p.gateway_order_id).join(", "),
+        gatewayPaymentId: hits.map((p) => p.gateway_payment_id ?? "").filter(Boolean).join(", ")
+    };
+}
+
 type LedgerRow = {
     source: "Booking" | "Order";
     id: string;
@@ -59,6 +74,8 @@ type LedgerRow = {
     vendorPayablePaise: number;
     paymentStatus: string;
     status: string;
+    gatewayOrderId: string;
+    gatewayPaymentId: string;
 };
 
 const formatINR = (paise: number) =>
@@ -87,10 +104,9 @@ async function safeSelect<T>(table: string, query: string): Promise<{ rows: T[];
 }
 
 export default async function AdminPaymentsPage() {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("payments");
 
-    const [rulesRes, bookingsRes, ordersRes] = await Promise.all([
+    const [rulesRes, bookingsRes, ordersRes, paymentsRes] = await Promise.all([
         safeSelect<CommissionRuleRow>("commission_rules", "select=id,category,percent&order=category.asc&limit=200"),
         safeSelect<BookingRow>(
             "bookings",
@@ -99,6 +115,10 @@ export default async function AdminPaymentsPage() {
         safeSelect<OrderRow>(
             "orders",
             "select=id,created_at,full_name,phone,status,total_paise,payment_status,coupon_code&order=created_at.desc&limit=1000"
+        ),
+        safeSelect<GatewayRow>(
+            "payments",
+            "select=target_type,target_id,gateway_order_id,gateway_payment_id&order=created_at.desc&limit=3000"
         )
     ]);
 
@@ -183,6 +203,7 @@ export default async function AdminPaymentsPage() {
             ratePct: pct,
             commissionPaise: comm,
             vendorPayablePaise: payable,
+            ...gatewayIds(paymentsRes.rows, "booking", b.id),
             paymentStatus: b.payment_status ?? "unpaid",
             status: b.status
         });
@@ -224,6 +245,7 @@ export default async function AdminPaymentsPage() {
             ratePct: pct,
             commissionPaise: comm,
             vendorPayablePaise: payable,
+            ...gatewayIds(paymentsRes.rows, "order", o.id),
             paymentStatus: o.payment_status ?? "unpaid",
             status: o.status
         });
@@ -235,7 +257,7 @@ export default async function AdminPaymentsPage() {
     const rateEntries = Object.entries(rateMap).sort(([a], [b]) => a.localeCompare(b));
 
     return (
-        <Shell email={email} active="payments" title="Payments & Commission Settlements">
+        <Shell email={admin.username} role={admin.role} active="payments" title="Payments & Commission Settlements">
             <div className="pay-toolbar">
                 <p className="muted pay-flush">
                     Consolidated booking &amp; order revenue, platform commission calculations, vendor payables, and settlement exports.
@@ -246,6 +268,8 @@ export default async function AdminPaymentsPage() {
                 >
                     Download CSV Report
                 </a>
+                <Link href="/admin/refunds" className="pay-csv-btn">Refund requests</Link>
+                <Link href="/admin/payouts" className="pay-csv-btn">Payouts &amp; settlements</Link>
             </div>
 
             {warnings.map((w) => (
@@ -356,6 +380,7 @@ export default async function AdminPaymentsPage() {
                             <th>Comm</th>
                             <th>Payable</th>
                             <th>Payment</th>
+                            <th>Gateway ID</th>
                             <th>Date</th>
                         </tr>
                     </thead>
@@ -370,12 +395,16 @@ export default async function AdminPaymentsPage() {
                                 <td>{formatINR(r.commissionPaise)} ({r.ratePct}%)</td>
                                 <td>{formatINR(r.vendorPayablePaise)}</td>
                                 <td><span className={`tag ${r.paymentStatus === "paid" ? "confirmed" : r.paymentStatus === "refunded" ? "cancelled" : "new"}`}>{r.paymentStatus}</span></td>
+                                <td className="muted">
+                                    {r.gatewayPaymentId || "–"}
+                                    {r.gatewayOrderId && <small><br />{r.gatewayOrderId}</small>}
+                                </td>
                                 <td>{new Date(r.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
                             </tr>
                         ))}
                         {!ledger.length && (
                             <tr>
-                                <td colSpan={9} className="muted pay-empty-cell pay-empty-cell--compact">No transactions yet.</td>
+                                <td colSpan={10} className="muted pay-empty-cell pay-empty-cell--compact">No transactions yet.</td>
                             </tr>
                         )}
                     </tbody>

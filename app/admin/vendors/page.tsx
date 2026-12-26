@@ -1,8 +1,8 @@
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
-import { approveVendor, rejectVendor, suspendVendor } from "../vendor-actions";
+import { approveVendor, rejectVendor, suspendVendor, toggleVendorFeatured } from "../vendor-actions";
+import { loadVendorPerformance, type VendorPerformance } from "../vendor-performance";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,7 @@ type Vendor = {
     rating: number | null;
     active: boolean;
     bio: string | null;
+    featured: boolean;
 };
 
 type Props = { searchParams: Promise<{ status?: string; q?: string; ok?: string; err?: string }> };
@@ -49,8 +50,7 @@ function safeDocUrl(url: string | null): string | null {
 }
 
 export default async function AdminVendorsPage({ searchParams }: Props) {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("vendors");
 
     const { status, q, ok, err } = await searchParams;
     const activeStatus = status && (VENDOR_STATUSES as readonly string[]).includes(status) ? status : "";
@@ -68,10 +68,18 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
         failure = e instanceof Error ? e.message.slice(0, 300) : "Could not load vendors table (run migration 20261220000100_marketplace_full.sql).";
     }
 
+    let performance: VendorPerformance[] = [];
+    try {
+        performance = await loadVendorPerformance();
+    } catch (error) {
+        console.error("vendor performance failed", error);
+    }
+    const perfById = new Map(performance.map((p) => [p.id, p]));
+
     const counts = Object.fromEntries(VENDOR_STATUSES.map((s) => [s, vendors.filter((v) => v.status === s).length]));
 
     return (
-        <Shell email={email} active="vendors" title="Vendor KYC Management" flash={{ ok, err: err ?? failure }}>
+        <Shell email={admin.username} role={admin.role} active="vendors" title="Vendor KYC Management" flash={{ ok, err: err ?? failure }}>
             <p className="muted">
                 Review partner registrations, KYC document links, and bank summaries. Only approved &amp; active vendors appear on the public marketplace.
             </p>
@@ -95,6 +103,7 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                 {vendors.map((v) => {
                     const docUrl = safeDocUrl(v.kyc_doc_url);
                     const hasBank = v.bank_account_name || v.bank_ifsc || v.bank_account_last4;
+                    const perf = perfById.get(v.id);
                     return (
                         <article className="card" key={v.id}>
                             <div className="top">
@@ -103,6 +112,7 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                                     {v.category && <span className="tag">{v.category}</span>}
                                     <span className={`tag ${STATUS_TAG_CLASS[v.status] ?? ""}`}>{v.status}</span>
                                     <span className={`tag ${v.active ? "confirmed" : "cancelled"}`}>{v.active ? "active" : "inactive"}</span>
+                                    {v.featured && <span className="tag confirmed">featured</span>}
                                 </span>
                             </div>
 
@@ -151,6 +161,13 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                                     : "Not submitted"}
                             </p>
 
+                            {perf && (
+                                <p className="muted">
+                                    <strong>Performance:</strong> {perf.services} services · {perf.open} open · {perf.done} done · {perf.cancelled} cancelled ·{" "}
+                                    {perf.avgRating != null ? `${perf.avgRating} avg (${perf.reviews} reviews)` : "no reviews yet"}
+                                </p>
+                            )}
+
                             <p className="muted">
                                 Registered {new Date(v.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · ID {v.id}
                             </p>
@@ -174,6 +191,11 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                                         <button type="submit" className="ghost">Suspend</button>
                                     </form>
                                 )}
+                                <form action={toggleVendorFeatured}>
+                                    <input type="hidden" name="id" value={v.id} />
+                                    <input type="hidden" name="featured" value={v.featured ? "false" : "true"} />
+                                    <button type="submit" className="ghost">{v.featured ? "Remove featured" : "Mark featured"}</button>
+                                </form>
                             </div>
                         </article>
                     );

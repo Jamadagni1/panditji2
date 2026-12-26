@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { adminEmail } from "@/lib/admin-auth";
-import { RESOURCES } from "@/lib/admin-resources";
+import { canAccess, currentAdmin } from "@/lib/admin-auth";
+import { RESOURCES, resourceArea } from "@/lib/admin-resources";
 import { COMMISSION_DEFAULTS } from "@/lib/marketplace-data";
 import { selectRows } from "@/lib/supabase";
 import { loginPassword } from "./actions";
 import Shell from "./Shell";
+import { loadVendorPerformance, type VendorPerformance } from "./vendor-performance";
 
 export const dynamic = "force-dynamic";
 
@@ -73,9 +74,9 @@ function commissionPercent(category: string, rules: Record<string, number>): num
 
 export default async function AdminPage({ searchParams }: Props) {
     const { err } = await searchParams;
-    const email = await adminEmail();
+    const admin = await currentAdmin();
 
-    if (!email) {
+    if (!admin) {
         return (
             <main className="card login">
                 <h1>Admin login</h1>
@@ -95,6 +96,8 @@ export default async function AdminPage({ searchParams }: Props) {
         vendorsRes,
         rulesRes,
         enquiriesCount,
+        customersCount,
+        performance,
         ...totals
     ] = await Promise.all([
         safeSelect<BookingRow>("bookings", "select=id,created_at,status,booking_kind,amount_paise,payment_status&limit=2000"),
@@ -102,6 +105,11 @@ export default async function AdminPage({ searchParams }: Props) {
         safeSelect<VendorRow>("vendors", "select=id,status,active&limit=2000"),
         safeSelect<CommissionRuleRow>("commission_rules", "select=category,percent&limit=200"),
         count("enquiries"),
+        count("profiles"),
+        loadVendorPerformance().catch((error): VendorPerformance[] => {
+            console.error("dashboard vendor performance failed", error);
+            return [];
+        }),
         ...RESOURCES.map((r) => count(r.table, "", r.pk ?? "id"))
     ]);
 
@@ -164,7 +172,7 @@ export default async function AdminPage({ searchParams }: Props) {
     const financeAvailable = bookingsRes.ok || ordersRes.ok;
 
     return (
-        <Shell email={email} active="" title="Dashboard">
+        <Shell email={admin.username} role={admin.role} active="" title="Dashboard" flash={{ err }}>
             <h2 style={{ fontSize: 14, margin: "0 0 12px", color: "var(--muted, #6B5A50)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Business KPIs</h2>
             <div className="grid" style={{ marginBottom: 22 }}>
                 <Link className="card stat" href="/admin/bookings">
@@ -174,6 +182,13 @@ export default async function AdminPage({ searchParams }: Props) {
                         {bookingsRes.ok ? `${pendingBookings} pending · ${completedBookings} done · ${cancelledBookings} cancelled` : "table unavailable"}
                     </small>
                 </Link>
+                {canAccess(admin.role, "customers") && (
+                    <Link className="card stat" href="/admin/customers">
+                        <b>{customersCount}</b>
+                        <span>Total Customers</span>
+                        <small className="muted">registered accounts</small>
+                    </Link>
+                )}
                 <Link className="card stat" href="/admin/vendors">
                     <b>{vendorsRes.ok ? vendors.length : "n/a"}</b>
                     <span>Vendors</span>
@@ -189,27 +204,79 @@ export default async function AdminPage({ searchParams }: Props) {
                     <span>Total Orders</span>
                     <small className="muted">{ordersRes.ok ? "cart checkouts" : "run migration"}</small>
                 </Link>
-                <Link className="card stat" href="/admin/payments">
-                    <b>{financeAvailable ? formatINR(totalGmvPaise) : "n/a"}</b>
-                    <span>Total GMV</span>
-                    <small className="muted">bookings + orders</small>
-                </Link>
-                <Link className="card stat" href="/admin/payments">
-                    <b>{financeAvailable ? formatINR(estCommissionPaise) : "n/a"}</b>
-                    <span>Est. Platform Commission</span>
-                    <small className="muted">{rulesRes.ok && rulesRes.rows.length ? "custom rates" : "default rates"}</small>
-                </Link>
-                <Link className="card stat" href="/admin/payments">
-                    <b>{financeAvailable ? formatINR(monthlyRevenuePaise) : "n/a"}</b>
-                    <span>Monthly Revenue</span>
-                    <small className="muted">{monthPrefix}</small>
-                </Link>
-                <Link className="card stat" href="/admin/payments">
-                    <b>{financeAvailable ? formatINR(refundPaise) : "n/a"}</b>
-                    <span>Refunds</span>
-                    <small className="muted">{financeAvailable ? `${refundCount} refunded` : "table unavailable"}</small>
-                </Link>
+                {canAccess(admin.role, "payments") && (
+                    <Link className="card stat" href="/admin/payments">
+                        <b>{financeAvailable ? formatINR(totalGmvPaise) : "n/a"}</b>
+                        <span>Total GMV</span>
+                        <small className="muted">bookings + orders</small>
+                    </Link>
+                )}
+                {canAccess(admin.role, "payments") && (
+                    <Link className="card stat" href="/admin/payments">
+                        <b>{financeAvailable ? formatINR(estCommissionPaise) : "n/a"}</b>
+                        <span>Est. Platform Commission</span>
+                        <small className="muted">{rulesRes.ok && rulesRes.rows.length ? "custom rates" : "default rates"}</small>
+                    </Link>
+                )}
+                {canAccess(admin.role, "payments") && (
+                    <Link className="card stat" href="/admin/payments">
+                        <b>{financeAvailable ? formatINR(monthlyRevenuePaise) : "n/a"}</b>
+                        <span>Monthly Revenue</span>
+                        <small className="muted">{monthPrefix}</small>
+                    </Link>
+                )}
+                {canAccess(admin.role, "payments") && (
+                    <Link className="card stat" href="/admin/payments">
+                        <b>{financeAvailable ? formatINR(refundPaise) : "n/a"}</b>
+                        <span>Refunds</span>
+                        <small className="muted">{financeAvailable ? `${refundCount} refunded` : "table unavailable"}</small>
+                    </Link>
+                )}
             </div>
+
+            {canAccess(admin.role, "vendors") && (
+                <>
+            <h2 style={{ fontSize: 14, margin: "0 0 12px", color: "var(--muted, #6B5A50)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Vendor Performance</h2>
+            <div className="card" style={{ marginBottom: 22, overflowX: "auto" }}>
+                {performance.length ? (
+                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                        <thead>
+                            <tr>
+                                <th align="left">Vendor</th>
+                                <th>Services</th>
+                                <th>Open</th>
+                                <th>Done</th>
+                                <th>Cancelled</th>
+                                <th>Rating</th>
+                                <th align="left">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {[...performance]
+                                .sort((a, b) => b.done - a.done || a.name.localeCompare(b.name))
+                                .slice(0, 10)
+                                .map((v) => (
+                                    <tr key={v.id}>
+                                        <td>
+                                            <Link href="/admin/vendors">{v.name}</Link>
+                                            {v.featured && <span className="tag confirmed"> featured</span>}
+                                        </td>
+                                        <td align="center">{v.services}</td>
+                                        <td align="center">{v.open}</td>
+                                        <td align="center">{v.done}</td>
+                                        <td align="center">{v.cancelled}</td>
+                                        <td align="center">{v.avgRating != null ? `${v.avgRating} (${v.reviews})` : "no reviews"}</td>
+                                        <td>{v.status}{v.active ? " · active" : " · inactive"}</td>
+                                    </tr>
+                                ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <p className="muted">No vendors yet.</p>
+                )}
+            </div>
+                </>
+            )}
 
             <h2 style={{ fontSize: 14, margin: "0 0 12px", color: "var(--muted, #6B5A50)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Quick Links &amp; Content</h2>
             <div className="grid">
@@ -222,11 +289,13 @@ export default async function AdminPage({ searchParams }: Props) {
                     <b>{vendorsRes.ok ? vendors.filter((v) => v.status === "pending").length : "n/a"}</b>
                     <span>Vendor KYC queue</span>
                 </Link>
-                <Link className="card stat" href="/admin/payments">
-                    <b>₹</b>
-                    <span>Payments &amp; CSV</span>
-                </Link>
-                {RESOURCES.map((r, i) => (
+                {canAccess(admin.role, "payments") && (
+                    <Link className="card stat" href="/admin/payments">
+                        <b>₹</b>
+                        <span>Payments &amp; CSV</span>
+                    </Link>
+                )}
+                {RESOURCES.map((r, i) => canAccess(admin.role, resourceArea(r)) && (
                     <Link key={r.key} className="card stat" href={`/admin/${r.key}`}>
                         <b>{totals[i]}</b>
                         <span>{r.label}</span>

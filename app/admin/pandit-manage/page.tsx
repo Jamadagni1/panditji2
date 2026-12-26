@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
 
@@ -36,8 +35,7 @@ const statusOf = (p: PanditRow): PanditStatus => p.approval_status ?? "approved"
 export default async function AllPanditsPage({ searchParams }: Props) {
     const { q = "", status = "all", ok, err } = await searchParams;
 
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("catalogue");
 
     const query = q.trim().slice(0, 100);
     const activeStatus = status === "all" || (STATUSES as readonly string[]).includes(status) ? status : "all";
@@ -71,7 +69,7 @@ export default async function AllPanditsPage({ searchParams }: Props) {
     const tabHref = (s: string) => `/admin/pandit-manage?status=${s}${query ? `&q=${encodeURIComponent(query)}` : ""}`;
 
     return (
-        <Shell email={email} active="pandit-manage" title="All Pandits" flash={{ ok, err: err || loadError }}>
+        <Shell email={admin.username} role={admin.role} active="pandit-manage" title="All Pandits" flash={{ ok, err: err || loadError }}>
             <div className="filters">
                 <form method="get" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     <input type="search" name="q" defaultValue={query} placeholder="Search name, city or phone" aria-label="Search pandits" />

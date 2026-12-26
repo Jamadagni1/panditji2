@@ -1,6 +1,5 @@
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
-import { redirect } from "next/navigation";
 import { deleteBooking, updateBooking } from "../actions";
 import Shell from "../Shell";
 import { STATUSES } from "../statuses";
@@ -63,19 +62,20 @@ type Booking = {
     amount_paise?: number | null;
     payment_status?: string | null;
     pandit_id?: string | null;
+    vendor_id?: string | null;
     listing_id?: string | null;
     tracking_stage?: string | null;
+    price_verified?: boolean | null;
 };
 
-type Props = { searchParams: Promise<{ status?: string; kind?: string; q?: string }> };
+type Props = { searchParams: Promise<{ status?: string; kind?: string; q?: string; ok?: string; err?: string }> };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage({ searchParams }: Props) {
-    const { status, kind, q } = await searchParams;
+    const { status, kind, q, ok, err } = await searchParams;
 
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("bookings");
 
     const query = new URLSearchParams({ select: "*", order: "created_at.desc", limit: "500" });
     if (status && (STATUSES as readonly string[]).includes(status)) query.set("status", `eq.${status}`);
@@ -97,12 +97,18 @@ export default async function AdminPage({ searchParams }: Props) {
     } catch {
         pandits = [];
     }
+    let vendors: { id: string; name: string; city: string }[] = [];
+    try {
+        vendors = await selectRows<{ id: string; name: string; city: string }>("vendors", "select=id,name,city&status=eq.approved&order=name.asc&limit=500");
+    } catch {
+        vendors = [];
+    }
     const panditNames = new Map(pandits.map((p) => [p.id, p.city ? `${p.name} (${p.city})` : p.name]));
 
     const counts = Object.fromEntries(STATUSES.map((s) => [s, bookings.filter((b) => b.status === s).length]));
 
     return (
-        <Shell email={email} active="bookings" title="Bookings">
+        <Shell email={admin.username} role={admin.role} active="bookings" title="Bookings" flash={{ ok, err }}>
             <form className="filters" method="get">
                 <input name="q" defaultValue={term} placeholder="Search name, phone, pooja" />
                 <select name="kind" defaultValue={kind ?? ""}>
@@ -150,6 +156,7 @@ export default async function AdminPage({ searchParams }: Props) {
                                 <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                                     <span className="tag">{KIND_LABELS[kindKey]}</span>
                                     <span className={`tag ${b.status}`}>{b.status}</span>
+                                    {b.price_verified && <span className="tag confirmed">price verified</span>}
                                 </span>
                             </div>
                             <p>
@@ -182,6 +189,20 @@ export default async function AdminPage({ searchParams }: Props) {
                                         <option key={p.id} value={p.id}>{p.city ? `${p.name} (${p.city})` : p.name}</option>
                                     ))}
                                 </select>
+                                <select name="vendor_id" defaultValue={b.vendor_id ?? ""}>
+                                    <option value="">Unassigned vendor</option>
+                                    {vendors.map((v) => (
+                                        <option key={v.id} value={v.id}>{v.city ? `${v.name} (${v.city})` : v.name}</option>
+                                    ))}
+                                </select>
+                                <input
+                                    name="amount_rupees"
+                                    type="number"
+                                    min={0}
+                                    step="0.01"
+                                    placeholder="Amount ₹"
+                                    defaultValue={b.amount_paise != null ? String(b.amount_paise / 100) : ""}
+                                />
                                 <input name="notes" defaultValue={b.notes ?? ""} placeholder="Internal notes" maxLength={2000} />
                                 <button type="submit">Save</button>
                             </form>

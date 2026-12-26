@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
 import {
@@ -96,8 +95,7 @@ function filterHref(panditStatus: string, listingStatus: string) {
 export default async function PanditApprovalsPage({ searchParams }: Props) {
     const { panditStatus = "pending", listingStatus = "pending", ok, err } = await searchParams;
 
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("vendors");
 
     const activePanditFilter =
         panditStatus === "all" || (PANDIT_STATUSES as readonly string[]).includes(panditStatus)
@@ -146,7 +144,7 @@ export default async function PanditApprovalsPage({ searchParams }: Props) {
 
     return (
         <Shell
-            email={email}
+            email={admin.username} role={admin.role}
             active="pandit-approvals"
             title="Pandit Approvals"
             flash={{ ok, err }}

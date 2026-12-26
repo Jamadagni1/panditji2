@@ -1,8 +1,11 @@
+/** Admin areas; ROLE_AREAS in lib/admin-auth.ts decides which role may open each one. */
+export type AdminArea = "dashboard" | "customers" | "bookings" | "catalogue" | "vendors" | "content" | "payments" | "activity" | "admins";
+
 /** Describes every table the admin panel can add, edit, reorder and delete. Plain data: safe to import anywhere. */
 export type Field = {
     name: string;
     label: string;
-    type: "text" | "textarea" | "number" | "bool" | "select" | "list" | "json";
+    type: "text" | "textarea" | "number" | "bool" | "select" | "list" | "json" | "date";
     required?: boolean;
     options?: string[];
     max?: number;
@@ -29,7 +32,11 @@ export type Resource = {
     noCreate?: boolean;
     seed?: boolean;
     hint?: string;
+    /** Who may open this table in the admin. Defaults to "catalogue". */
+    area?: AdminArea;
 };
+
+export const resourceArea = (r: Resource): AdminArea => r.area ?? "catalogue";
 
 const active: Field = { name: "active", label: "Visible on site", type: "bool", initial: "1" };
 
@@ -165,6 +172,8 @@ export const RESOURCES: Resource[] = [
             { name: "includes", label: "Includes", type: "list", help: "Comma separated" },
             { name: "excludes", label: "Excludes", type: "list", help: "Comma separated" },
             { name: "samagri_provider", label: "Samagri responsibility", type: "text", max: 200 },
+            { name: "photo_url", label: "Photo URL", type: "text", max: 500, help: "Upload under Media, paste the URL" },
+            { name: "time_slots", label: "Time slots", type: "list", help: "Comma separated, e.g. 06:00-08:00, 18:00-20:00" },
             { name: "provider_name", label: "Provider name", type: "text", max: 150 },
             { name: "rating", label: "Rating (whole number 1-5)", type: "number", help: "Optional whole number; decimals can be edited in SQL" },
             { name: "cancellation_policy", label: "Cancellation policy", type: "textarea", max: 1000 },
@@ -218,6 +227,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "coupons",
+        area: "content",
         label: "Coupons",
         table: "coupons",
         order: "created_at.desc",
@@ -235,6 +245,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "commission-rules",
+        area: "payments",
         label: "Commission Rules",
         table: "commission_rules",
         order: "category.asc",
@@ -248,6 +259,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "orders",
+        area: "bookings",
         label: "Orders",
         table: "orders",
         order: "created_at.desc",
@@ -267,6 +279,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "deletion-requests",
+        area: "customers",
         label: "Deletion Requests",
         table: "account_deletion_requests",
         order: "created_at.desc",
@@ -283,6 +296,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "audit-logs",
+        area: "activity",
         label: "Audit Logs",
         table: "audit_logs",
         order: "created_at.desc",
@@ -300,6 +314,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "puja-cards",
+        area: "content",
         label: "Home: Puja cards",
         table: "home_puja_cards",
         sortable: true,
@@ -317,6 +332,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "sanskaars",
+        area: "content",
         label: "Home: 16 Sanskaars",
         table: "home_sanskaars",
         sortable: true,
@@ -333,6 +349,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "reviews",
+        area: "vendors",
         label: "Reviews",
         table: "reviews",
         order: "created_at.desc",
@@ -349,6 +366,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "enquiries",
+        area: "customers",
         label: "Enquiries",
         table: "enquiries",
         order: "created_at.desc",
@@ -362,6 +380,7 @@ export const RESOURCES: Resource[] = [
     },
     {
         key: "settings",
+        area: "content",
         label: "Site settings",
         table: "site_settings",
         pk: "key",
@@ -372,6 +391,99 @@ export const RESOURCES: Resource[] = [
         fields: [
             { name: "key", label: "Key", type: "text", required: true, max: 100 },
             { name: "value", label: "Value (JSON, e.g. \"text\", 123, true, {\"a\":1})", type: "json", required: true }
+        ]
+    }
+    {
+        key: "categories",
+        label: "Categories",
+        table: "categories",
+        sortable: true,
+        order: "sort_order.asc,created_at.asc",
+        search: ["name", "slug"],
+        summary: ["name", "slug"],
+        hint: "Top-level categories. Add a new category here and it appears in the category lists.",
+        fields: [
+            { name: "slug", label: "Short id (unique, no spaces)", type: "text", required: true, max: 60 },
+            { name: "name", label: "Name", type: "text", required: true, max: 100 },
+            { name: "descr", label: "Description", type: "textarea", max: 500 },
+            { name: "image_url", label: "Image URL", type: "text", max: 500, help: "Upload under Media, paste the URL" },
+            active
+        ]
+    },
+    {
+        key: "courses",
+        label: "Courses",
+        table: "courses",
+        sortable: true,
+        order: "sort_order.asc,created_at.asc",
+        search: ["name", "subject", "teacher", "city"],
+        summary: ["name", "subject", "mode"],
+        fields: [
+            { name: "slug", label: "Short id (unique, no spaces)", type: "text", required: true, max: 120 },
+            { name: "name", label: "Course name", type: "text", required: true, max: 200 },
+            { name: "subject", label: "Subject", type: "text", max: 80 },
+            { name: "mode", label: "Mode", type: "select", required: true, options: ["online", "offline", "both"], initial: "online" },
+            { name: "descr", label: "Description", type: "textarea", max: 3000 },
+            { name: "duration", label: "Duration", type: "text", max: 100, help: "e.g. 3 months" },
+            { name: "schedule", label: "Schedule", type: "text", max: 200, help: "e.g. Mon-Fri, 7-8 AM" },
+            { name: "teacher", label: "Teacher", type: "text", max: 150 },
+            { name: "city", label: "City", type: "text", max: 100 },
+            { name: "price_paise", label: "Price (paise)", type: "number", required: true, initial: "0", help: "e.g. 500000 = ₹5,000" },
+            { name: "image_url", label: "Image URL", type: "text", max: 500, help: "Upload under Media, paste the URL" },
+            active
+        ]
+    },
+    {
+        key: "banners",
+        label: "Banners & Festivals",
+        table: "banners",
+        area: "content",
+        sortable: true,
+        order: "sort_order.asc,created_at.asc",
+        search: ["title", "subtitle"],
+        summary: ["title", "kind", "ends_at"],
+        hint: "Home banners, festival offers and site-wide announcements. Leave the dates empty to show always.",
+        fields: [
+            { name: "kind", label: "Type", type: "select", required: true, options: ["banner", "festival", "announcement"], initial: "banner" },
+            { name: "title", label: "Title", type: "text", required: true, max: 200 },
+            { name: "subtitle", label: "Subtitle", type: "text", max: 300 },
+            { name: "image_url", label: "Image URL", type: "text", max: 500, help: "Upload under Media, paste the URL" },
+            { name: "link", label: "Link", type: "text", max: 300, help: "e.g. /services or https://..." },
+            { name: "starts_at", label: "Starts on", type: "date" },
+            { name: "ends_at", label: "Ends on", type: "date" },
+            active
+        ]
+    },
+    {
+        key: "referral-codes",
+        label: "Referral Codes",
+        table: "referral_codes",
+        area: "content",
+        order: "created_at.desc",
+        search: ["code", "owner_name"],
+        summary: ["code", "owner_name", "uses"],
+        hint: "Uses are counted by the checkout and cannot be edited here.",
+        fields: [
+            { name: "code", label: "Code", type: "text", required: true, max: 40 },
+            { name: "owner_name", label: "Owner name", type: "text", max: 150 },
+            { name: "reward_paise", label: "Reward (paise)", type: "number", required: true, initial: "0" },
+            active
+        ]
+    },
+    {
+        key: "seo-meta",
+        label: "SEO Metadata",
+        table: "seo_meta",
+        pk: "path",
+        area: "content",
+        order: "path.asc",
+        search: ["path", "title"],
+        summary: ["path", "title"],
+        hint: "Page title and description per path, without the language prefix, e.g. /services.",
+        fields: [
+            { name: "path", label: "Path", type: "text", required: true, max: 200, help: "e.g. /services or /categories/pandit" },
+            { name: "title", label: "Title", type: "text", max: 200 },
+            { name: "descr", label: "Description", type: "textarea", max: 400 }
         ]
     }
 ];

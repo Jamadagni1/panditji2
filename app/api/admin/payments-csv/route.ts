@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminEmail } from "@/lib/admin-auth";
+import { apiAdmin } from "@/lib/admin-auth";
 import { COMMISSION_DEFAULTS } from "@/lib/marketplace-data";
 import { selectRows } from "@/lib/supabase";
 
@@ -28,9 +28,18 @@ type OrderRow = {
     coupon_code?: string | null;
 };
 
+type PaymentRow = {
+    target_type: string;
+    target_id: string;
+    gateway: string;
+    gateway_order_id: string;
+    gateway_payment_id: string | null;
+};
+
+/** Cells starting with = + - @ (after optional whitespace) are neutralised so spreadsheets do not run them as formulas. */
 function csvCell(value: unknown): string {
     const raw = String(value ?? "");
-    const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    const safe = /^\s*[=+\-@]/.test(raw) ? `'${raw}` : raw;
     return `"${safe.replace(/"/g, '""')}"`;
 }
 
@@ -55,10 +64,11 @@ async function safeSelect<T>(table: string, query: string): Promise<T[]> {
 }
 
 export async function GET() {
-    const email = await adminEmail();
-    if (!email) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    const admin = await apiAdmin("payments");
+    if (admin === "unauthenticated") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    if (admin === "forbidden") return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
-    const [rules, bookings, orders] = await Promise.all([
+    const [rules, bookings, orders, payments] = await Promise.all([
         safeSelect<CommissionRuleRow>("commission_rules", "select=category,percent&limit=200"),
         safeSelect<BookingRow>(
             "bookings",
@@ -67,8 +77,19 @@ export async function GET() {
         safeSelect<OrderRow>(
             "orders",
             "select=id,created_at,full_name,phone,status,total_paise,payment_status,coupon_code&order=created_at.desc&limit=5000"
-        )
+        ),
+        safeSelect<PaymentRow>("payments", "select=target_type,target_id,gateway,gateway_order_id,gateway_payment_id&order=created_at.desc&limit=5000")
     ]);
+
+    // Gateway ids per target. A target can have several attempts; they are joined with "; ".
+    const gatewayFor = (targetType: "booking" | "order", targetId: string) => {
+        const hits = payments.filter((p) => p.target_type === targetType && p.target_id === targetId);
+        return {
+            gateway: [...new Set(hits.map((p) => p.gateway))].join("; "),
+            orderId: hits.map((p) => p.gateway_order_id).join("; "),
+            paymentId: hits.map((p) => p.gateway_payment_id ?? "").filter(Boolean).join("; ")
+        };
+    };
 
     const rateMap: Record<string, number> = { ...(COMMISSION_DEFAULTS as Record<string, number>) };
     for (const r of rules) {
@@ -88,6 +109,7 @@ export async function GET() {
         const exclude = b.status === "cancelled" || b.payment_status === "refunded";
         const comm = exclude ? 0 : Math.round((amt * pct) / 100);
         const payable = exclude ? 0 : Math.max(0, amt - comm);
+        const gw = gatewayFor("booking", b.id);
         rows.push({
             sortKey: b.created_at,
             line: [
@@ -102,6 +124,9 @@ export async function GET() {
                 pct,
                 toInr(comm),
                 toInr(payable),
+                gw.gateway,
+                gw.orderId,
+                gw.paymentId,
                 b.payment_status ?? "unpaid",
                 b.status
             ].map(csvCell).join(",")
@@ -115,6 +140,7 @@ export async function GET() {
         const exclude = o.status === "cancelled" || o.payment_status === "refunded";
         const comm = exclude ? 0 : Math.round((amt * pct) / 100);
         const payable = exclude ? 0 : Math.max(0, amt - comm);
+        const gw = gatewayFor("order", o.id);
         rows.push({
             sortKey: o.created_at,
             line: [
@@ -129,6 +155,9 @@ export async function GET() {
                 pct,
                 toInr(comm),
                 toInr(payable),
+                gw.gateway,
+                gw.orderId,
+                gw.paymentId,
                 o.payment_status ?? "unpaid",
                 o.status
             ].map(csvCell).join(",")
@@ -149,6 +178,9 @@ export async function GET() {
         "Commission (%)",
         "Commission (INR)",
         "Vendor Payable (INR)",
+        "Gateway",
+        "Gateway Order ID",
+        "Gateway Payment ID",
         "Payment Status",
         "Status"
     ].map(csvCell).join(",");

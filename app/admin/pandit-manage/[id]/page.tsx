@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../../Shell";
 import PanditForm from "../pandit-form";
@@ -46,8 +46,7 @@ export default async function PanditDetailPage({ params, searchParams }: Props) 
     const { id } = await params;
     const { ok, err } = await searchParams;
 
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
+    const admin = await requireAdmin("catalogue");
     if (!UUID.test(id)) notFound();
 
     const [pandit] = await selectRows<PanditRow>("pandits", `select=*&id=eq.${id}&limit=1`);
@@ -80,7 +79,7 @@ export default async function PanditDetailPage({ params, searchParams }: Props) 
     const consentAt = details?.consent_at;
 
     return (
-        <Shell email={email} active="pandit-manage" title={pandit.name} flash={{ ok, err: err || detailsError || listingsError }}>
+        <Shell email={admin.username} role={admin.role} active="pandit-manage" title={pandit.name} flash={{ ok, err: err || detailsError || listingsError }}>
             <p className="muted">
                 <Link href="/admin/pandit-manage">Back to all pandits</Link>
             </p>

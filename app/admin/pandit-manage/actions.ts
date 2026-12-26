@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { parsePandit } from "@/lib/pandit-registration";
 import { photoError, savePanditPhoto } from "@/lib/pandit-photo";
 import { deleteRow, insertRow, insertRowReturning, updateRow, upsertRow } from "@/lib/supabase";
@@ -24,9 +24,8 @@ function failure(e: unknown): string {
 }
 
 async function requireAdmin(): Promise<string> {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
-    return email;
+    const admin = await requireAdmin("catalogue");
+    return admin.username;
 }
 
 async function logAudit(entry: Record<string, unknown>) {

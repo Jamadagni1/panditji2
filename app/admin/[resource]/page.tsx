@@ -1,6 +1,6 @@
-import { notFound, redirect } from "next/navigation";
-import { adminEmail } from "@/lib/admin-auth";
-import { resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/admin-auth";
+import { resourceArea, resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
 import { selectRows } from "@/lib/supabase";
 import { moveRow, removeRow, saveRow, seedResource } from "../actions";
 import Shell from "../Shell";
@@ -26,6 +26,7 @@ function Input({ f, value, locked }: { f: Field; value?: unknown; locked?: boole
                 {f.options?.map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
         );
+    else if (f.type === "date") input = <input {...common} type="date" defaultValue={show(value)} />;
     else if (f.type === "number") input = <input {...common} type="number" step={1} defaultValue={show(value) || (value === undefined ? f.initial : "")} />;
     else if (f.type === "list") input = <input {...common} defaultValue={Array.isArray(value) ? value.join(", ") : ""} />;
     else if (f.type === "json") input = <textarea {...common} rows={2} defaultValue={value === undefined ? "" : JSON.stringify(value)} />;
@@ -54,10 +55,9 @@ function Form({ r, row }: { r: Resource; row?: Row }) {
 }
 
 export default async function ResourcePage({ params, searchParams }: Props) {
-    const email = await adminEmail();
-    if (!email) redirect("/admin");
     const r = resourceByKey((await params).resource);
     if (!r) notFound();
+    const admin = await requireAdmin(resourceArea(r));
     const { q, ok, err } = await searchParams;
 
     const query = new URLSearchParams({ select: "*", order: r.order, limit: "500" });
@@ -74,7 +74,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
 
     const pk = r.pk ?? "id";
     return (
-        <Shell email={email} active={r.key} title={r.label} flash={{ ok, err: err ?? failure }}>
+        <Shell email={admin.username} role={admin.role} active={r.key} title={r.label} flash={{ ok, err: err ?? failure }}>
             {r.hint && <p className="muted">{r.hint}</p>}
             <form className="filters" method="get">
                 <input name="q" defaultValue={term} placeholder="Search" />

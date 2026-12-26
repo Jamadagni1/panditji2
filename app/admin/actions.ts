@@ -1,11 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { ADMIN_COOKIE, SESSION_MAX_AGE, adminEmail, newSessionToken, passwordLoginMatches } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, SESSION_MAX_AGE, newSessionToken, normalizeUser, passwordLoginMatches, requireAdmin } from "@/lib/admin-auth";
 import { deleteRow, insertRow, selectRows, storage, updateRow, upsertRow } from "@/lib/supabase";
-import { resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
+import { resourceArea, resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
+import { notify } from "@/lib/notify";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { ASTROLOGERS } from "@/lib/astrology-data";
 import { SHASTRA_BOOKS } from "@/lib/books-data";
 import { PANDITS, PUJA_CARDS, SANSKAARS } from "@/components/home/data";
@@ -13,9 +15,11 @@ import { CONFIG_FIELDS } from "@/lib/site-config-defaults";
 import { baseTexts } from "@/lib/admin-texts";
 import { isLang } from "@/lib/i18n/config";
 import { STATUSES } from "./statuses";
+import { recordAudit } from "./audit";
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KEY = /^[\w.:-]{1,100}$/;
+const TEXT_PK = /^[\w./:-]{1,200}$/;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 const MAX_UPLOAD = 4 * 1024 * 1024; // Vercel rejects request bodies over 4.5 MB
 
@@ -25,21 +29,30 @@ function touch() {
     revalidatePath("/", "layout");
 }
 
-async function requireAdmin() {
-    if (!(await adminEmail())) redirect("/admin");
-}
-
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "");
 const withMsg = (path: string, key: "ok" | "err", msg: string) => `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "failed").slice(0, 300);
 
 // ---------- login: id + password (admin_users table) ----------
 
+async function recordLogin(actor: string, success: boolean, ip: string) {
+    try {
+        await insertRow("login_events", { actor: actor.slice(0, 200), kind: "admin", success, ip: ip.slice(0, 64) });
+    } catch (error) {
+        console.error("admin login event failed", error);
+    }
+}
+
 export async function loginPassword(formData: FormData) {
-    const user = text(formData, "user");
+    const user = normalizeUser(text(formData, "user")).slice(0, 100);
+    const ip = clientIp(await headers());
+    if (!rateLimit(`admin-login-ip:${ip}`, 30, LOGIN_WINDOW_MS) || !rateLimit(`admin-login:${ip}:${user}`, 5, LOGIN_WINDOW_MS)) {
+        redirect("/admin?err=" + encodeURIComponent("Too many sign-in attempts. Wait 15 minutes and try again."));
+    }
     await new Promise((r) => setTimeout(r, 600)); // slows down guessing
     const ok = await passwordLoginMatches(user, text(formData, "password"));
     if (ok === "setup") redirect("/admin?err=" + encodeURIComponent("Login table missing or unreachable: run the admin_users SQL in Supabase and check SUPABASE_URL / SUPABASE_SECRET_KEY on the server."));
+    await recordLogin(user, ok === true, ip);
     if (!ok) redirect("/admin?err=" + encodeURIComponent("Wrong id or password."));
     (await cookies()).set(ADMIN_COOKIE, newSessionToken(user), {
         httpOnly: true,
@@ -60,40 +73,78 @@ export async function logout() {
 
 const TRACKING_STAGES = ["requested", "payment_confirmed", "provider_assigned", "accepted", "scheduled", "completed", "cancelled"] as const;
 
+const STAGE_NOTE: Record<(typeof TRACKING_STAGES)[number], string> = {
+    requested: "We have received your booking request.",
+    payment_confirmed: "Your payment is confirmed.",
+    provider_assigned: "A pandit or provider has been assigned to your booking.",
+    accepted: "Your booking has been accepted.",
+    scheduled: "Your service is scheduled.",
+    completed: "Your service is complete. Thank you for choosing Panditji Seva.",
+    cancelled: "Your booking is cancelled. Any refund follows our refund policy."
+};
+
 export async function updateBooking(formData: FormData) {
-    await requireAdmin();
+    const admin = await requireAdmin("bookings");
     const id = text(formData, "id");
     const status = text(formData, "status");
+    const stage = text(formData, "tracking_stage").trim();
     const notes = text(formData, "notes").slice(0, 2000);
     const panditIdRaw = text(formData, "pandit_id").trim();
-    const trackingStageRaw = text(formData, "tracking_stage").trim();
-    if (!UUID.test(id) || !(STATUSES as readonly string[]).includes(status)) return;
+    const amountRaw = text(formData, "amount_rupees").trim();
+    const back = "/admin/bookings";
+    if (!UUID.test(id) || !(STATUSES as readonly string[]).includes(status) || !(TRACKING_STAGES as readonly string[]).includes(stage)) {
+        redirect(withMsg(back, "err", "Invalid booking update."));
+    }
+    const patch: Record<string, unknown> = {
+        status,
+        tracking_stage: stage,
+        notes: notes || null,
+        pandit_id: UUID.test(panditIdRaw) ? panditIdRaw : null
+    };
+    const vendorIdRaw = text(formData, "vendor_id").trim();
+    patch.vendor_id = UUID.test(vendorIdRaw) ? vendorIdRaw : null;
+    if (amountRaw) {
+        const rupees = Number(amountRaw);
+        if (!Number.isFinite(rupees) || rupees < 0 || rupees > 10_000_000) {
+            redirect(withMsg(back, "err", "Amount must be between 0 and 1,00,00,000 rupees."));
+        }
+        // An amount the admin sets is the verified price.
+        patch.amount_paise = Math.round(rupees * 100);
+        patch.price_verified = true;
+    }
 
-    const patch: Record<string, unknown> = { status, notes: notes || null };
-    if (panditIdRaw === "") {
-        patch.pandit_id = null;
-    } else if (UUID.test(panditIdRaw)) {
-        patch.pandit_id = panditIdRaw;
-    }
-    if ((TRACKING_STAGES as readonly string[]).includes(trackingStageRaw)) {
-        patch.tracking_stage = trackingStageRaw;
-    }
+    const [before] = await selectRows<{ status: string; tracking_stage: string | null; phone: string; pooja_type: string }>(
+        "bookings",
+        `select=status,tracking_stage,phone,pooja_type&id=eq.${id}&limit=1`
+    );
+    if (!before) redirect(withMsg(back, "err", "Booking not found."));
+    await updateRow("bookings", id, patch);
 
-    try {
-        await updateRow("bookings", id, patch);
-    } catch {
-        // Fallback when newer columns (tracking_stage / pandit_id) are not yet migrated.
-        await updateRow("bookings", id, { status, notes: notes || null });
+    if (before.status !== status || before.tracking_stage !== stage) {
+        await notify({
+            phone: before.phone,
+            subject: "Panditji Seva booking update",
+            message: `Your booking for ${before.pooja_type} is now ${status}. ${STAGE_NOTE[stage as (typeof TRACKING_STAGES)[number]]}`
+        });
     }
-    revalidatePath("/admin/bookings");
+    await recordAudit(admin.username, "booking_updated", "booking", id, {
+        status,
+        tracking_stage: stage,
+        ...(patch.amount_paise !== undefined ? { amount_paise: patch.amount_paise } : {})
+    });
+    revalidatePath(back);
+    redirect(withMsg(back, "ok", "Booking saved."));
 }
 
 export async function deleteBooking(formData: FormData) {
-    await requireAdmin();
+    const admin = await requireAdmin("bookings");
     const id = text(formData, "id");
-    if (!UUID.test(id)) return;
+    if (admin.role !== "super") redirect(withMsg("/admin/bookings", "err", "Only a super admin can delete bookings."));
+    if (!UUID.test(id)) redirect(withMsg("/admin/bookings", "err", "Invalid booking."));
     await deleteRow("bookings", id);
+    await recordAudit(admin.username, "booking_deleted", "booking", id);
     revalidatePath("/admin/bookings");
+    redirect(withMsg("/admin/bookings", "ok", "Booking deleted."));
 }
 
 // ---------- generic content ----------
@@ -126,6 +177,9 @@ function parseField(f: Field, formData: FormData): unknown {
         case "select":
             if (!f.options?.includes(raw)) throw new Error(`${f.label} has an invalid choice.`);
             return raw;
+        case "date":
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw new Error(`${f.label} must be a date like 2026-12-31.`);
+            return raw;
         case "list": {
             const items = raw.split(",").map((s) => s.trim()).filter(Boolean);
             if (items.length > 30 || items.some((s) => s.length > 100)) throw new Error(`${f.label} has too many or too long items.`);
@@ -148,11 +202,11 @@ function load(formData: FormData): Resource {
     return resource;
 }
 
-const validPk = (r: Resource, id: string) => (r.pk === "key" ? KEY.test(id) : UUID.test(id));
+const validPk = (r: Resource, id: string) => (r.pk && r.pk !== "id" ? TEXT_PK.test(id) : UUID.test(id));
 
 export async function saveRow(formData: FormData) {
-    await requireAdmin();
     const r = load(formData);
+    await requireAdmin(resourceArea(r));
     const path = `/admin/${r.key}`;
     const id = text(formData, "id");
     let failure = "";
@@ -168,8 +222,8 @@ export async function saveRow(formData: FormData) {
             await updateRow(r.table, id, row, "", r.pk);
         } else if (r.noCreate) {
             throw new Error("Cannot add here.");
-        } else if (r.pk === "key") {
-            await upsertRow(r.table, row, "key");
+        } else if (r.pk && r.pk !== "id") {
+            await upsertRow(r.table, row, r.pk);
         } else {
             if (r.sortable) {
                 const last = await selectRows<{ sort_order: number }>(r.table, "select=sort_order&order=sort_order.desc&limit=1");
@@ -186,8 +240,8 @@ export async function saveRow(formData: FormData) {
 }
 
 export async function removeRow(formData: FormData) {
-    await requireAdmin();
     const r = load(formData);
+    await requireAdmin(resourceArea(r));
     const id = text(formData, "id");
     if (validPk(r, id)) await deleteRow(r.table, id, r.pk);
     revalidatePath(`/admin/${r.key}`);
@@ -197,8 +251,8 @@ export async function removeRow(formData: FormData) {
 
 /** Swaps a row with its neighbour, then renumbers sort_order so ties cannot stick. */
 export async function moveRow(formData: FormData) {
-    await requireAdmin();
     const r = load(formData);
+    await requireAdmin(resourceArea(r));
     const id = text(formData, "id");
     const dir = text(formData, "dir") === "up" ? -1 : 1;
     if (r.sortable && UUID.test(id)) {
@@ -217,8 +271,8 @@ export async function moveRow(formData: FormData) {
 
 /** Copies the built-in (hard-coded) items into an empty table so they can be edited. */
 export async function seedResource(formData: FormData) {
-    await requireAdmin();
     const r = load(formData);
+    await requireAdmin(resourceArea(r));
     let rows: Record<string, unknown>[] = [];
     if (r.key === "astrologers") rows = ASTROLOGERS.map((a, n) => ({ slug: a.id, cat: a.cat, avatar: a.avatar, name: a.name, role: a.role, exp: a.exp, fee: a.fee, sort_order: n }));
     else if (r.key === "books") rows = SHASTRA_BOOKS.map((b, n) => ({ slug: b.id, cat: b.cat, cat_label: b.catLabel, icon: b.icon, title: b.title, descr: b.desc, structure: b.structure, sample: b.sample, sort_order: n }));
@@ -242,7 +296,7 @@ export async function seedResource(formData: FormData) {
 // ---------- media ----------
 
 export async function uploadMedia(formData: FormData) {
-    await requireAdmin();
+    await requireAdmin("content");
     const file = formData.get("file");
     let failure = "";
     if (!(file instanceof File) || !file.size) failure = "Choose an image.";
@@ -262,7 +316,7 @@ export async function uploadMedia(formData: FormData) {
 }
 
 export async function deleteMedia(formData: FormData) {
-    await requireAdmin();
+    await requireAdmin("content");
     const name = text(formData, "name");
     if (/^[\w.-]{1,150}$/.test(name)) await storage(`object/media/${encodeURIComponent(name)}`, { method: "DELETE" });
     revalidatePath("/admin/media");
@@ -280,7 +334,7 @@ const CONFIG_CHECK = {
 } as const;
 
 export async function saveSiteConfig(formData: FormData) {
-    await requireAdmin();
+    await requireAdmin("content");
     let failure = "";
     try {
         const value: Record<string, string> = {};
@@ -300,7 +354,7 @@ export async function saveSiteConfig(formData: FormData) {
 
 /** Saves the texts shown on one page of the text editor. Blank or unchanged = back to the built-in text. */
 export async function saveTexts(formData: FormData) {
-    await requireAdmin();
+    await requireAdmin("content");
     const lang = text(formData, "lang");
     const back = text(formData, "back");
     const to = /^\/admin\/texts\?[\w=&%.+-]*$/.test(back) ? back : `/admin/texts?lang=${lang}`;

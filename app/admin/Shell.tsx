@@ -1,21 +1,29 @@
 import Link from "next/link";
-import { RESOURCES } from "@/lib/admin-resources";
+import { canAccess, type AdminRole } from "@/lib/admin-auth";
+import { RESOURCES, resourceArea, type AdminArea } from "@/lib/admin-resources";
 import { logout } from "./actions";
 
-const LINKS = [
-    { href: "/admin", label: "Dashboard", key: "" },
-    { href: "/admin/bookings", label: "Bookings", key: "bookings" },
-    { href: "/admin/pandit-approvals", label: "Pandit Approvals", key: "pandit-approvals" },
-    { href: "/admin/pandit-manage", label: "All Pandits", key: "pandit-manage" },
-    { href: "/admin/vendors", label: "Vendor KYC", key: "vendors" },
-    { href: "/admin/payments", label: "Payments & CSV", key: "payments" },
-    { href: "/admin/site", label: "Site info", key: "site" },
-    { href: "/admin/texts", label: "Site texts", key: "texts" },
-    ...RESOURCES.map((r) => ({ href: `/admin/${r.key}`, label: r.label, key: r.key })),
-    { href: "/admin/media", label: "Media", key: "media" }
+const LINKS: { href: string; label: string; key: string; area: AdminArea }[] = [
+    { href: "/admin", label: "Dashboard", key: "", area: "dashboard" },
+    { href: "/admin/customers", label: "Customers", key: "customers", area: "customers" },
+    { href: "/admin/bookings", label: "Bookings", key: "bookings", area: "bookings" },
+    { href: "/admin/pandit-approvals", label: "Pandit Approvals", key: "pandit-approvals", area: "vendors" },
+    { href: "/admin/pandit-manage", label: "All Pandits", key: "pandit-manage", area: "catalogue" },
+    { href: "/admin/vendors", label: "Vendor KYC & Performance", key: "vendors", area: "vendors" },
+    { href: "/admin/vendor-services", label: "Vendor Services", key: "vendor-services", area: "vendors" },
+    { href: "/admin/refunds", label: "Refund Requests", key: "refunds", area: "payments" },
+    { href: "/admin/payouts", label: "Payouts & Settlements", key: "payouts", area: "payments" },
+    { href: "/admin/payments", label: "Payments & CSV", key: "payments", area: "payments" },
+    { href: "/admin/site", label: "Site info", key: "site", area: "content" },
+    { href: "/admin/texts", label: "Site texts", key: "texts", area: "content" },
+    ...RESOURCES.map((r) => ({ href: `/admin/${r.key}`, label: r.label, key: r.key, area: resourceArea(r) })),
+    { href: "/admin/media", label: "Media", key: "media", area: "content" },
+    { href: "/admin/activity", label: "Activity", key: "activity", area: "activity" },
+    { href: "/admin/admins", label: "Admin Users", key: "admins", area: "admins" }
 ];
 
-export default function Shell({ email, active, title, flash, children }: { email: string; active: string; title: string; flash?: { ok?: string; err?: string }; children: React.ReactNode }) {
+export default function Shell({ email, role, active, title, flash, children }: { email: string; role: AdminRole; active: string; title: string; flash?: { ok?: string; err?: string }; children: React.ReactNode }) {
+    const links = LINKS.filter((l) => canAccess(role, l.area));
     return (
         <div className="shell">
             <nav className="side" aria-label="Admin navigation">
@@ -24,12 +32,12 @@ export default function Shell({ email, active, title, flash, children }: { email
                     <span>Admin Console</span>
                 </div>
                 <div className="side-links">
-                    {LINKS.map((l) => (
+                    {links.map((l) => (
                         <Link key={l.key} href={l.href} className={l.key === active ? "on" : undefined}>{l.label}</Link>
                     ))}
                 </div>
                 <div className="side-foot">
-                    <span className="muted who">{email}</span>
+                    <span className="muted who">{email} · {role}</span>
                     <form action={logout}>
                         <button type="submit" className="ghost">Log out</button>
                     </form>
