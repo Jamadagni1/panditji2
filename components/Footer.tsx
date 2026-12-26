@@ -9,6 +9,7 @@ const SERVICE_LINKS: [string, string, string][] = [
     ["/kundli-matching", "footer_kundli", "कुंडली व विवाह मिलान"],
     ["/events", "footer_events", "कथा व धार्मिक आयोजन"],
     ["/pilgrimage", "footer_pilgrimage", "तीर्थ यात्रा व दर्शन"],
+    ["/courses", "more_courses", "धार्मिक शिक्षा व ऑनलाइन कक्षाएं"],
     ["/services", "more_services", "सभी सेवाएं"],
     ["/categories", "more_categories", "सभी श्रेणियां"]
 ];

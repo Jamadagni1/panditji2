@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { ALL_CATEGORIES, FALLBACK_SERVICES } from "@/lib/marketplace-data";
+import { ALL_CATEGORIES, FALLBACK_SERVICES, type CategoryItem } from "@/lib/marketplace-data";
+import { selectRows } from "@/lib/supabase";
 import "../marketplace.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -14,9 +15,31 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     );
 }
 
+/** Active categories from the categories table, with icon and link from the built-in list. Built-in list when the table is empty or unreachable. */
+async function loadCategories(): Promise<CategoryItem[]> {
+    try {
+        const rows = await selectRows<{ slug: string; name: string; descr: string }>("categories", "select=slug,name,descr&active=eq.true&order=sort_order.asc&limit=50", 60);
+        if (rows.length === 0) return ALL_CATEGORIES;
+        return rows.map((row) => {
+            const builtIn = ALL_CATEGORIES.find((c) => c.slug === row.slug);
+            return {
+                slug: row.slug,
+                name: row.name,
+                desc: row.descr || builtIn?.desc || "",
+                icon: builtIn?.icon ?? "fas fa-th-large",
+                href: builtIn?.href ?? `/services?category=${encodeURIComponent(row.slug)}`
+            };
+        });
+    } catch (error) {
+        console.error("categories load failed", error);
+        return ALL_CATEGORIES;
+    }
+}
+
 export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
     const { lang } = await params;
     const isHi = lang === "hi";
+    const categories = await loadCategories();
 
     return (
         <main className="mp-page">
@@ -60,7 +83,7 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
                 </header>
 
                 <section className="mp-grid">
-                    {ALL_CATEGORIES.map((category, index) => {
+                    {categories.map((category, index) => {
                         const relatedServices = FALLBACK_SERVICES.filter(
                             (svc) => svc.category === category.slug
                         );

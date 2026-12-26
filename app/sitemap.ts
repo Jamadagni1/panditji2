@@ -11,6 +11,7 @@ const CORE_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number
     { path: "/online-puja", changeFrequency: "weekly", priority: 0.95 },
     { path: "/services", changeFrequency: "weekly", priority: 0.9 },
     { path: "/categories", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/courses", changeFrequency: "weekly", priority: 0.85 },
     { path: "/astrology", changeFrequency: "weekly", priority: 0.85 },
     { path: "/kundli-matching", changeFrequency: "weekly", priority: 0.85 },
     { path: "/samagri", changeFrequency: "weekly", priority: 0.85 },

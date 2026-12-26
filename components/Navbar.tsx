@@ -17,7 +17,8 @@ const MORE_GROUPS = [
             { href: "/pilgrimage", icon: "fas fa-route", id: "more_pilgrimage", fallback: "तीर्थ यात्रा व दर्शन" },
             { href: "/naamin", icon: "fas fa-baby", id: "more_naamin", fallback: "नामकरण सेवा (Naamin)" },
             { href: "/yoga", icon: "fas fa-leaf", id: "more_yoga", fallback: "पर्सनल योग ट्रेनर" },
-            { href: "/samagri", icon: "fas fa-shopping-basket", id: "more_samagri", fallback: "पूजा सामग्री" }
+            { href: "/samagri", icon: "fas fa-shopping-basket", id: "more_samagri", fallback: "पूजा सामग्री" },
+            { href: "/courses", icon: "fas fa-chalkboard-teacher", id: "more_courses", fallback: "धार्मिक शिक्षा व ऑनलाइन कक्षाएं" }
         ]
     },
     {

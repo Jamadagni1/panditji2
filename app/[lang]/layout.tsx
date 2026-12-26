@@ -6,6 +6,7 @@ import { SiteConfigProvider } from "@/lib/site-config";
 import { CartProvider } from "@/lib/cart";
 import Footer from "@/components/Footer";
 import MobileBar from "@/components/MobileBar";
+import Analytics from "@/components/home/Analytics";
 import { getSiteConfig, getTextOverrides } from "@/lib/content";
 import { LANGS, dirOf, isLang, langInfo } from "@/lib/i18n/config";
 import { loadDictionary } from "@/lib/i18n/load";
@@ -19,8 +20,10 @@ export const generateStaticParams = () => LANGS.map((l) => ({ lang: l.code }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { lang } = await params;
     const site = process.env.NEXT_PUBLIC_SITE_URL;
+    const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
     return {
         ...(site && { metadataBase: new URL(site) }),
+        ...(verification && { verification: { google: verification } }),
         ...(await pageMetadata(lang, "/", "पंडितजी सेवा | Divine Rituals | Reaching your place in an hour 2026", "प्रमाणित ब्राह्मणों द्वारा घर पर या लाइव वैदिक पूजा सेवा।"))
     };
 }
@@ -51,6 +54,7 @@ export default async function RootLayout({ children, params }: Props & { childre
                         </CartProvider>
                     </SiteConfigProvider>
                 </LangProvider>
+                <Analytics />
             </body>
         </html>
     );
