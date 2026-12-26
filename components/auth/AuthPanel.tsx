@@ -1,36 +1,28 @@
 "use client";
-import { ComponentProps, useActionState, useId, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
 import { authCopy } from "@/lib/auth-copy";
 import { login, signup, type AuthState } from "@/app/[lang]/login/actions";
+import AuthField, { ConsentCheck } from "@/components/auth/AuthField";
+import OtpFlow from "@/components/auth/OtpFlow";
 
 export type AuthTab = "login" | "signup";
 
 const EMPTY: AuthState = {};
-
-function Field({ label, icon, hint, children, ...input }: ComponentProps<"input"> & { label: string; icon: string; hint?: string }) {
-    const id = useId();
-    return (
-        <div className="auth-field">
-            <label htmlFor={id}>{label}</label>
-            <div className="auth-input">
-                <i className={icon} aria-hidden="true"></i>
-                <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
-                {children}
-            </div>
-            {hint && <small id={`${id}-hint`}>{hint}</small>}
-        </div>
-    );
-}
+/** Build-time flag. Mobile OTP needs Supabase phone auth with an SMS provider configured. */
+const PHONE_OTP = process.env.NEXT_PUBLIC_PHONE_OTP === "1";
 
 /** Login and signup in one card. Typed values live here, so they survive an error and a tab switch. */
 export default function AuthPanel({ next, initialTab }: { next: string; initialTab: AuthTab }) {
     const { lang } = useLang();
     const c = authCopy(lang);
     const [tab, setTab] = useState<AuthTab>(initialTab);
+    const [method, setMethod] = useState<"password" | "otp">("password");
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [city, setCity] = useState("");
+    const [pincode, setPincode] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [visible, setVisible] = useState(false);
@@ -39,7 +31,8 @@ export default function AuthPanel({ next, initialTab }: { next: string; initialT
 
     const isLogin = tab === "login";
     const pending = loginPending || signupPending;
-    const error = pending ? undefined : (isLogin ? loginState : signupState).error;
+    const otpMode = PHONE_OTP && method === "otp";
+    const error = pending || otpMode ? undefined : (isLogin ? loginState : signupState).error;
     const created = !isLogin && !pending && signupState.notice === "confirm";
 
     return (
@@ -62,11 +55,20 @@ export default function AuthPanel({ next, initialTab }: { next: string; initialT
                     <button type="button" aria-pressed={!isLogin} disabled={pending} onClick={() => setTab("signup")}>{c.signup}</button>
                 </div>
 
+                {PHONE_OTP && (
+                    <div className="auth-tabs" role="group" aria-label={`${c.passwordMethod} / ${c.otpMethod}`}>
+                        <button type="button" aria-pressed={!otpMode} disabled={pending} onClick={() => setMethod("password")}>{c.passwordMethod}</button>
+                        <button type="button" aria-pressed={otpMode} disabled={pending} onClick={() => setMethod("otp")}>{c.otpMethod}</button>
+                    </div>
+                )}
+
                 <h1>{isLogin ? c.loginTitle : c.signupTitle}</h1>
 
                 {error && <p className="auth-msg err" role="alert">{c.errors[error] ?? c.errors.failed}</p>}
 
-                {created ? (
+                {otpMode ? (
+                    <OtpFlow key={tab} mode={tab} next={next} />
+                ) : created ? (
                     <>
                         <p className="auth-msg ok" role="status">{c.confirmEmail}</p>
                         <button type="button" className="book-btn auth-submit" onClick={() => setTab("login")}>{c.login}</button>
@@ -77,8 +79,8 @@ export default function AuthPanel({ next, initialTab }: { next: string; initialT
                         <input type="hidden" name="next" value={next} />
                         {!isLogin && (
                             <>
-                                <Field label={c.name} icon="fas fa-user" name="name" autoComplete="name" maxLength={100} required value={name} onChange={(e) => setName(e.target.value)} />
-                                <Field
+                                <AuthField label={c.name} icon="fas fa-user" name="name" autoComplete="name" maxLength={100} required value={name} onChange={(e) => setName(e.target.value)} />
+                                <AuthField
                                     label={c.phone}
                                     icon="fas fa-phone"
                                     hint={c.phoneHint}
@@ -92,10 +94,24 @@ export default function AuthPanel({ next, initialTab }: { next: string; initialT
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value.replace(/[^\d+ ]/g, ""))}
                                 />
+                                <AuthField label={c.city} icon="fas fa-city" name="city" autoComplete="address-level2" maxLength={100} required value={city} onChange={(e) => setCity(e.target.value)} />
+                                <AuthField
+                                    label={c.pincode}
+                                    icon="fas fa-map-marker-alt"
+                                    hint={c.pincodeHint}
+                                    name="pincode"
+                                    inputMode="numeric"
+                                    autoComplete="postal-code"
+                                    pattern="[1-9][0-9]{5}"
+                                    maxLength={6}
+                                    required
+                                    value={pincode}
+                                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
+                                />
                             </>
                         )}
-                        <Field label={c.email} icon="fas fa-envelope" type="email" name="email" autoComplete="email" maxLength={200} required value={email} onChange={(e) => setEmail(e.target.value)} />
-                        <Field
+                        <AuthField label={c.email} icon="fas fa-envelope" type="email" name="email" autoComplete="email" maxLength={200} required value={email} onChange={(e) => setEmail(e.target.value)} />
+                        <AuthField
                             label={c.password}
                             icon="fas fa-lock"
                             hint={isLogin ? undefined : c.passwordHint}
@@ -111,7 +127,8 @@ export default function AuthPanel({ next, initialTab }: { next: string; initialT
                             <button type="button" className="auth-eye" aria-label={visible ? c.hidePassword : c.showPassword} onClick={() => setVisible((v) => !v)}>
                                 <i className={visible ? "fas fa-eye-slash" : "fas fa-eye"} aria-hidden="true"></i>
                             </button>
-                        </Field>
+                        </AuthField>
+                        {!isLogin && <ConsentCheck c={c} />}
                         <button type="submit" className="book-btn auth-submit" disabled={pending} aria-busy={pending}>
                             {pending && <i className="fas fa-circle-notch fa-spin" aria-hidden="true"></i>}
                             {pending ? c.wait : isLogin ? c.login : c.signup}

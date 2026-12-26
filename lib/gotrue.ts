@@ -2,7 +2,13 @@
 export const ACCESS_COOKIE = "sb_access";
 export const REFRESH_COOKIE = "sb_refresh";
 
-export type GUser = { id: string; email?: string; email_confirmed_at?: string; user_metadata?: { full_name?: string; phone?: string } };
+export type GUser = {
+    id: string;
+    email?: string;
+    phone?: string;
+    email_confirmed_at?: string;
+    user_metadata?: { full_name?: string; phone?: string; consent_at?: string };
+};
 export type Session = { access_token: string; refresh_token: string; expires_in: number; user: GUser };
 
 export class AuthError extends Error {
@@ -38,8 +44,30 @@ export async function signUp(email: string, password: string, fullName: string, 
     return data.access_token ? data : null;
 }
 
+export type SignUpResult = { session: Session | null; userId: string };
+
+/** Customer sign-up with the consent time in user metadata. `userId` is set even when confirmation is pending. */
+export async function signUpAccount(email: string, password: string, fullName: string, phone: string, consentAt: string): Promise<SignUpResult> {
+    const data = await call("signup", { body: { email, password, data: { full_name: fullName, phone, consent_at: consentAt } } });
+    return { session: data.access_token ? data : null, userId: data.user?.id ?? data.id };
+}
+
 export const signIn = (email: string, password: string): Promise<Session> =>
     call("token?grant_type=password", { body: { email, password } });
+
+/** Sends an SMS code. `createUser` false means an unknown number gets no account (the call still succeeds or fails the same way for the caller). */
+export const sendPhoneOtp = (phone: string, createUser: boolean, consentAt?: string, fullName?: string): Promise<unknown> =>
+    call("otp", {
+        body: {
+            phone,
+            channel: "sms",
+            create_user: createUser,
+            data: createUser ? { full_name: fullName ?? "", phone, consent_at: consentAt ?? "" } : undefined
+        }
+    });
+
+export const verifyPhoneOtp = (phone: string, token: string): Promise<Session> =>
+    call("verify", { body: { phone, token, type: "sms" } });
 
 export const refreshSession = (refreshToken: string): Promise<Session> =>
     call("token?grant_type=refresh_token", { body: { refresh_token: refreshToken } });

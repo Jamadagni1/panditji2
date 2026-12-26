@@ -207,6 +207,7 @@
 }
 
 .auth-switch button {
+    min-height: 44px;
     border: 0;
     padding: 6px 4px;
     background: none;
@@ -216,6 +217,24 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
+}
+
+.auth-consent {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.auth-consent input {
+    margin-top: 4px;
+}
+
+.auth-consent a {
+    color: var(--primary);
+    text-decoration: underline;
 }
 
 .auth-legal {
@@ -520,5 +539,52 @@
     }
     .auth-aside ul {
         display: none;
+    }
+}
+
+.account-page .link-btn,
+.account-page .account-link-btn {
+    min-height: 44px;
+}
+
+.account-links a[aria-current="page"] {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--maroon);
+    font-weight: 700;
+}
+
+.account-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -4px;
+    padding: 4px;
+}
+
+.account-tabs .account-link-btn {
+    flex-shrink: 0;
+}
+
+.account-actions {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0.4rem;
+}
+
+.account-actions-flush {
+    margin-top: 0;
+}
+
+.cancel-form-inline {
+    margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-page *,
+    .account-page * {
+        transition: none !important;
     }
 }
