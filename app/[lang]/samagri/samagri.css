@@ -136,3 +136,8 @@
         transform: none;
     }
 }
+
+.samagri-page .samagri-body h3,
+.samagri-page .samagri-body p {
+    overflow-wrap: anywhere;
+}

@@ -248,3 +248,19 @@
 .astro-field-label { color: var(--text); font-weight: 600; }
 .astro-field-tight { margin-top: 1.1rem; text-align: start; }
 .astro-submit-row { margin-top: 1.5rem; text-align: center; }
+
+.astro-page .astro-pay-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.astro-page .astro-pay-prompt .book-btn {
+    min-height: 44px;
+}
+
+.astro-page .astro-pay-prompt .astro-muted {
+    margin: 0;
+}

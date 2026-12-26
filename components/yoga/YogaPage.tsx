@@ -7,7 +7,8 @@ import SubNavbar from "@/components/SubNavbar";
 import SiteImage from "@/components/gallery/SiteImage";
 import { useDialog } from "@/components/gallery/useDialog";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
-import { Lang, Tr, localeOf } from "@/lib/i18n/config";
+import { Lang, localeOf } from "@/lib/i18n/config";
+import { MOBILE_RE, saveServiceBooking, useSessionUser } from "@/components/astrology/service-booking";
 
 type Category = "fitness" | "traditional" | "healing";
 type Filter = "all" | Category;
@@ -212,11 +213,6 @@ const ENGLISH: Record<string, string> = {
 const withSummary = (message: string, lang: Lang, summary: string) =>
     lang === "en" ? message : `${message}\n\n[English] ${summary}`;
 
-function bookYogaWhatsApp(styleTitle: string, lang: Lang, tr: Tr) {
-    const message = tr("नमस्ते! मुझे *{style}* की पर्सनल डेमो क्लास बुक करनी है।", { style: tr(styleTitle) });
-    openWhatsApp(withSummary(message, lang, `Demo class request: ${ENGLISH[styleTitle] ?? styleTitle}`));
-}
-
 export default function YogaPage() {
     const { lang, tr } = useLang();
     const rating = (value: number) => new Intl.NumberFormat(localeOf(lang), { minimumFractionDigits: 1 }).format(value);
@@ -229,22 +225,61 @@ export default function YogaPage() {
     const [time, setTime] = useState(TIME_OPTIONS[0]);
     const nameRef = useRef<HTMLInputElement>(null);
     const modalRef = useRef<HTMLDivElement>(null);
+    const user = useSessionUser();
+    const [phone, setPhone] = useState("");
+    const [formError, setFormError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [booked, setBooked] = useState(false);
 
     const activeItem = YOGA_PROGRAMS.find((x) => x.id === detail?.id) ?? null;
     const filtered = YOGA_PROGRAMS.filter((item) => filter === "all" || item.cat === filter);
 
     const closeDetail = () => setDetail((d) => (d ? { ...d, open: false } : d));
+
+    const chooseProgram = (title: string) => {
+        const match = STYLE_OPTIONS.find((option) => option === title);
+        if (match) setStyle(match);
+        closeDetail();
+        document.getElementById("yogaBookingSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     useDialog(detail?.open ?? false, modalRef, closeDetail);
 
-    const submitBookingForm = (e: FormEvent<HTMLFormElement>) => {
+    const submitBookingForm = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (submitting) return;
         const name = userName.trim();
+        const trimmedPhone = phone.trim();
         if (!name) {
             setNameError("कृपया अपना नाम लिखें");
             nameRef.current?.focus();
             return;
         }
+        if (!MOBILE_RE.test(trimmedPhone)) {
+            setFormError(tr("कृपया 10 अंकों का मोबाइल नंबर लिखें।"));
+            return;
+        }
         setNameError("");
+        setFormError("");
+        setSubmitting(true);
+        const result = await saveServiceBooking({
+            bookingKind: "yoga",
+            fullName: name,
+            phone: trimmedPhone,
+            poojaType: style,
+            address: mode,
+            lang,
+            timeSlot: time,
+            specialInstructions: `Mode: ${ENGLISH[mode] ?? mode}; Style: ${ENGLISH[style] ?? style}; Preferred time: ${ENGLISH[time] ?? time}`
+        });
+        setSubmitting(false);
+        if (!result.ok) {
+            setFormError(
+                result.reason === "login"
+                    ? tr("बुकिंग के लिए कृपया लॉगिन करें।")
+                    : tr("बुकिंग सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।")
+            );
+            return;
+        }
         const message = [
             tr("नमस्ते! मुझे पर्सनल योग क्लास बुक करनी है:"),
             `• ${tr("नाम")}: ${name}`,
@@ -253,7 +288,9 @@ export default function YogaPage() {
             `• ${tr("पसंदीदा समय")}: ${tr(time)}`
         ].join("\n");
         const summary = `Personal yoga class request. Name: ${name}; Style: ${ENGLISH[style]}; Mode: ${ENGLISH[mode]}; Preferred time: ${ENGLISH[time]}`;
-        openWhatsApp(withSummary(message, lang, summary));
+        const ref = result.id ? `\n\nBooking ref: ${result.id}` : "";
+        openWhatsApp(withSummary(message, lang, summary) + ref);
+        setBooked(true);
     };
 
     return (
@@ -345,7 +382,7 @@ export default function YogaPage() {
                                         <button
                                             type="button"
                                             className={`book-btn yoga-demo-btn${item.isHot ? " yoga-demo-btn--hot" : ""}`}
-                                            onClick={() => bookYogaWhatsApp(item.title, lang, tr)}
+                                            onClick={() => chooseProgram(item.title)}
                                         >
                                             <i className="fab fa-whatsapp"></i>{" "}{tr("डेमो बुक करें")}
                                         </button>
@@ -379,7 +416,7 @@ export default function YogaPage() {
                             <button
                                 type="button"
                                 className="book-btn yoga-cta yoga-cta--primary"
-                                onClick={() => bookYogaWhatsApp(HOT_YOGA.title, lang, tr)}
+                                onClick={() => chooseProgram(HOT_YOGA.title)}
                             >
                                 <i className="fab fa-whatsapp"></i>{" "}{tr("हॉट योग सत्र बुक करें")}
                             </button>
@@ -443,6 +480,18 @@ export default function YogaPage() {
                                 {nameError && <p id="yogaNameError" role="alert" className="yoga-field-error">{tr(nameError)}</p>}
                             </div>
                             <div>
+                                <label htmlFor="yogaPhone" className="yoga-field-label">{tr("मोबाइल नंबर")}</label>
+                                <input
+                                    type="tel"
+                                    id="yogaPhone"
+                                    className="yoga-input"
+                                    placeholder={tr("10 अंकों का मोबाइल नंबर")}
+                                    autoComplete="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                />
+                            </div>
+                            <div>
                                 <label htmlFor="yogaStyleSelect" className="yoga-field-label">{tr("योग विधा चुनें")}</label>
                                 <select id="yogaStyleSelect" className="yoga-input" value={style} onChange={(e) => setStyle(e.target.value)}>
                                     {STYLE_OPTIONS.map((o) => (
@@ -469,12 +518,24 @@ export default function YogaPage() {
                         </div>
 
                         <div className="yoga-submit-row">
-                            <button
-                                type="submit"
-                                className="book-btn yoga-cta yoga-cta--success yoga-cta--lg"
-                            >
-                                <i className="fab fa-whatsapp"></i>{" "}{tr("WhatsApp पर डेमो बुक करें")}
-                            </button>
+                            {formError && <p role="alert" className="yoga-field-error">{formError}</p>}
+                            {booked && <p className="yoga-muted">{tr("बुकिंग सहेजी गई! WhatsApp पर संदेश भेजें।")}</p>}
+                            {user === null ? (
+                                <>
+                                    <p className="yoga-muted">{tr("बुकिंग के लिए कृपया लॉगिन करें।")}</p>
+                                    <Link className="book-btn yoga-cta yoga-cta--lg" href="/login?next=%2Fyoga">{tr("लॉगिन करें")}</Link>{" "}
+                                    <Link className="tool-tab yoga-cta yoga-cta--lg" href="/login?tab=signup&next=%2Fyoga">{tr("नया खाता बनाएं")}</Link>
+                                </>
+                            ) : (
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="book-btn yoga-cta yoga-cta--success yoga-cta--lg"
+                                >
+                                    <i className="fab fa-whatsapp"></i>{" "}
+                                    {submitting ? tr("बुकिंग सहेजी जा रही है...") : tr("बुकिंग सहेजें और WhatsApp पर डेमो भेजें")}
+                                </button>
+                            )}
                         </div>
                         </form>
                     </div>
@@ -510,7 +571,7 @@ export default function YogaPage() {
                                 <button
                                     type="button"
                                     className={`book-btn yoga-cta yoga-cta--block ${activeItem.isHot ? "yoga-cta--primary" : "yoga-cta--success"}`}
-                                    onClick={() => bookYogaWhatsApp(activeItem.title, lang, tr)}
+                                    onClick={() => chooseProgram(activeItem.title)}
                                 >
                                     <i className="fab fa-whatsapp"></i>{" "}{tr("इस योग सत्र के लिए डेमो बुक करें")}
                                 </button>

@@ -1,5 +1,5 @@
 "use client";
-import { ChangeEvent, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useMemo, useState } from "react";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
@@ -12,25 +12,81 @@ import {
     AstrologerFilter,
     AstroQueryForm,
     EMPTY_ASTRO_FORM,
-    buildAstrologerBookingMessage,
     buildAstroQueryMessage,
     whatsappLink
 } from "@/lib/astrology-data";
+import { MOBILE_RE, saveServiceBooking, useSessionUser } from "./service-booking";
+import ServicePayPrompt from "./ServicePayPrompt";
 
-export default function AstrologyPage({ items }: { items: Astrologer[] }) {
+/** An astrologer; `serviceId` is set only when the astrologer is a priced service row in the database. */
+export type AstrologerItem = Astrologer & { serviceId?: string };
+
+type Booked = { id: string | null; serviceId?: string };
+
+export default function AstrologyPage({ items }: { items: AstrologerItem[] }) {
     const { lang, tr } = useLang();
+    const user = useSessionUser();
     const [filter, setFilter] = useState<AstrologerFilter>("all");
     const [form, setForm] = useState<AstroQueryForm>(EMPTY_ASTRO_FORM);
+    const [phone, setPhone] = useState("");
+    const [selectedId, setSelectedId] = useState("");
+    const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [booked, setBooked] = useState<Booked | null>(null);
 
     const astrologers = useMemo(
         () => items.filter((a) => filter === "all" || a.cat === filter),
         [items, filter]
     );
+    const selected = items.find((a) => a.id === selectedId) ?? null;
 
     const setField =
         (key: keyof AstroQueryForm) =>
         (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
             setForm((prev) => ({ ...prev, [key]: e.target.value }));
+
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (submitting) return;
+        const name = form.name.trim();
+        const place = form.place.trim();
+        const trimmedPhone = phone.trim();
+        if (!name || !MOBILE_RE.test(trimmedPhone)) {
+            setError(tr("कृपया अपना नाम और 10 अंकों का मोबाइल नंबर लिखें।"));
+            return;
+        }
+        setError("");
+        setSubmitting(true);
+        const result = await saveServiceBooking({
+            bookingKind: "astrology",
+            fullName: name,
+            phone: trimmedPhone,
+            poojaType: [form.topic, selected?.name].filter(Boolean).join(" - ").slice(0, 200),
+            address: place || "Online Consultation",
+            lang,
+            specialInstructions: [
+                `DOB: ${form.dob || "-"}`,
+                `Time: ${form.time || "-"}`,
+                `Place: ${place || "-"}`,
+                `Medium: ${form.medium}`,
+                `Question: ${form.question.trim().slice(0, 500) || "-"}`
+            ].join("\n"),
+            serviceId: selected?.serviceId
+        });
+        setSubmitting(false);
+        if (!result.ok) {
+            setError(
+                result.reason === "login"
+                    ? tr("बुकिंग के लिए कृपया लॉगिन करें।")
+                    : tr("बुकिंग सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।")
+            );
+            return;
+        }
+        const message = buildAstroQueryMessage(form, tr, lang);
+        const ref = result.id ? `\n\nBooking ref: ${result.id}${selected ? `\nAstrologer: ${selected.name}` : ""}` : "";
+        window.open(whatsappLink(message + ref), "_blank");
+        setBooked({ id: result.id, serviceId: selected?.serviceId });
+    };
 
     return (
         <div className="astro-page">
@@ -142,18 +198,13 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                                 <p className="astro-role">{tr(person.role)}</p>
                                 <p className="astro-exp">{tr(person.exp)}</p>
                                 <div className="service-price astro-fee">{tr(person.fee)}</div>
-                                <button
-                                    type="button"
+                                <a
+                                    href="#astroBookingFormSection"
                                     className="book-btn"
-                                    onClick={() =>
-                                        window.open(
-                                            whatsappLink(buildAstrologerBookingMessage(person, tr, lang)),
-                                            "_blank"
-                                        )
-                                    }
+                                    onClick={() => setSelectedId(person.id)}
                                 >
-                                    <i className="fab fa-whatsapp"></i> {tr("अभी बुक करें")}
-                                </button>
+                                    <i className="fas fa-calendar-check"></i> {tr("अभी बुक करें")}
+                                </a>
                             </div>
                         ))}
                     </div>
@@ -168,9 +219,34 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                             <i className="fas fa-star-and-crescent astro-accent"></i> {tr("अपना जन्म विवरण और प्रश्न भेजें")}
                         </h2>
                         <p className="astro-muted">
-                            {tr("सटीक मार्गदर्शन के लिए अपनी जन्मतिथि, समय और स्थान भरें — विवरण सीधे WhatsApp पर तैयार हो जाएगा।")}
+                            {tr("सटीक मार्गदर्शन के लिए अपनी जन्मतिथि, समय और स्थान भरें — बुकिंग सहेजकर विवरण WhatsApp पर तैयार हो जाएगा।")}
                         </p>
+                        {selected && (
+                            <p className="astro-muted">
+                                {tr("चुने गए ज्योतिषी")}: <strong>{selected.name}</strong>
+                            </p>
+                        )}
 
+                        {user === null && (
+                            <div className="astro-submit-row">
+                                <p className="astro-muted">{tr("बुकिंग के लिए कृपया लॉगिन करें।")}</p>
+                                <Link className="book-btn" href="/login?next=%2Fastrology">{tr("लॉगिन करें")}</Link>{" "}
+                                <Link className="tool-tab" href="/login?tab=signup&next=%2Fastrology">{tr("नया खाता बनाएं")}</Link>
+                            </div>
+                        )}
+
+                        {user !== null && booked && (
+                            <div className="astro-submit-row">
+                                <p className="astro-muted">
+                                    {tr("बुकिंग सफल! WhatsApp पर संदेश भेजें।")}
+                                    {booked.id ? ` ${tr("बुकिंग संदर्भ")}: ${booked.id}` : ""}
+                                </p>
+                                {booked.id && booked.serviceId && <ServicePayPrompt bookingId={booked.id} />}
+                            </div>
+                        )}
+
+                        {user !== null && !booked && (
+                        <form noValidate onSubmit={handleSubmit}>
                         <div className="astro-form-grid">
                             <div>
                                 <label htmlFor="astroName" className="astro-field-label">{tr("आपका नाम")}</label>
@@ -181,6 +257,17 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                                     placeholder={tr("पूरा नाम लिखें")}
                                     value={form.name}
                                     onChange={setField("name")}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="astroPhone" className="astro-field-label">{tr("आपका मोबाइल नंबर")}</label>
+                                <input
+                                    id="astroPhone"
+                                    type="tel"
+                                    className="astro-input"
+                                    placeholder={tr("10 अंकों का मोबाइल नंबर")}
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
                                 />
                             </div>
                             <div>
@@ -232,15 +319,19 @@ export default function AstrologyPage({ items }: { items: Astrologer[] }) {
                             />
                         </div>
 
+                        {error && <p role="alert" className="astro-muted">{error}</p>}
+
                         <div className="astro-submit-row">
                             <button
-                                type="button"
+                                type="submit"
                                 className="book-btn astro-cta--submit"
-                                onClick={() => window.open(whatsappLink(buildAstroQueryMessage(form, tr, lang)), "_blank")}
+                                disabled={submitting}
                             >
-                                <i className="fab fa-whatsapp"></i> {tr("WhatsApp पर परामर्श अनुरोध भेजें")}
+                                <i className="fab fa-whatsapp"></i> {submitting ? tr("बुकिंग सहेजी जा रही है...") : tr("बुकिंग सहेजें और WhatsApp पर भेजें")}
                             </button>
                         </div>
+                        </form>
+                        )}
                     </div>
                 </div>
             </section>

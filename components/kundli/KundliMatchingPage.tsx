@@ -8,6 +8,7 @@ import { useSiteConfig } from "@/lib/site-config";
 import { authCopy } from "@/lib/auth-copy";
 import { useCart } from "@/lib/cart";
 import { PREFERRED_LANGUAGES, TIME_SLOTS } from "@/lib/pandit-booking-data";
+import { ashtakootMatch, GUNA_MAX, type GunaMilan, type KootaKey } from "@/lib/kundli";
 
 type KundliMode = "personal" | "marriage";
 type ConsultMode = "online_video" | "audio_call";
@@ -33,6 +34,7 @@ type Confirmation = {
     person1: BirthDetails;
     person2?: BirthDetails;
     questions: string;
+    guna: GunaMilan | null;
 };
 
 const MODES: Record<
@@ -131,11 +133,72 @@ function buildWhatsAppMessage(c: Confirmation): string {
         );
     }
     if (c.questions) lines.push(`Questions: ${c.questions}`);
+    if (c.guna) {
+        lines.push(
+            `Guna Milan: ${c.guna.total}/${GUNA_MAX}${c.guna.timeApproximate ? " (approximate, birth time not given)" : ""}`
+        );
+    }
     lines.push("", "Note: Shared securely with permission for consultation only.");
     return lines.join("\n");
 }
 
 const EMPTY_PERSON: BirthDetails = { name: "", dob: "", birthTime: "", birthPlace: "" };
+
+const KOOTA_LABELS: Record<KootaKey, string> = {
+    varna: "Varna (ego and nature)",
+    vashya: "Vashya (mutual attraction)",
+    tara: "Tara (destiny and health)",
+    yoni: "Yoni (physical compatibility)",
+    graha: "Graha Maitri (mental compatibility)",
+    gana: "Gana (temperament)",
+    bhakoot: "Bhakoot (love and family welfare)",
+    nadi: "Nadi (health and progeny)"
+};
+
+function GunaBreakdown({ guna }: { guna: GunaMilan }) {
+    const { tr } = useLang();
+    return (
+        <div className="mp-summary">
+            <div className="mp-summary-row kz-guna-total">
+                <span>{tr("Guna Milan Score")}</span>
+                <strong>
+                    {guna.total} / {GUNA_MAX}
+                </strong>
+            </div>
+            {guna.kootas.map((koota) => (
+                <div className="mp-summary-row" key={koota.key}>
+                    <span>{tr(KOOTA_LABELS[koota.key])}</span>
+                    <strong>
+                        {koota.score} / {koota.max}
+                    </strong>
+                </div>
+            ))}
+            {guna.nadiDosha && (
+                <p className="mp-card-desc">
+                    {tr("Nadi dosha: both partners share the same Nadi. Consult a pandit before deciding.")}
+                </p>
+            )}
+            {guna.bhakootDosha && (
+                <p className="mp-card-desc">
+                    {tr("Bhakoot dosha: the Moon signs form a difficult pair. Consult a pandit before deciding.")}
+                </p>
+            )}
+            {guna.timeApproximate && (
+                <p className="mp-card-desc">
+                    {tr("Birth time was not given, so the Moon is taken at 12:00 IST. Nakshatra, Tara and Nadi can be wrong.")}
+                </p>
+            )}
+            {guna.nearBoundary && (
+                <p className="mp-card-desc">
+                    {tr("A Moon position is close to a nakshatra boundary, where a small error can change the result.")}
+                </p>
+            )}
+            <p className="mp-card-desc">
+                {tr("This is an approximate Guna Milan from a simplified lunar model, not a full chart. Have a pandit verify it before deciding.")}
+            </p>
+        </div>
+    );
+}
 
 export default function KundliMatchingPage() {
     const { lang, tr } = useLang();
@@ -233,7 +296,18 @@ export default function KundliMatchingPage() {
             return;
         }
 
+        let guna: GunaMilan | null = null;
+        if (mode === "marriage") {
+            guna = ashtakootMatch({ date: p1.dob, time: p1.birthTime }, { date: p2.dob, time: p2.birthTime });
+            if (!guna) {
+                setError(tr("Please enter valid birth dates (and times as HH:MM) for Guna Milan."));
+                return;
+            }
+        }
         const serialized = serializeBirthDetails(mode, consultMode, p1, p2, questions);
+        const specialInstructions = guna
+            ? `${serialized}\nGuna Milan: ${guna.total}/${GUNA_MAX}`.slice(0, 1000)
+            : serialized;
         const payload: Record<string, unknown> = {
             bookingKind: "kundli",
             fullName: trimmedName,
@@ -244,7 +318,7 @@ export default function KundliMatchingPage() {
             preferredLanguage,
             timeSlot,
             devoteeName: mode === "marriage" ? `${p1.name} & ${p2.name}`.slice(0, 150) : p1.name.slice(0, 150),
-            specialInstructions: serialized,
+            specialInstructions,
             amountPaise: activeService.pricePaise
         };
         if (poojaDate) payload.poojaDate = poojaDate;
@@ -274,7 +348,8 @@ export default function KundliMatchingPage() {
                 timeSlot,
                 person1: p1,
                 person2: mode === "marriage" ? p2 : undefined,
-                questions: questions.trim()
+                questions: questions.trim(),
+                guna
             });
         } catch (err) {
             setError(err instanceof Error ? err.message : tr("Something went wrong. Please try again."));
@@ -444,6 +519,8 @@ export default function KundliMatchingPage() {
                                 </div>
                             )}
                         </div>
+
+                        {confirmation.guna && <GunaBreakdown guna={confirmation.guna} />}
 
                         <div className="mp-inline-actions kz-actions">
                             <a
@@ -817,41 +894,6 @@ export default function KundliMatchingPage() {
                     </div>
                 )}
             </main>
-
-            <style jsx>{`
-                .kundli-fieldset {
-                    border: 1px solid var(--border);
-                    border-radius: 16px;
-                    padding: 1rem 1.1rem 1.15rem;
-                    background: var(--bg-subtle);
-                }
-                .kundli-fieldset legend {
-                    padding: 0 0.55rem;
-                    font-weight: 700;
-                    color: var(--gold);
-                    font-size: 0.92rem;
-                }
-                .kundli-checklist {
-                    list-style: none;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.5rem;
-                    font-size: 0.88rem;
-                    color: var(--text-secondary);
-                    padding-top: 0.35rem;
-                }
-                .kundli-checklist li {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                    line-height: 1.45;
-                }
-                .kundli-checklist i {
-                    color: var(--success);
-                    margin-top: 0.22rem;
-                    flex-shrink: 0;
-                }
-            `}</style>
         </div>
     );
 }
