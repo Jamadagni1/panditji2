@@ -2,20 +2,12 @@ import { NextResponse } from "next/server";
 import { insertRowReturning, selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
-import {
-    evaluateCouponRule,
-    FALLBACK_COUPONS,
-    FALLBACK_EVENTS,
-    FALLBACK_PILGRIMAGE,
-    FALLBACK_SERVICES,
-    type CouponRule
-} from "@/lib/marketplace-data";
-import { FALLBACK_ONLINE_PUJAS } from "@/lib/online-puja-data";
+import { evaluateCouponRule, FALLBACK_COUPONS, type CouponRule } from "@/lib/marketplace-data";
+import { resolveCatalogPrice, MAX_ITEM_PRICE_PAISE } from "./catalog-price";
 
 const SERVICE_CHARGE_RATE = 0.05;
 const PRODUCT_DELIVERY_THRESHOLD_PAISE = 99900;
 const PRODUCT_DELIVERY_FEE_PAISE = 4900;
-const MAX_ITEM_PRICE_PAISE = 50_000_000;
 
 type OrderItemKind = "service" | "product" | "event" | "pilgrimage";
 
@@ -47,41 +39,6 @@ const text = (value: unknown, max: number): string => {
 const isOrderItemKind = (value: unknown): value is OrderItemKind =>
     value === "service" || value === "product" || value === "event" || value === "pilgrimage";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DB_PRICE_TABLES = [
-    "service_catalog",
-    "online_puja_packages",
-    "pandit_listings",
-    "events",
-    "pilgrimage_packages"
-] as const;
-
-async function lookupDbPrice(id: string): Promise<number | undefined> {
-    if (!UUID_RE.test(id)) return undefined;
-    for (const table of DB_PRICE_TABLES) {
-        try {
-            const rows = await selectRows<{ price_paise?: number }>(
-                table,
-                `select=price_paise&id=eq.${encodeURIComponent(id)}&limit=1`
-            );
-            const price = rows[0]?.price_paise;
-            if (typeof price === "number" && Number.isInteger(price) && price >= 0) {
-                return price;
-            }
-        } catch {
-            // Table may not be migrated yet; keep checking remaining tables.
-        }
-    }
-    return undefined;
-}
-
-const KNOWN_CATALOG_PRICES = new Map<string, number>([
-    ...FALLBACK_SERVICES.map((s) => [s.id, s.pricePaise] as [string, number]),
-    ...FALLBACK_EVENTS.map((e) => [e.id, e.pricePaise] as [string, number]),
-    ...FALLBACK_PILGRIMAGE.map((p) => [p.id, p.pricePaise] as [string, number]),
-    ...FALLBACK_ONLINE_PUJAS.map((o) => [o.id, o.pricePaise] as [string, number])
-]);
-
 async function loadCouponRule(code: string): Promise<CouponRule | null> {
     try {
         const rows = await selectRows<CouponRow>(
@@ -106,6 +63,15 @@ async function loadCouponRule(code: string): Promise<CouponRule | null> {
     return FALLBACK_COUPONS.find((c) => c.code.toUpperCase() === code) ?? null;
 }
 
+/** Active referral code from the referral_codes table. Its use count is incremented only after the order is paid. */
+async function isActiveReferralCode(code: string): Promise<boolean> {
+    const rows = await selectRows<{ code: string }>(
+        "referral_codes",
+        `select=code&code=eq.${encodeURIComponent(code)}&active=eq.true&limit=1`
+    );
+    return rows.length > 0;
+}
+
 export async function POST(request: Request) {
     const user = await currentUser();
     if (!user) return NextResponse.json({ error: "login required" }, { status: 401 });
@@ -124,6 +90,7 @@ export async function POST(request: Request) {
     const pincode = text(body.pincode, 12);
     const lang = isLang(body.lang) ? body.lang : DEFAULT_LANG;
     const rawCoupon = text(body.couponCode, 40).toUpperCase();
+    const rawReferral = text(body.referralCode, 40).toUpperCase();
 
     if (!full_name || !/^\+?[0-9 ]{10,16}$/.test(phone) || !address || !city || !pincode) {
         return NextResponse.json({ error: "missing required delivery or contact details" }, { status: 400 });
@@ -143,20 +110,15 @@ export async function POST(request: Request) {
         const name = text(entry.name, 200);
         const kind = entry.kind;
         const qty = typeof entry.qty === "number" && Number.isInteger(entry.qty) ? entry.qty : -1;
-        const clientPrice =
-            typeof entry.pricePaise === "number" && Number.isInteger(entry.pricePaise) ? entry.pricePaise : -1;
 
         if (!id || !name || !isOrderItemKind(kind) || qty < 1 || qty > 99) {
             return NextResponse.json({ error: "invalid cart item fields" }, { status: 400 });
         }
 
-        // Cross-check authoritative DB or fallback price to prevent client tampering.
-        const dbPrice = await lookupDbPrice(id);
-        const catalogPrice = dbPrice !== undefined ? dbPrice : KNOWN_CATALOG_PRICES.get(id);
-        const pricePaise = catalogPrice !== undefined ? catalogPrice : clientPrice;
-
-        if (pricePaise < 0 || pricePaise > MAX_ITEM_PRICE_PAISE) {
-            return NextResponse.json({ error: "invalid item price" }, { status: 400 });
+        // Price comes only from the database or the server catalogue. Client prices are never used.
+        const pricePaise = await resolveCatalogPrice(id);
+        if (pricePaise === undefined || pricePaise > MAX_ITEM_PRICE_PAISE) {
+            return NextResponse.json({ error: "item is no longer available", code: "unknown_item" }, { status: 400 });
         }
 
         items.push({
@@ -188,6 +150,19 @@ export async function POST(request: Request) {
         }
     }
 
+    let referralCode: string | null = null;
+    if (rawReferral) {
+        try {
+            if (!(await isActiveReferralCode(rawReferral))) {
+                return NextResponse.json({ error: "invalid referral code", code: "invalid_referral" }, { status: 400 });
+            }
+        } catch (error) {
+            console.error("referral lookup failed", error);
+            return NextResponse.json({ error: "could not place order" }, { status: 502 });
+        }
+        referralCode = rawReferral;
+    }
+
     const totalPaise = Math.max(0, subtotalPaise + serviceChargePaise + deliveryChargePaise - discountPaise);
 
     let inserted: { id?: string } | undefined;
@@ -206,6 +181,7 @@ export async function POST(request: Request) {
             discount_paise: discountPaise,
             total_paise: totalPaise,
             coupon_code: appliedCoupon,
+            ...(referralCode ? { referral_code: referralCode } : {}),
             // Force unpaid status until a verified payment gateway callback confirms payment.
             payment_status: "unpaid",
             status: "requested",

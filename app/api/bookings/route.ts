@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { insertRowReturning } from "@/lib/supabase";
+import { insertRowReturning, selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
+import { dbPrice, MAX_ITEM_PRICE_PAISE, resolveCatalogPrice, UUID_RE } from "@/app/api/orders/catalog-price";
 
 type BookingKind =
     | "home"
@@ -25,7 +26,6 @@ const BOOKING_KINDS = new Set<BookingKind>([
     "course",
     "yoga"
 ]);
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_AMOUNT_PAISE = 100_000_000;
 
 const text = (value: unknown, max: number) => {
@@ -74,7 +74,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "invalid booking" }, { status: 400 });
     }
 
-    let amountPaise: number | undefined;
+    // Client amount is an estimate only; it is stored but never marked verified or payable.
+    let estimatePaise: number | undefined;
     if (body.amountPaise !== undefined && body.amountPaise !== null) {
         if (
             typeof body.amountPaise !== "number" ||
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
         ) {
             return NextResponse.json({ error: "invalid amountPaise" }, { status: 400 });
         }
-        amountPaise = body.amountPaise;
+        estimatePaise = body.amountPaise;
     }
 
     const payload: Record<string, unknown> = {
@@ -118,9 +119,8 @@ export async function POST(request: Request) {
     if (gotra) payload.gotra = gotra;
     if (sankalpDetails) payload.sankalp_details = sankalpDetails;
     if (typeof body.prasadNeeded === "boolean") payload.prasad_needed = body.prasadNeeded;
-    if (amountPaise !== undefined) payload.amount_paise = amountPaise;
 
-    // Only include foreign keys when they are real UUIDs (skip non-UUID fallback ids).
+    // Foreign keys are set only when the id is a real UUID (fallback catalogue ids are not).
     const panditId = asUuid(body.panditId);
     const templeId = asUuid(body.templeId);
     const onlinePujaId = asUuid(body.onlinePujaId);
@@ -130,7 +130,47 @@ export async function POST(request: Request) {
     if (onlinePujaId) payload.online_puja_id = onlinePujaId;
     if (listingId) payload.listing_id = listingId;
 
-    // Never allow clients to mark a booking as paid; always leave payment_status as 'unpaid'.
+    // Server-side price: the first catalogue item the client names that resolves wins.
+    let verifiedPaise: number | undefined;
+    const serviceId = text(body.serviceId, 120);
+    if (serviceId) {
+        const price = await resolveCatalogPrice(serviceId);
+        if (price === undefined) return NextResponse.json({ error: "invalid serviceId" }, { status: 400 });
+        verifiedPaise = price;
+        const serviceUuid = asUuid(serviceId);
+        if (serviceUuid) {
+            payload.service_id = serviceUuid;
+            try {
+                const [service] = await selectRows<{ vendor_id: string | null }>("service_catalog", `select=vendor_id&id=eq.${serviceUuid}&limit=1`);
+                if (service?.vendor_id) payload.vendor_id = service.vendor_id;
+            } catch (error) {
+                console.error("service vendor lookup failed", error);
+            }
+        }
+    }
+
+    const courseId = asUuid(body.courseId);
+    if (body.courseId !== undefined && body.courseId !== null && body.courseId !== "" && !courseId) {
+        return NextResponse.json({ error: "invalid courseId" }, { status: 400 });
+    }
+    if (courseId) {
+        const price = await dbPrice("courses", courseId);
+        if (price === undefined) return NextResponse.json({ error: "invalid courseId" }, { status: 400 });
+        verifiedPaise ??= price;
+        payload.course_id = courseId;
+    }
+
+    if (onlinePujaId) verifiedPaise ??= await dbPrice("online_puja_packages", onlinePujaId);
+    if (listingId) verifiedPaise ??= await dbPrice("pandit_listings", listingId);
+
+    if (verifiedPaise !== undefined && verifiedPaise <= MAX_ITEM_PRICE_PAISE) {
+        payload.amount_paise = verifiedPaise;
+        payload.price_verified = true;
+    } else if (estimatePaise !== undefined) {
+        payload.amount_paise = estimatePaise;
+    }
+
+    // Never allow clients to mark a booking as paid; payment_status stays 'unpaid' until the payment flow confirms it.
     let inserted: { id?: string } | undefined;
     try {
         inserted = await insertRowReturning<{ id?: string }>("bookings", payload);

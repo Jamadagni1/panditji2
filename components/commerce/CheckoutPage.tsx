@@ -7,8 +7,11 @@ import { Lang, localeOf } from "@/lib/i18n/config";
 import { useSiteConfig } from "@/lib/site-config";
 import { authCopy } from "@/lib/auth-copy";
 import { useCart, type CartItem } from "@/lib/cart";
+import { payFor } from "@/lib/pay-client";
 
 type PaymentMethod = "upi" | "debit_card" | "credit_card" | "net_banking";
+
+type PayState = "idle" | "paying" | "paid" | "failed" | "unavailable";
 
 type AppliedCoupon = {
     code: string;
@@ -36,6 +39,13 @@ const PAYMENT_METHODS: { key: PaymentMethod; label: string; desc: string; icon: 
     { key: "credit_card", label: "Credit Card", desc: "All major credit cards", icon: "fa-credit-card" },
     { key: "net_banking", label: "Net Banking", desc: "SBI, HDFC, ICICI, Axis & more", icon: "fa-university" }
 ];
+
+const PAY_STATUS: Record<Exclude<PayState, "idle">, { icon: string; text: string }> = {
+    paying: { icon: "fa-circle-notch fa-spin", text: "भुगतान प्रोसेस हो रहा है..." },
+    paid: { icon: "fa-check-circle", text: "भुगतान सफल हुआ" },
+    failed: { icon: "fa-exclamation-triangle", text: "भुगतान पूरा नहीं हुआ" },
+    unavailable: { icon: "fa-info-circle", text: "ऑनलाइन भुगतान अभी उपलब्ध नहीं है" }
+};
 
 function formatInr(paise: number, lang: Lang): string {
     const rupees = Math.round(paise / 100);
@@ -71,6 +81,9 @@ export default function CheckoutPage() {
     const [couponLoading, setCouponLoading] = useState(false);
     const [couponError, setCouponError] = useState("");
     const [queryCoupon, setQueryCoupon] = useState("");
+
+    const [referralInput, setReferralInput] = useState("");
+    const [payState, setPayState] = useState<PayState>("idle");
 
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
@@ -168,6 +181,12 @@ export default function CheckoutPage() {
         }
     };
 
+    const runOnlinePayment = async (orderId: string) => {
+        setPayState("paying");
+        const result = await payFor("order", orderId);
+        setPayState(result === "paid" ? "paid" : result === "unavailable" ? "unavailable" : "failed");
+    };
+
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (submitting || items.length === 0) return;
@@ -188,22 +207,26 @@ export default function CheckoutPage() {
                     pincode: pincode.trim(),
                     items: itemsSnapshot,
                     couponCode: appliedCoupon?.code || undefined,
+                    referralCode: referralInput.trim().toUpperCase() || undefined,
                     lang
                 })
             });
             const data = await res.json();
             if (!res.ok || !data?.ok) {
                 setSubmitError(
-                    data?.error ||
-                    data?.message ||
-                    tr("Could not place your order. Please verify details and try again.")
+                    data?.code === "unknown_item"
+                        ? tr("Some items in your cart are no longer available. Please remove them and try again.")
+                        : data?.code === "invalid_referral"
+                            ? tr("Referral code is not valid.")
+                            : data?.error || data?.message || tr("Could not place your order. Please verify details and try again.")
                 );
                 setSubmitting(false);
                 return;
             }
 
+            const orderId = String(data.id ?? "");
             setConfirmation({
-                id: String(data.id ?? ""),
+                id: orderId,
                 totalPaise: Number(data.totalPaise ?? totalPaise),
                 discountPaise: Number(data.discountPaise ?? discountPaise),
                 fullName: fullName.trim(),
@@ -216,6 +239,7 @@ export default function CheckoutPage() {
                 items: itemsSnapshot
             });
             clearCart();
+            if (orderId) void runOnlinePayment(orderId);
         } catch {
             setSubmitError(tr("Network error while submitting your order. Please try again."));
         } finally {
@@ -228,7 +252,7 @@ export default function CheckoutPage() {
             tr("नमस्ते! मैंने एक नया ऑर्डर/बुकिंग अनुरोध भेजा है:"),
             "",
             `Order ID: ${conf.id || "Pending"}`,
-            `Payment Status: Unpaid Request (Preferred: ${methodLabel(conf.paymentMethod)})`,
+            `Payment Status: ${payState === "paid" ? "Paid online" : "Unpaid Request"} (Preferred: ${methodLabel(conf.paymentMethod)})`,
             `Name: ${conf.fullName}`,
             `Phone: ${conf.phone}`,
             `Address: ${conf.address}, ${conf.city} - ${conf.pincode}`,
@@ -271,8 +295,30 @@ export default function CheckoutPage() {
                                 {tr("Order Request Received")}
                             </h2>
                             <p className="mp-card-desc mp-narrow-text">
-                                {tr("Your order has been saved as an unpaid request. Please confirm payment and scheduling with our team on WhatsApp.")}
+                                {payState === "paid"
+                                    ? tr("भुगतान प्राप्त हुआ। हमारी टीम WhatsApp पर बुकिंग की पुष्टि करेगी।")
+                                    : tr("Your order has been saved as an unpaid request. Please confirm payment and scheduling with our team on WhatsApp.")}
                             </p>
+                            {payState !== "idle" && (
+                                <div
+                                    className={`co-pay-status co-pay-${payState}`}
+                                    role={payState === "failed" || payState === "unavailable" ? "alert" : "status"}
+                                    aria-live="polite"
+                                >
+                                    <i className={`fas ${PAY_STATUS[payState].icon}`} aria-hidden="true"></i>
+                                    <span>{tr(PAY_STATUS[payState].text)}</span>
+                                </div>
+                            )}
+                            {payState === "failed" && (
+                                <>
+                                    <p className="mp-error">{tr("भुगतान पूरा नहीं हुआ। दोबारा प्रयास करें या WhatsApp पर पुष्टि करें।")}</p>
+                                    <div className="mp-inline-actions mp-actions-center">
+                                        <button type="button" className="mp-btn" onClick={() => void runOnlinePayment(confirmation.id)}>
+                                            <i className="fas fa-lock"></i> {tr("ऑनलाइन भुगतान करें")}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
                         </div>
 
                         <div className="mp-grid-2 co-confirm-meta">
@@ -283,7 +329,9 @@ export default function CheckoutPage() {
                             <div>
                                 <span className="mp-hint">{tr("Payment Status")}</span>
                                 <div>
-                                    <span className="mp-badge mp-badge-warning">{tr("Unpaid Request")}</span>
+                                    <span className={`mp-badge ${payState === "paid" ? "mp-badge-success" : "mp-badge-warning"}`}>
+                                        {payState === "paid" ? tr("भुगतान हुआ") : tr("Unpaid Request")}
+                                    </span>
                                 </div>
                             </div>
                             <div>
@@ -458,7 +506,7 @@ export default function CheckoutPage() {
                                     <i className="fas fa-info-circle"></i>
                                     <span>
                                         <strong>{tr("Payment Gateway Notice")}:</strong>{" "}
-                                        {tr("Razorpay gateway pending credentials — order saves as unpaid request with WhatsApp confirmation.")}
+                                        {tr("ऑर्डर देने के बाद UPI, कार्ड या नेट बैंकिंग से ऑनलाइन भुगतान करें। ऑनलाइन भुगतान उपलब्ध न हो तो आपका ऑर्डर सुरक्षित है और WhatsApp पर पुष्टि होगी।")}
                                     </span>
                                 </div>
 
@@ -543,6 +591,19 @@ export default function CheckoutPage() {
                                             </button>
                                         </p>
                                     )}
+                                </div>
+
+                                <div className="mp-field">
+                                    <label htmlFor="co-referral" className="mp-label">{tr("रेफरल कोड (वैकल्पिक)")}</label>
+                                    <input
+                                        id="co-referral"
+                                        className="mp-input"
+                                        type="text"
+                                        value={referralInput}
+                                        onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
+                                        maxLength={40}
+                                        autoComplete="off"
+                                    />
                                 </div>
 
                                 <hr className="mp-divider mp-divider-tight" />

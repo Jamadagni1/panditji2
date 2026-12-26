@@ -1,0 +1,45 @@
+.mp-page .co-pay-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 520px;
+    margin: 16px auto;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-align: left;
+}
+
+.mp-page .co-pay-status i {
+    flex-shrink: 0;
+}
+
+.mp-page .co-pay-paying {
+    background: var(--primary-soft);
+    color: var(--maroon);
+}
+
+.mp-page .co-pay-paid {
+    background: var(--success-soft);
+    border-color: rgba(21, 128, 61, 0.25);
+    color: var(--success);
+}
+
+.mp-page .co-pay-failed {
+    background: var(--danger-soft);
+    border-color: rgba(185, 28, 28, 0.25);
+    color: var(--danger);
+}
+
+.mp-page .co-pay-unavailable {
+    background: var(--warning-soft);
+    border-color: rgba(161, 98, 7, 0.25);
+    color: var(--warning);
+}
+
+.mp-page .mp-btn:disabled,
+.mp-page .mp-btn-ghost:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}

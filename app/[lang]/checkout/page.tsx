@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
+import "./checkout.css";
 import CheckoutPage from "@/components/commerce/CheckoutPage";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
