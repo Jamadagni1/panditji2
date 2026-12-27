@@ -6,6 +6,7 @@ import "../marketplace.css";
 import "../content-pages.css";
 import { biOf } from "@/lib/i18n/bi";
 import { loadDictionary } from "@/lib/i18n/load";
+import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -80,7 +81,8 @@ const TRUST_POINTS = [
 
 export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
     const { lang } = await params;
-    const bi = biOf(lang, await loadDictionary(lang));
+    const code = isLang(lang) ? lang : DEFAULT_LANG;
+    const bi = biOf(code, await loadDictionary(code));
 
     return (
         <main className="mp-page cp-page">

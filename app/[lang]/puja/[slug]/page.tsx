@@ -8,6 +8,7 @@ import { SEO_LANDING_PAGES, type SeoLandingPage } from "@/lib/marketplace-data";
 import "../../marketplace.css";
 import { biOf } from "@/lib/i18n/bi";
 import { loadDictionary } from "@/lib/i18n/load";
+import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -103,7 +104,8 @@ export default async function SeoPujaLandingPage({
     const page = SEO_LANDING_PAGES.find((item) => item.slug === slug);
     if (!page) notFound();
 
-    const bi = biOf(lang, await loadDictionary(lang));
+    const code = isLang(lang) ? lang : DEFAULT_LANG;
+    const bi = biOf(code, await loadDictionary(code));
     const others = SEO_LANDING_PAGES.filter((item) => item.slug !== page.slug).slice(0, 4);
 
     return (

@@ -11,6 +11,7 @@ import "../../marketplace.css";
 import "../services.css";
 import { biOf } from "@/lib/i18n/bi";
 import { loadDictionary } from "@/lib/i18n/load";
+import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -65,7 +66,8 @@ export default async function ServiceDetailPage({
     if (!found) notFound();
     const { svc, reviews } = found;
 
-    const bi = biOf(lang, await loadDictionary(lang));
+    const code = isLang(lang) ? lang : DEFAULT_LANG;
+    const bi = biOf(code, await loadDictionary(code));
     const category = categoryMap.get(svc.category);
     const related = FALLBACK_SERVICES.filter(
         (item) => item.slug !== svc.slug && (item.category === svc.category || item.serviceType === svc.serviceType)

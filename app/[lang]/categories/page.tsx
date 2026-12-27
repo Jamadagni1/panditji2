@@ -7,6 +7,7 @@ import { selectRows } from "@/lib/supabase";
 import "../marketplace.css";
 import { biOf } from "@/lib/i18n/bi";
 import { loadDictionary } from "@/lib/i18n/load";
+import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -40,7 +41,8 @@ async function loadCategories(): Promise<CategoryItem[]> {
 
 export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
     const { lang } = await params;
-    const bi = biOf(lang, await loadDictionary(lang));
+    const code = isLang(lang) ? lang : DEFAULT_LANG;
+    const bi = biOf(code, await loadDictionary(code));
     const categories = await loadCategories();
 
     return (
