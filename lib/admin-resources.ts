@@ -392,7 +392,7 @@ export const RESOURCES: Resource[] = [
             { name: "key", label: "Key", type: "text", required: true, max: 100 },
             { name: "value", label: "Value (JSON, e.g. \"text\", 123, true, {\"a\":1})", type: "json", required: true }
         ]
-    }
+    },
     {
         key: "categories",
         label: "Categories",
