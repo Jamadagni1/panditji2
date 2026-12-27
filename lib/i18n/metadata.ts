@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { selectRows } from "@/lib/supabase";
-import { DEFAULT_LANG, LANGS, isLang, withLang } from "./config";
+import { DEFAULT_LANG, LANGS, isLang, localeOf, withLang } from "./config";
 import { loadDictionary } from "./load";
 
 const PATH_RE = /^\/[a-z0-9/_-]{0,199}$/;
@@ -22,12 +22,28 @@ export async function pageMetadata(lang: string, path: string, title: string, de
     const code = isLang(lang) ? lang : DEFAULT_LANG;
     const [dict, seo] = await Promise.all([loadDictionary(code), seoOverride(path)]);
     const finalDescription = seo.descr ?? (description ? dict[description] ?? description : undefined);
+    const finalTitle = seo.title ?? dict[title] ?? title;
+    const url = withLang(code, path);
     return {
-        title: seo.title ?? dict[title] ?? title,
+        title: finalTitle,
         ...(finalDescription && { description: finalDescription }),
         alternates: {
-            canonical: withLang(code, path),
+            canonical: url,
             languages: Object.fromEntries(LANGS.map((l) => [l.code, withLang(l.code, path)]))
+        },
+        // The share image comes from app/opengraph-image.tsx.
+        openGraph: {
+            title: finalTitle,
+            ...(finalDescription && { description: finalDescription }),
+            url,
+            siteName: "Panditji Seva",
+            locale: localeOf(code).replace("-", "_"),
+            type: "website"
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: finalTitle,
+            ...(finalDescription && { description: finalDescription })
         }
     };
 }

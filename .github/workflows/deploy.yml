@@ -1,11 +1,13 @@
 name: Deploy
 
-# Deploys to Vercel on every push to main.
+# Deploys to Vercel after the CI workflow passes on main.
 # Requires repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
 # If they are not set, the deploy job is skipped (use Vercel's Git integration instead).
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -25,6 +27,7 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Check Vercel secrets
         id: gate
@@ -38,6 +41,8 @@ jobs:
 
       - uses: actions/checkout@v5
         if: steps.gate.outputs.enabled == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v5
         if: steps.gate.outputs.enabled == 'true'

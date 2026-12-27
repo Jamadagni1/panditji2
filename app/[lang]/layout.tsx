@@ -33,6 +33,15 @@ export default async function RootLayout({ children, params }: Props & { childre
     if (!isLang(lang)) notFound();
     const [base, config, overrides] = await Promise.all([loadDictionary(lang), getSiteConfig(), getTextOverrides(lang)]);
     const dict = { ...base, ...overrides }; // admin text edits win over the built-in dictionary
+    const localBusiness = {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: "Panditji Seva",
+        ...(process.env.NEXT_PUBLIC_SITE_URL && { url: process.env.NEXT_PUBLIC_SITE_URL }),
+        telephone: config.phone_tel,
+        email: config.email,
+        areaServed: { "@type": "Country", name: "India" }
+    };
 
     return (
         <html lang={lang} dir={dirOf(lang)} style={{ "--script-font": `'${langInfo(lang).font}'` } as React.CSSProperties}>
@@ -54,6 +63,7 @@ export default async function RootLayout({ children, params }: Props & { childre
                         </CartProvider>
                     </SiteConfigProvider>
                 </LangProvider>
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }} />
                 <Analytics />
             </body>
         </html>
