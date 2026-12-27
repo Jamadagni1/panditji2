@@ -15,8 +15,8 @@ const PHONE_OTP = process.env.NEXT_PUBLIC_PHONE_OTP === "1";
 
 /** Login and signup in one card. Typed values live here, so they survive an error and a tab switch. */
 export default function AuthPanel({ next, initialTab }: { next: string; initialTab: AuthTab }) {
-    const { lang } = useLang();
-    const c = authCopy(lang);
+    const { lang, tr } = useLang();
+    const c = authCopy(lang, tr);
     const [tab, setTab] = useState<AuthTab>(initialTab);
     const [method, setMethod] = useState<"password" | "otp">("password");
     const [name, setName] = useState("");

@@ -35,6 +35,7 @@ type PanditListing = {
     descr: string;
     city: string;
     temple_slug: string;
+    category?: string | null;
     duration: string;
     price_paise: number;
     languages: string[];
@@ -102,6 +103,7 @@ type TabKey = "services" | "bookings" | "profile" | "earnings";
 type ListingFormState = {
     kind: "pandit_puja" | "online_puja";
     title: string;
+    category: string;
     descr: string;
     city: string;
     templeSlug: string;
@@ -116,10 +118,22 @@ type ListingFormState = {
     cancellationPolicy: string;
 };
 
+const LISTING_CATEGORY_SUGGESTIONS = [
+    "Home & Vastu",
+    "Vivah Sanskar",
+    "Shiva Ritual",
+    "Katha & Vrat",
+    "Dosha Nivaran",
+    "Havan & Yagya",
+    "Navgraha Shanti",
+    "Ganesh Puja"
+];
+
 function makeEmptyListing(defaultCity: string, defaultLangs: string[]): ListingFormState {
     return {
         kind: "pandit_puja",
         title: "",
+        category: "",
         descr: "",
         city: defaultCity || PANDIT_CITIES[0],
         templeSlug: FALLBACK_TEMPLES[0]?.slug ?? "",
@@ -280,6 +294,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
         setListingForm({
             kind: item.kind,
             title: item.title,
+            category: item.category || "",
             descr: item.descr || "",
             city: item.city || pandit.city || PANDIT_CITIES[0],
             templeSlug: item.temple_slug || FALLBACK_TEMPLES[0]?.slug || "",
@@ -307,6 +322,7 @@ export default function PanditDashboard({ initialPandit }: Props) {
         const payload = {
             kind: listingForm.kind,
             title: listingForm.title.trim(),
+            category: listingForm.category.trim(),
             descr: listingForm.descr.trim(),
             city: listingForm.city.trim(),
             templeSlug: listingForm.kind === "online_puja" ? listingForm.templeSlug : "",
@@ -764,6 +780,23 @@ export default function PanditDashboard({ initialPandit }: Props) {
                                     </div>
 
                                     <div className="pp-grid-3">
+                                        <div className="pp-field">
+                                            <label htmlFor="ls-category">{tr("Category tag")}</label>
+                                            <input
+                                                id="ls-category"
+                                                type="text"
+                                                list="ls-category-options"
+                                                maxLength={60}
+                                                value={listingForm.category}
+                                                onChange={(e) => setListingForm((p) => ({ ...p, category: e.target.value }))}
+                                                placeholder={tr("e.g. Home & Vastu, Vivah Sanskar")}
+                                            />
+                                            <datalist id="ls-category-options">
+                                                {LISTING_CATEGORY_SUGGESTIONS.map((c) => (
+                                                    <option key={c} value={c} />
+                                                ))}
+                                            </datalist>
+                                        </div>
                                         <div className="pp-field">
                                             <label htmlFor="ls-city">{tr("City")}</label>
                                             <select

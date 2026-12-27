@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { ADMIN_COOKIE, SESSION_MAX_AGE, newSessionToken, normalizeUser, passwordLoginMatches, requireAdmin } from "@/lib/admin-auth";
 import { deleteRow, insertRow, selectRows, storage, updateRow, upsertRow } from "@/lib/supabase";
-import { resourceArea, resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
+import { resourceArea, resourceByKey, resourceDeletable, type Field, type Resource } from "@/lib/admin-resources";
 import { notify } from "@/lib/notify";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { ASTROLOGERS } from "@/lib/astrology-data";
@@ -206,7 +206,7 @@ const validPk = (r: Resource, id: string) => (r.pk && r.pk !== "id" ? TEXT_PK.te
 
 export async function saveRow(formData: FormData) {
     const r = load(formData);
-    await requireAdmin(resourceArea(r));
+    const admin = await requireAdmin(resourceArea(r));
     const path = `/admin/${r.key}`;
     const id = text(formData, "id");
     let failure = "";
@@ -231,6 +231,7 @@ export async function saveRow(formData: FormData) {
             }
             await insertRow(r.table, row);
         }
+        await recordAudit(admin.username, id ? `${r.key}_updated` : `${r.key}_created`, r.table, id || "new");
     } catch (e) {
         failure = message(e);
     }
@@ -241,12 +242,21 @@ export async function saveRow(formData: FormData) {
 
 export async function removeRow(formData: FormData) {
     const r = load(formData);
-    await requireAdmin(resourceArea(r));
+    const admin = await requireAdmin(resourceArea(r));
+    const path = `/admin/${r.key}`;
+    if (!resourceDeletable(r)) redirect(withMsg(path, "err", "This record cannot be deleted."));
     const id = text(formData, "id");
-    if (validPk(r, id)) await deleteRow(r.table, id, r.pk);
-    revalidatePath(`/admin/${r.key}`);
+    if (!validPk(r, id)) redirect(withMsg(path, "err", "Bad id."));
+    let failure = "";
+    try {
+        await deleteRow(r.table, id, r.pk);
+        await recordAudit(admin.username, `${r.key}_deleted`, r.table, id);
+    } catch (e) {
+        failure = message(e);
+    }
+    revalidatePath(path);
     touch();
-    redirect(withMsg(`/admin/${r.key}`, "ok", "Deleted."));
+    redirect(failure ? withMsg(path, "err", failure) : withMsg(path, "ok", "Deleted."));
 }
 
 /** Swaps a row with its neighbour, then renumbers sort_order so ties cannot stick. */

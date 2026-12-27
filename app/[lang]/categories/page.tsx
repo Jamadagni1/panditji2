@@ -5,6 +5,8 @@ import { pageMetadata } from "@/lib/i18n/metadata";
 import { ALL_CATEGORIES, FALLBACK_SERVICES, type CategoryItem } from "@/lib/marketplace-data";
 import { selectRows } from "@/lib/supabase";
 import "../marketplace.css";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -38,46 +40,44 @@ async function loadCategories(): Promise<CategoryItem[]> {
 
 export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
     const { lang } = await params;
-    const isHi = lang === "hi";
+    const bi = biOf(lang, await loadDictionary(lang));
     const categories = await loadCategories();
 
     return (
         <main className="mp-page">
             <SubNavbar>
-                <li><Link className="nav-link" href="/services">{isHi ? "सेवाएं" : "Services"}</Link></li>
-                <li><Link className="nav-link" href="/cart">{isHi ? "कार्ट" : "Cart"}</Link></li>
-                <li><Link className="nav-link" href="/about">{isHi ? "हमारे बारे में" : "About"}</Link></li>
-                <li><Link className="nav-link" href="/">{isHi ? "होम" : "Home"}</Link></li>
+                <li><Link className="nav-link" href="/services">{bi("सेवाएं", "Services")}</Link></li>
+                <li><Link className="nav-link" href="/cart">{bi("कार्ट", "Cart")}</Link></li>
+                <li><Link className="nav-link" href="/about">{bi("हमारे बारे में", "About")}</Link></li>
+                <li><Link className="nav-link" href="/">{bi("होम", "Home")}</Link></li>
             </SubNavbar>
 
             <div className="mp-container">
                 <nav className="mp-breadcrumbs" aria-label="Breadcrumb">
-                    <Link href="/">{isHi ? "होम" : "Home"}</Link>
+                    <Link href="/">{bi("होम", "Home")}</Link>
                     <span aria-hidden="true">/</span>
-                    <span className="mp-crumb-current">{isHi ? "सभी श्रेणियाँ" : "All Categories"}</span>
+                    <span className="mp-crumb-current">{bi("सभी श्रेणियाँ", "All Categories")}</span>
                 </nav>
 
                 <header className="mp-hero">
                     <span className="mp-eyebrow">
                         <i className="fas fa-th-large" aria-hidden="true" />
-                        {isHi ? "10 प्रमुख श्रेणियाँ" : "10 Core Categories"}
+                        {bi("10 प्रमुख श्रेणियाँ", "10 Core Categories")}
                     </span>
                     <h1 className="mp-title">
-                        {isHi ? "सभी धार्मिक एवं आध्यात्मिक सेवा श्रेणियाँ" : "Explore All Service Categories"}
+                        {bi("सभी धार्मिक एवं आध्यात्मिक सेवा श्रेणियाँ", "Explore All Service Categories")}
                     </h1>
                     <p className="mp-subtitle">
-                        {isHi
-                            ? "हर श्रेणी के अंतर्गत सत्यापित सेवा प्रदाता, स्पष्ट शुल्क और सुविधाजनक ऑनलाइन व ऑफलाइन बुकिंग विकल्प।"
-                            : "Browse every Sanatan Dharma offering across rituals, temple pujas, Vedic consultations, sacred goods, learning, and pilgrimage."}
+                        {bi("हर श्रेणी के अंतर्गत सत्यापित सेवा प्रदाता, स्पष्ट शुल्क और सुविधाजनक ऑनलाइन व ऑफलाइन बुकिंग विकल्प।", "Browse every Sanatan Dharma offering across rituals, temple pujas, Vedic consultations, sacred goods, learning, and pilgrimage.")}
                     </p>
                     <div className="mp-hero-actions">
                         <Link href="/services" className="mp-btn">
                             <i className="fas fa-search" aria-hidden="true" />
-                            {isHi ? "सभी सेवाएं फ़िल्टर करें" : "Browse & Filter All Services"}
+                            {bi("सभी सेवाएं फ़िल्टर करें", "Browse & Filter All Services")}
                         </Link>
                         <Link href="/track-booking" className="mp-btn-ghost">
                             <i className="fas fa-route" aria-hidden="true" />
-                            {isHi ? "बुकिंग ट्रैक करें" : "Track Booking"}
+                            {bi("बुकिंग ट्रैक करें", "Track Booking")}
                         </Link>
                     </div>
                 </header>
@@ -121,7 +121,7 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
 
                                 <div className="mp-card-footer">
                                     <Link href={category.href} className="mp-btn mp-btn-sm">
-                                        {isHi ? "श्रेणी खोलें" : "Explore"}
+                                        {bi("श्रेणी खोलें", "Explore")}
                                         <i className="fas fa-arrow-right" aria-hidden="true" />
                                     </Link>
                                     {relatedServices.length > 0 && (
@@ -142,22 +142,20 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
                     <div className="mp-callout">
                         <div>
                             <h2 className="mp-section-title mp-mb-xs">
-                                {isHi ? "सही पूजा या सेवा चुनने में सहायता चाहिए?" : "Need Help Choosing the Right Ritual or Service?"}
+                                {bi("सही पूजा या सेवा चुनने में सहायता चाहिए?", "Need Help Choosing the Right Ritual or Service?")}
                             </h2>
                             <p className="mp-section-sub mp-mt-0">
-                                {isHi
-                                    ? "हमारी टीम आपको सही मुहूर्त, पूजा विधि और पैकेज चुनने में मार्गदर्शन देगी।"
-                                    : "Reach out to our support team for guidance on auspicious muhurat, samagri kits, or custom arrangements."}
+                                {bi("हमारी टीम आपको सही मुहूर्त, पूजा विधि और पैकेज चुनने में मार्गदर्शन देगी।", "Reach out to our support team for guidance on auspicious muhurat, samagri kits, or custom arrangements.")}
                             </p>
                         </div>
                         <div className="mp-inline-actions">
                             <Link href="/support" className="mp-btn">
                                 <i className="fas fa-headset" aria-hidden="true" />
-                                {isHi ? "सहायता प्राप्त करें" : "Get Help"}
+                                {bi("सहायता प्राप्त करें", "Get Help")}
                             </Link>
                             <Link href="/faq" className="mp-btn-ghost">
                                 <i className="fas fa-circle-question" aria-hidden="true" />
-                                {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "FAQs"}
+                                {bi("अक्सर पूछे जाने वाले प्रश्न", "FAQs")}
                             </Link>
                         </div>
                     </div>

@@ -8,8 +8,7 @@ import { payFor } from "@/lib/pay-client";
 type State = "idle" | "busy" | "login" | "failed" | "saved" | "paid";
 
 export default function ServiceBookingForm({ serviceId, name }: { serviceId: string; name: string }) {
-    const { lang } = useLang();
-    const isHi = lang === "hi";
+    const { lang, bi } = useLang();
     const [state, setState] = useState<State>("idle");
     const [bookingId, setBookingId] = useState("");
 
@@ -41,13 +40,13 @@ export default function ServiceBookingForm({ serviceId, name }: { serviceId: str
     if (bookingId) {
         return (
             <div className="mp-form mp-form-tight" role="status">
-                <p>{state === "paid" ? (isHi ? "भुगतान सफल रहा।" : "Payment successful.") : isHi ? "बुकिंग अनुरोध दर्ज हो गया।" : "Booking request saved."}</p>
+                <p>{state === "paid" ? (bi("भुगतान सफल रहा।", "Payment successful.")) : bi("बुकिंग अनुरोध दर्ज हो गया।", "Booking request saved.")}</p>
                 {state !== "paid" && (
                     <button type="button" className="mp-btn mp-btn-block" disabled={state === "busy"} onClick={pay}>
-                        {isHi ? "अभी भुगतान करें" : "Pay Now"}
+                        {bi("अभी भुगतान करें", "Pay Now")}
                     </button>
                 )}
-                <Link href="/account" className="mp-btn-ghost mp-btn-block">{isHi ? "मेरी बुकिंग देखें" : "View my bookings"}</Link>
+                <Link href="/account" className="mp-btn-ghost mp-btn-block">{bi("मेरी बुकिंग देखें", "View my bookings")}</Link>
             </div>
         );
     }
@@ -55,29 +54,29 @@ export default function ServiceBookingForm({ serviceId, name }: { serviceId: str
     return (
         <form className="mp-form mp-form-tight" onSubmit={submit}>
             <label className="mp-field">
-                <span className="mp-label">{isHi ? "पूरा नाम" : "Full name"}</span>
+                <span className="mp-label">{bi("पूरा नाम", "Full name")}</span>
                 <input className="mp-input" name="fullName" required maxLength={100} autoComplete="name" />
             </label>
             <label className="mp-field">
-                <span className="mp-label">{isHi ? "मोबाइल नंबर" : "Mobile number"}</span>
+                <span className="mp-label">{bi("मोबाइल नंबर", "Mobile number")}</span>
                 <input className="mp-input" name="phone" type="tel" required pattern="\+?[0-9 ]{10,15}" autoComplete="tel" />
             </label>
             <label className="mp-field">
-                <span className="mp-label">{isHi ? "तारीख" : "Date"}</span>
+                <span className="mp-label">{bi("तारीख", "Date")}</span>
                 <input className="mp-input" name="poojaDate" type="date" />
             </label>
             <label className="mp-field">
-                <span className="mp-label">{isHi ? "पता" : "Address"}</span>
+                <span className="mp-label">{bi("पता", "Address")}</span>
                 <input className="mp-input" name="address" required maxLength={500} autoComplete="street-address" />
             </label>
-            {state === "failed" && <p className="mp-error" role="alert">{isHi ? "बुकिंग सेव नहीं हुई। फिर प्रयास करें।" : "Could not save the booking. Please try again."}</p>}
+            {state === "failed" && <p className="mp-error" role="alert">{bi("बुकिंग सेव नहीं हुई। फिर प्रयास करें।", "Could not save the booking. Please try again.")}</p>}
             {state === "login" && (
                 <p className="mp-error" role="alert">
-                    <Link href="/login">{isHi ? "बुक करने के लिए लॉगिन करें" : "Please log in to book"}</Link>
+                    <Link href="/login">{bi("बुक करने के लिए लॉगिन करें", "Please log in to book")}</Link>
                 </p>
             )}
             <button type="submit" className="mp-btn mp-btn-block" disabled={state === "busy"}>
-                {isHi ? "बुकिंग भेजें" : "Send booking request"}
+                {bi("बुकिंग भेजें", "Send booking request")}
             </button>
         </form>
     );

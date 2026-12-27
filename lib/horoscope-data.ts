@@ -12,6 +12,9 @@ export type ZodiacKey =
     | "aquarius"
     | "pisces";
 
+/** Dated daily summary per sign for one language, loaded from daily_horoscopes. */
+export type DailyTexts = Partial<Record<ZodiacKey, string>>;
+
 export type ZodiacPeriod = {
     summary: string;
     career: string;

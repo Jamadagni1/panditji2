@@ -20,9 +20,8 @@ export default function SupportForm({
     heading,
     subtitle
 }: SupportFormProps) {
-    const { lang } = useLang();
+    const { lang, bi } = useLang();
     const { whatsapp } = useSiteConfig();
-    const isHi = lang === "hi";
 
     const [activeTopic, setActiveTopic] = useState<SupportTopic>(topic);
     const [fullName, setFullName] = useState("");
@@ -53,21 +52,11 @@ export default function SupportForm({
         return () => controller.abort();
     }, []);
 
-    const topicLabels: Record<SupportTopic, string> = isHi
-        ? {
-              contact: "सामान्य संपर्क",
-              support: "सहायता अनुरोध",
-              complaint: "शिकायत दर्ज करें"
-          }
-        : {
-              contact: "General Enquiry",
-              support: "Help & Support",
-              complaint: "Register a Complaint"
-          };
+    const topicLabels: Record<SupportTopic, string> = { contact: bi("सामान्य संपर्क", "General Enquiry"), support: bi("सहायता अनुरोध", "Help & Support"), complaint: bi("शिकायत दर्ज करें", "Register a Complaint") };
 
     const cleanWhatsapp = (whatsapp || "919413678955").replace(/\D/g, "");
     const whatsappText = encodeURIComponent(
-        isHi
+        lang === "hi"
             ? `नमस्ते, मुझे ${topicLabels[activeTopic]} के संबंध में सहायता चाहिए।${submittedId ? ` संदर्भ ID: ${submittedId}` : ""}${fullName ? ` नाम: ${fullName}` : ""}${message ? `\n${message}` : ""}`
             : `Hello, I need help regarding ${topicLabels[activeTopic]}.${submittedId ? ` Ref ID: ${submittedId}` : ""}${fullName ? ` Name: ${fullName}` : ""}${message ? `\n${message}` : ""}`
     );
@@ -83,15 +72,15 @@ export default function SupportForm({
         const trimmedMessage = message.trim();
 
         if (!trimmedName) {
-            setError(isHi ? "कृपया अपना पूरा नाम लिखें।" : "Please enter your full name.");
+            setError(bi("कृपया अपना पूरा नाम लिखें।", "Please enter your full name."));
             return;
         }
         if (!trimmedMessage || trimmedMessage.length < 5) {
-            setError(isHi ? "कृपया अपना संदेश विस्तार से लिखें।" : "Please enter a brief message describing your request.");
+            setError(bi("कृपया अपना संदेश विस्तार से लिखें।", "Please enter a brief message describing your request."));
             return;
         }
         if (normalizedPhone && !/^\+?[0-9 ]{10,15}$/.test(normalizedPhone)) {
-            setError(isHi ? "कृपया सही मोबाइल नंबर दर्ज करें (10 अंक)।" : "Please enter a valid mobile number (10–15 digits).");
+            setError(bi("कृपया सही मोबाइल नंबर दर्ज करें (10 अंक)।", "Please enter a valid mobile number (10–15 digits)."));
             return;
         }
 
@@ -114,9 +103,7 @@ export default function SupportForm({
             if (!response.ok || !data?.ok) {
                 throw new Error(
                     data?.error ||
-                        (isHi
-                            ? "संदेश भेजने में समस्या आई। कृपया दोबारा प्रयास करें या WhatsApp पर संपर्क करें।"
-                            : "Could not send your message. Please try again or reach us on WhatsApp.")
+                        (bi("संदेश भेजने में समस्या आई। कृपया दोबारा प्रयास करें या WhatsApp पर संपर्क करें।", "Could not send your message. Please try again or reach us on WhatsApp."))
                 );
             }
 
@@ -126,9 +113,7 @@ export default function SupportForm({
             setError(
                 err instanceof Error
                     ? err.message
-                    : isHi
-                      ? "संदेश भेजने में समस्या आई।"
-                      : "Something went wrong while sending your message."
+                    : bi("संदेश भेजने में समस्या आई।", "Something went wrong while sending your message.")
             );
         } finally {
             setSubmitting(false);
@@ -140,19 +125,17 @@ export default function SupportForm({
             <div className="mp-card mp-card-lg" role="status" aria-live="polite">
                 <div className="mp-badge mp-badge-success sf-badge-mb">
                     <i className="fas fa-check-circle" aria-hidden="true"></i>{" "}
-                    {isHi ? "संदेश प्राप्त हुआ" : "Request Received"}
+                    {bi("संदेश प्राप्त हुआ", "Request Received")}
                 </div>
                 <h3 className="mp-card-title sf-title-mb">
-                    {isHi ? "धन्यवाद! हमारी टीम शीघ्र संपर्क करेगी।" : "Thank you! Our team will respond shortly."}
+                    {bi("धन्यवाद! हमारी टीम शीघ्र संपर्क करेगी।", "Thank you! Our team will respond shortly.")}
                 </h3>
                 <p className="mp-card-desc sf-desc-mb">
-                    {isHi
-                        ? `आपका ${topicLabels[activeTopic]} सफलतापूर्वक दर्ज हो गया है।`
-                        : `Your ${topicLabels[activeTopic].toLowerCase()} has been submitted successfully.`}
+                    {bi("आपका {topic} सफलतापूर्वक दर्ज हो गया है।", "Submitted successfully: {topic}.", { topic: topicLabels[activeTopic] })}
                 </p>
                 {submittedId !== "RECEIVED" && (
                     <p className="sf-note">
-                        <strong>{isHi ? "संदर्भ ID:" : "Reference ID:"}</strong>{" "}
+                        <strong>{bi("संदर्भ ID:", "Reference ID:")}</strong>{" "}
                         <code>{submittedId}</code>
                     </p>
                 )}
@@ -164,14 +147,14 @@ export default function SupportForm({
                         className="mp-btn mp-btn-whatsapp"
                     >
                         <i className="fab fa-whatsapp" aria-hidden="true"></i>{" "}
-                        {isHi ? "WhatsApp पर तुरंत बात करें" : "Continue on WhatsApp"}
+                        {bi("WhatsApp पर तुरंत बात करें", "Continue on WhatsApp")}
                     </a>
                     <button
                         type="button"
                         className="mp-btn-ghost"
                         onClick={() => setSubmittedId(null)}
                     >
-                        {isHi ? "नया संदेश भेजें" : "Send Another Message"}
+                        {bi("नया संदेश भेजें", "Send Another Message")}
                     </button>
                 </div>
             </div>
@@ -186,7 +169,7 @@ export default function SupportForm({
             {allowComplaintToggle && (
                 <div
                     role="group"
-                    aria-label={isHi ? "अनुरोध का प्रकार" : "Request type"}
+                    aria-label={bi("अनुरोध का प्रकार", "Request type")}
                     className="sf-type-group"
                 >
                     <button
@@ -196,7 +179,7 @@ export default function SupportForm({
                         onClick={() => setActiveTopic("support")}
                     >
                         <i className="fas fa-life-ring" aria-hidden="true"></i>{" "}
-                        {isHi ? "सहायता (Support)" : "Help & Support"}
+                        {bi("सहायता (Support)", "Help & Support")}
                     </button>
                     <button
                         type="button"
@@ -205,7 +188,7 @@ export default function SupportForm({
                         onClick={() => setActiveTopic("complaint")}
                     >
                         <i className="fas fa-exclamation-triangle" aria-hidden="true"></i>{" "}
-                        {isHi ? "शिकायत (Complaint)" : "Complaint"}
+                        {bi("शिकायत (Complaint)", "Complaint")}
                     </button>
                 </div>
             )}
@@ -213,7 +196,7 @@ export default function SupportForm({
             <form className="mp-form" onSubmit={handleSubmit} noValidate>
                 <div className="mp-field">
                     <label htmlFor="support-fullName">
-                        {isHi ? "पूरा नाम *" : "Full Name *"}
+                        {bi("पूरा नाम *", "Full Name *")}
                     </label>
                     <input
                         id="support-fullName"
@@ -222,7 +205,7 @@ export default function SupportForm({
                         maxLength={100}
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder={isHi ? "उदा. राजेश शर्मा" : "e.g. Rajesh Sharma"}
+                        placeholder={bi("उदा. राजेश शर्मा", "e.g. Rajesh Sharma")}
                     />
                 </div>
 
@@ -230,7 +213,7 @@ export default function SupportForm({
                 >
                     <div className="mp-field">
                         <label htmlFor="support-phone">
-                            {isHi ? "मोबाइल नंबर" : "Mobile Number"}
+                            {bi("मोबाइल नंबर", "Mobile Number")}
                         </label>
                         <input
                             id="support-phone"
@@ -243,7 +226,7 @@ export default function SupportForm({
                     </div>
                     <div className="mp-field">
                         <label htmlFor="support-email">
-                            {isHi ? "ईमेल (वैकल्पिक)" : "Email (Optional)"}
+                            {bi("ईमेल (वैकल्पिक)", "Email (Optional)")}
                         </label>
                         <input
                             id="support-email"
@@ -259,12 +242,8 @@ export default function SupportForm({
                 <div className="mp-field">
                     <label htmlFor="support-message">
                         {activeTopic === "complaint"
-                            ? isHi
-                                ? "शिकायत का विवरण (बुकिंग ID सहित) *"
-                                : "Complaint Details (include Booking ID if any) *"
-                            : isHi
-                              ? "संदेश *"
-                              : "Message *"}
+                            ? bi("शिकायत का विवरण (बुकिंग ID सहित) *", "Complaint Details (include Booking ID if any) *")
+                            : bi("संदेश *", "Message *")}
                     </label>
                     <textarea
                         id="support-message"
@@ -275,12 +254,8 @@ export default function SupportForm({
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={
                             activeTopic === "complaint"
-                                ? isHi
-                                    ? "कृपया अपनी समस्या, बुकिंग संदर्भ ID और दिनांक लिखें..."
-                                    : "Please describe the issue, booking reference ID, and date..."
-                                : isHi
-                                  ? "हम आपकी क्या सहायता कर सकते हैं?"
-                                  : "How can we help you today?"
+                                ? bi("कृपया अपनी समस्या, बुकिंग संदर्भ ID और दिनांक लिखें...", "Please describe the issue, booking reference ID, and date...")
+                                : bi("हम आपकी क्या सहायता कर सकते हैं?", "How can we help you today?")
                         }
                     />
                 </div>
@@ -296,16 +271,10 @@ export default function SupportForm({
                     <button type="submit" className="mp-btn" disabled={submitting}>
                         <i className="fas fa-paper-plane" aria-hidden="true"></i>{" "}
                         {submitting
-                            ? isHi
-                                ? "भेजा जा रहा है..."
-                                : "Sending..."
+                            ? bi("भेजा जा रहा है...", "Sending...")
                             : activeTopic === "complaint"
-                              ? isHi
-                                  ? "शिकायत दर्ज करें"
-                                  : "Submit Complaint"
-                              : isHi
-                                ? "संदेश भेजें"
-                                : "Send Message"}
+                              ? bi("शिकायत दर्ज करें", "Submit Complaint")
+                              : bi("संदेश भेजें", "Send Message")}
                     </button>
                     <a
                         href={whatsappHref}
@@ -314,7 +283,7 @@ export default function SupportForm({
                         className="mp-btn mp-btn-whatsapp"
                     >
                         <i className="fab fa-whatsapp" aria-hidden="true"></i>{" "}
-                        {isHi ? "WhatsApp सहायता" : "WhatsApp Support"}
+                        {bi("WhatsApp सहायता", "WhatsApp Support")}
                     </a>
                 </div>
             </form>

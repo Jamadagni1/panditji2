@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/lib/lang";
 import {
     CHECKLIST_DATA,
@@ -9,10 +9,35 @@ import {
     whatsappShareLink
 } from "@/lib/tools-data";
 
+const storageKey = (puja: ChecklistPujaKey) => `checklist-home:${puja}`;
+
 export default function ChecklistPanel({ active }: { active: boolean }) {
     const { tr } = useLang();
     const [puja, setPuja] = useState<ChecklistPujaKey>("grihapravesh");
+    const [checked, setChecked] = useState<string[]>([]);
     const data = CHECKLIST_DATA[puja];
+
+    // Ticks are kept per puja on this device, so they survive a refresh.
+    useEffect(() => {
+        try {
+            const raw = window.localStorage.getItem(storageKey(puja));
+            const parsed: unknown = raw ? JSON.parse(raw) : [];
+            setChecked(Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : []);
+        } catch (error) {
+            console.error("checklist load failed", error);
+            setChecked([]);
+        }
+    }, [puja]);
+
+    const toggle = (item: string) => {
+        const next = checked.includes(item) ? checked.filter((x) => x !== item) : [...checked, item];
+        setChecked(next);
+        try {
+            window.localStorage.setItem(storageKey(puja), JSON.stringify(next));
+        } catch (error) {
+            console.error("checklist save failed", error);
+        }
+    };
 
     return (
         <div className={`tool-panel${active ? " active" : ""}`}>
@@ -48,7 +73,7 @@ export default function ChecklistPanel({ active }: { active: boolean }) {
                         {data.home.map((item) => (
                             <li key={item}>
                                 <label className="tool-check-label">
-                                    <input type="checkbox" /> <span>{tr(item)}</span>
+                                    <input type="checkbox" checked={checked.includes(item)} onChange={() => toggle(item)} /> <span>{tr(item)}</span>
                                 </label>
                             </li>
                         ))}

@@ -1,0 +1,119 @@
+/* Festival calendar. Scoped under .festivals-page. */
+.festivals-page {
+    display: grid;
+    gap: 1rem;
+}
+
+.festivals-muted {
+    opacity: 0.8;
+}
+
+.festivals-month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.festivals-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.festivals-weekday {
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.festivals-cell {
+    min-height: 4.5rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 6px;
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+}
+
+.festivals-cell--empty {
+    border: none;
+}
+
+.festivals-cell--has {
+    background: rgba(212, 175, 55, 0.12);
+}
+
+.festivals-day {
+    font-size: 0.85rem;
+}
+
+.festivals-chip {
+    font-size: 0.75rem;
+    text-align: left;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid #b8860b;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.festivals-chip.active {
+    background: #b8860b;
+    color: #fff;
+}
+
+.festivals-detail {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.festivals-detail-title {
+    font-size: 1.25rem;
+}
+
+.festivals-reminder {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 28rem;
+}
+
+.festivals-field {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.festivals-field input {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.festivals-consent {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.festivals-error {
+    color: #b00020;
+}
+
+.festivals-success {
+    color: #1b7a3a;
+}
+
+@media (max-width: 600px) {
+    .festivals-cell {
+        min-height: 3rem;
+        padding: 0.2rem;
+    }
+
+    .festivals-chip {
+        font-size: 0.65rem;
+    }
+}

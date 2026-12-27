@@ -134,7 +134,30 @@ export function formatLongDate(dateObj: Date, locale: string): string {
     return new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(dateObj);
 }
 
-export function computePanchangData(dateObj: Date): PanchangData {
+export type PanchangOverrides = Record<string, Partial<PanchangData>>;
+
+const OVERRIDE_TEXT_KEYS = [
+    "tithi", "paksha", "nakshatra", "yoga", "karana", "moonSign", "sunrise", "sunset",
+    "moonrise", "moonset", "abhijit", "amrit", "rahu", "yam", "gulik"
+] as const;
+
+/** Keeps only the known fields from an admin-entered JSON object; anything else is ignored. */
+export function sanitizeOverride(raw: unknown): Partial<PanchangData> {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
+    const source = raw as Record<string, unknown>;
+    const out: Partial<PanchangData> = {};
+    for (const key of OVERRIDE_TEXT_KEYS) {
+        const value = source[key];
+        if (typeof value === "string" && value.trim()) out[key] = value.trim().slice(0, 120);
+    }
+    for (const key of ["vikramSamvat", "shakaSamvat"] as const) {
+        const value = source[key];
+        if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
+    }
+    return out;
+}
+
+export function computePanchangData(dateObj: Date, overrides: PanchangOverrides = CUSTOM_PANCHANG_OVERRIDES): PanchangData {
     const iso = formatISODate(dateObj);
     const dayOfWeek = dateObj.getDay();
     const startOfYear = new Date(dateObj.getFullYear(), 0, 1);
@@ -185,7 +208,7 @@ export function computePanchangData(dateObj: Date): PanchangData {
         gulik: kal.gulik
     };
 
-    return { ...baseData, ...(CUSTOM_PANCHANG_OVERRIDES[iso] || {}) };
+    return { ...baseData, ...(overrides[iso] || {}) };
 }
 
 export function getChoghadiyaRows(dayOfWeek: number): ChoghadiyaRow[] {

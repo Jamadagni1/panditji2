@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { useLang } from "@/lib/lang";
@@ -204,7 +205,7 @@ export default function KundliMatchingPage() {
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
     const { addItem, itemCount } = useCart();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
 
     const [mode, setMode] = useState<KundliMode>("personal");
     const [consultMode, setConsultMode] = useState<ConsultMode>("online_video");
@@ -219,6 +220,16 @@ export default function KundliMatchingPage() {
     const [poojaDate, setPoojaDate] = useState("");
     const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[1] ?? TIME_SLOTS[0] ?? "");
     const [questions, setQuestions] = useState("");
+
+    // Restores the options chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["mode", "consult", "language", "date", "slot"]);
+        if (saved.mode === "personal" || saved.mode === "marriage") setMode(saved.mode);
+        if (saved.consult === "online_video" || saved.consult === "audio_call") setConsultMode(saved.consult);
+        if (saved.language && (PREFERRED_LANGUAGES as readonly string[]).includes(saved.language)) setPreferredLanguage(saved.language);
+        if (saved.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) setPoojaDate(saved.date);
+        if (saved.slot && (TIME_SLOTS as readonly string[]).includes(saved.slot)) setTimeSlot(saved.slot);
+    }, []);
 
     const [addedMsg, setAddedMsg] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -799,12 +810,12 @@ export default function KundliMatchingPage() {
                                             {tr("Please login or sign up to submit your Kundli consultation request.")}
                                         </p>
                                         <div className="mp-inline-actions">
-                                            <Link className="mp-btn" href="/login?next=%2Fkundli-matching">
+                                            <Link className="mp-btn" href={loginHref("/kundli-matching", { mode, consult: consultMode, language: preferredLanguage, date: poojaDate, slot: timeSlot })}>
                                                 {copy.login}
                                             </Link>
                                             <Link
                                                 className="mp-btn-ghost"
-                                                href="/login?tab=signup&next=%2Fkundli-matching"
+                                                href={loginHref("/kundli-matching", { mode, consult: consultMode, language: preferredLanguage, date: poojaDate, slot: timeSlot }, true)}
                                             >
                                                 {copy.signup}
                                             </Link>

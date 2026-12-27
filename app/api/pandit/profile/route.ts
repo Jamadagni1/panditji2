@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/user-session";
+import { revalidatePanditContent } from "@/lib/pandit-revalidate";
 import { insertRow, insertRowReturning, selectRows, updateRow } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -269,6 +270,13 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ ok: true, pandit: existing }, { headers: NO_STORE });
     }
 
+    // An approved profile goes back to Superadmin review, so an edit never shows publicly before approval.
+    if (existing.approval_status === "approved") {
+        patch.approval_status = "pending";
+        patch.active = false;
+        patch.rejection_reason = null;
+    }
+
     try {
         await updateRow("pandits", existing.id, patch, `user_id=eq.${encodeURIComponent(user.id)}`);
         const updated = await selectRows<PanditRow>(
@@ -282,6 +290,7 @@ export async function PATCH(request: Request) {
             target_id: existing.id,
             meta: { actor_type: "pandit", fields: Object.keys(patch) }
         });
+        revalidatePanditContent();
         return NextResponse.json({ ok: true, pandit: updated[0] ?? existing }, { headers: NO_STORE });
     } catch (error) {
         console.error("pandit profile PATCH failed", error);

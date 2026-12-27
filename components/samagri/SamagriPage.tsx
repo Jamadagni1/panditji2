@@ -8,6 +8,7 @@ import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import SiteImage from "@/components/gallery/SiteImage";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
+import { saveEnquiry, useSessionUser } from "@/components/astrology/service-booking";
 import { SAMAGRI_KITS, type SamagriKit } from "./samagri-data";
 
 const formatPrice = (lang: Lang, pricePaise: number) =>
@@ -28,7 +29,9 @@ function orderSamagri(tr: Tr, lang: Lang, item: SamagriKit) {
 export default function SamagriPage() {
     const { lang, tr } = useLang();
     const { addItem } = useCart();
+    const user = useSessionUser();
     const [addedId, setAddedId] = useState<string | null>(null);
+    const [orderSaveFailed, setOrderSaveFailed] = useState(false);
 
     useEffect(() => {
         if (!addedId) return;
@@ -47,6 +50,19 @@ export default function SamagriPage() {
             href: "/samagri"
         });
         setAddedId(item.id);
+    };
+
+    /** Opens WhatsApp at once; for a signed-in user the order request is also saved as an enquiry. */
+    const handleWhatsAppOrder = (item: SamagriKit) => {
+        orderSamagri(tr, lang, item);
+        if (!user) return;
+        saveEnquiry({
+            topic: "samagri-order",
+            fullName: user.name,
+            phone: user.phone,
+            message: `Kit no. ${item.no} (${item.img.replace("-kit.jpg", "")}), price INR ${Math.round(item.pricePaise / 100)}`,
+            lang
+        }).then((saved) => setOrderSaveFailed(!saved.ok));
     };
 
     return (
@@ -85,7 +101,7 @@ export default function SamagriPage() {
                                     <button
                                         type="button"
                                         className="tool-tab samagri-btn"
-                                        onClick={() => orderSamagri(tr, lang, item)}
+                                        onClick={() => handleWhatsAppOrder(item)}
                                     >
                                         <i className="fab fa-whatsapp"></i> {tr("WhatsApp पर ऑर्डर करें")}
                                     </button>
@@ -93,6 +109,7 @@ export default function SamagriPage() {
                             </div>
                         ))}
                     </div>
+                    {orderSaveFailed && <p role="alert" className="samagri-muted">{tr("ऑर्डर अनुरोध सहेजा नहीं जा सका। कृपया WhatsApp पर संपर्क करें।")}</p>}
                 </div>
             </section>
         </div>

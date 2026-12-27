@@ -13,6 +13,7 @@ import {
     type ServiceItem,
     type ServiceType
 } from "@/lib/marketplace-data";
+import SearchSelect from "@/components/SearchSelect";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -43,10 +44,10 @@ const cartKindForCategory = (category: string): "service" | "product" | "event" 
     return "service";
 };
 
-const serviceTypeLabel = (type: ServiceType, isHi: boolean) => {
-    if (type === "online") return isHi ? "ऑनलाइन" : "Online";
-    if (type === "offline") return isHi ? "ऑफ़लाइन / घर पर" : "Offline / In-Person";
-    return isHi ? "ऑनलाइन व ऑफ़लाइन" : "Online & Offline";
+const serviceTypeLabel = (type: ServiceType, bi: (hi: string, en: string) => string) => {
+    if (type === "online") return bi("ऑनलाइन", "Online");
+    if (type === "offline") return bi("ऑफ़लाइन / घर पर", "Offline / In-Person");
+    return bi("ऑनलाइन व ऑफ़लाइन", "Online & Offline");
 };
 
 const PRICE_RANGES = [
@@ -76,9 +77,8 @@ function matchesPriceRange(pricePaise: number, range: string): boolean {
 
 export default function ServicesListing() {
     const searchParams = useSearchParams();
-    const { lang } = useLang();
+    const { lang, bi } = useLang();
     const { addItem, itemCount } = useCart();
-    const isHi = lang === "hi";
 
     const [category, setCategory] = useState(searchParams.get("category") ?? "");
     const [city, setCity] = useState(searchParams.get("city") ?? "");
@@ -212,37 +212,35 @@ export default function ServicesListing() {
     return (
         <main className="mp-page">
             <SubNavbar>
-                <li><Link className="nav-link" href="/categories">{isHi ? "श्रेणियाँ" : "Categories"}</Link></li>
-                <li><Link className="nav-link" href="/pandit-booking">{isHi ? "पंडित बुकिंग" : "Pandit Booking"}</Link></li>
+                <li><Link className="nav-link" href="/categories">{bi("श्रेणियाँ", "Categories")}</Link></li>
+                <li><Link className="nav-link" href="/pandit-booking">{bi("पंडित बुकिंग", "Pandit Booking")}</Link></li>
                 <li>
                     <Link className="nav-link" href="/cart">
                         <i className="fas fa-shopping-bag" aria-hidden="true" />{" "}
-                        {isHi ? "कार्ट" : "Cart"}
+                        {bi("कार्ट", "Cart")}
                         {itemCount > 0 ? ` (${itemCount})` : ""}
                     </Link>
                 </li>
-                <li><Link className="nav-link" href="/">{isHi ? "होम" : "Home"}</Link></li>
+                <li><Link className="nav-link" href="/">{bi("होम", "Home")}</Link></li>
             </SubNavbar>
 
             <div className="mp-container">
                 <nav className="mp-breadcrumbs" aria-label="Breadcrumb">
-                    <Link href="/">{isHi ? "होम" : "Home"}</Link>
+                    <Link href="/">{bi("होम", "Home")}</Link>
                     <span aria-hidden="true">/</span>
-                    <span className="mp-crumb-current">{isHi ? "सभी सेवाएं" : "Services"}</span>
+                    <span className="mp-crumb-current">{bi("सभी सेवाएं", "Services")}</span>
                 </nav>
 
                 <header className="mp-hero">
                     <span className="mp-eyebrow">
                         <i className="fas fa-list-check" aria-hidden="true" />
-                        {isHi ? "पारदर्शी सेवा सूची" : "Verified Service Catalog"}
+                        {bi("पारदर्शी सेवा सूची", "Verified Service Catalog")}
                     </span>
                     <h1 className="mp-title">
-                        {isHi ? "धार्मिक एवं आध्यात्मिक सेवाएं खोजें" : "Browse & Filter All Services"}
+                        {bi("धार्मिक एवं आध्यात्मिक सेवाएं खोजें", "Browse & Filter All Services")}
                     </h1>
                     <p className="mp-subtitle">
-                        {isHi
-                            ? "शहर, भाषा, शुल्क, सेवा प्रकार (ऑनलाइन/ऑफ़लाइन) और रेटिंग के अनुसार अपनी आवश्यकता के अनुरूप सही सेवा चुनें।"
-                            : "Compare starting prices, durations, languages, availability, and verified providers before adding to cart or booking directly."}
+                        {bi("शहर, भाषा, शुल्क, सेवा प्रकार (ऑनलाइन/ऑफ़लाइन) और रेटिंग के अनुसार अपनी आवश्यकता के अनुरूप सही सेवा चुनें।", "Compare starting prices, durations, languages, availability, and verified providers before adding to cart or booking directly.")}
                     </p>
                 </header>
 
@@ -253,7 +251,7 @@ export default function ServicesListing() {
                         onClick={() => setCategory("")}
                         className={`mp-chip mp-chip-btn ${category === "" ? "mp-chip-active" : ""}`}
                     >
-                        {isHi ? "सभी" : "All"}
+                        {bi("सभी", "All")}
                     </button>
                     {ALL_CATEGORIES.map((cat) => (
                         <button
@@ -269,33 +267,35 @@ export default function ServicesListing() {
                 </div>
 
                 {/* Filter Bar */}
-                <section className="mp-filters" aria-label={isHi ? "सेवा फ़िल्टर" : "Service filters"}>
+                <section className="mp-filters" aria-label={bi("सेवा फ़िल्टर", "Service filters")}>
                     <div className="mp-filter-row">
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "खोजें" : "Search"}</span>
+                            <span className="mp-label">{bi("खोजें", "Search")}</span>
                             <input
                                 type="search"
                                 className="mp-input"
-                                placeholder={isHi ? "पूजा, ज्योतिष, योग..." : "Griha Pravesh, Rudrabhishek..."}
+                                placeholder={bi("पूजा, ज्योतिष, योग...", "Griha Pravesh, Rudrabhishek...")}
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                             />
                         </label>
 
-                        <label className="mp-field">
-                            <span className="mp-label">{isHi ? "शहर" : "City"}</span>
-                            <select className="mp-select" value={city} onChange={(e) => setCity(e.target.value)}>
-                                <option value="">{isHi ? "सभी शहर" : "All Cities"}</option>
-                                {filterOptions.cities.map((c) => (
-                                    <option key={c} value={c}>{c}</option>
-                                ))}
-                            </select>
-                        </label>
+                        <div className="mp-field">
+                            <span className="mp-label">{bi("शहर", "City")}</span>
+                            <SearchSelect
+                                className="mp-input"
+                                value={city}
+                                onChange={setCity}
+                                options={filterOptions.cities.map((c) => ({ value: c, label: c }))}
+                                allLabel={bi("सभी शहर", "All Cities")}
+                                ariaLabel={bi("शहर", "City")}
+                            />
+                        </div>
 
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "भाषा" : "Language"}</span>
+                            <span className="mp-label">{bi("भाषा", "Language")}</span>
                             <select className="mp-select" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                                <option value="">{isHi ? "सभी भाषाएं" : "All Languages"}</option>
+                                <option value="">{bi("सभी भाषाएं", "All Languages")}</option>
                                 {filterOptions.languages.map((l) => (
                                     <option key={l} value={l}>{l}</option>
                                 ))}
@@ -303,21 +303,21 @@ export default function ServicesListing() {
                         </label>
 
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "सेवा प्रकार" : "Service Type"}</span>
+                            <span className="mp-label">{bi("सेवा प्रकार", "Service Type")}</span>
                             <select
                                 className="mp-select"
                                 value={serviceType}
                                 onChange={(e) => setServiceType(e.target.value)}
                             >
-                                <option value="">{isHi ? "सभी प्रकार" : "All Types"}</option>
-                                <option value="offline">{isHi ? "ऑफ़लाइन / घर पर" : "Offline / In-Person"}</option>
-                                <option value="online">{isHi ? "ऑनलाइन" : "Online"}</option>
-                                <option value="both">{isHi ? "ऑनलाइन व ऑफ़लाइन" : "Both Available"}</option>
+                                <option value="">{bi("सभी प्रकार", "All Types")}</option>
+                                <option value="offline">{bi("ऑफ़लाइन / घर पर", "Offline / In-Person")}</option>
+                                <option value="online">{bi("ऑनलाइन", "Online")}</option>
+                                <option value="both">{bi("ऑनलाइन व ऑफ़लाइन", "Both Available")}</option>
                             </select>
                         </label>
 
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "शुल्क सीमा" : "Price Range"}</span>
+                            <span className="mp-label">{bi("शुल्क सीमा", "Price Range")}</span>
                             <select
                                 className="mp-select"
                                 value={priceRange}
@@ -325,14 +325,14 @@ export default function ServicesListing() {
                             >
                                 {PRICE_RANGES.map((opt) => (
                                     <option key={opt.value || "any"} value={opt.value}>
-                                        {isHi ? opt.labelHi : opt.labelEn}
+                                        {bi(opt.labelHi, opt.labelEn)}
                                     </option>
                                 ))}
                             </select>
                         </label>
 
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "न्यूनतम रेटिंग" : "Rating"}</span>
+                            <span className="mp-label">{bi("न्यूनतम रेटिंग", "Rating")}</span>
                             <select
                                 className="mp-select"
                                 value={minRating}
@@ -340,20 +340,20 @@ export default function ServicesListing() {
                             >
                                 {RATING_OPTIONS.map((opt) => (
                                     <option key={opt.value} value={opt.value}>
-                                        {isHi ? opt.labelHi : opt.labelEn}
+                                        {bi(opt.labelHi, opt.labelEn)}
                                     </option>
                                 ))}
                             </select>
                         </label>
 
                         <label className="mp-field">
-                            <span className="mp-label">{isHi ? "श्रेणी" : "Category"}</span>
+                            <span className="mp-label">{bi("श्रेणी", "Category")}</span>
                             <select
                                 className="mp-select"
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
                             >
-                                <option value="">{isHi ? "सभी श्रेणियाँ" : "All Categories"}</option>
+                                <option value="">{bi("सभी श्रेणियाँ", "All Categories")}</option>
                                 {ALL_CATEGORIES.map((cat) => (
                                     <option key={cat.slug} value={cat.slug}>{cat.name}</option>
                                 ))}
@@ -368,7 +368,7 @@ export default function ServicesListing() {
                                 className="mp-btn-ghost mp-btn-block"
                             >
                                 <i className="fas fa-rotate-left" aria-hidden="true" />
-                                {isHi ? "रीसेट" : "Reset Filters"}
+                                {bi("रीसेट", "Reset Filters")}
                             </button>
                         </div>
                     </div>
@@ -378,12 +378,8 @@ export default function ServicesListing() {
                 <div className="mp-results-bar">
                     <span>
                         {loading
-                            ? isHi
-                                ? "सेवाएं लोड हो रही हैं..."
-                                : "Updating services..."
-                            : isHi
-                              ? `${visibleServices.length} सेवाएं मिलीं`
-                              : `Showing ${visibleServices.length} ${visibleServices.length === 1 ? "service" : "services"}`}
+                            ? bi("सेवाएं लोड हो रही हैं...", "Updating services...")
+                            : bi("{count} सेवाएं मिलीं", "Services found: {count}", { count: visibleServices.length })}
                     </span>
                     <span className="mp-badge mp-badge-muted">
                         <i className="fas fa-database" aria-hidden="true" />
@@ -396,15 +392,13 @@ export default function ServicesListing() {
                     <div className="mp-empty">
                         <i className="fas fa-search" aria-hidden="true" />
                         <h2 className="mp-card-title">
-                            {isHi ? "इस फ़िल्टर के लिए कोई सेवा नहीं मिली" : "No Matching Services Found"}
+                            {bi("इस फ़िल्टर के लिए कोई सेवा नहीं मिली", "No Matching Services Found")}
                         </h2>
                         <p className="mp-card-desc">
-                            {isHi
-                                ? "कृपया फ़िल्टर बदलें या सभी सेवाएं देखने के लिए रीसेट करें।"
-                                : "Try clearing one or more filters to browse the full catalog."}
+                            {bi("कृपया फ़िल्टर बदलें या सभी सेवाएं देखने के लिए रीसेट करें।", "Try clearing one or more filters to browse the full catalog.")}
                         </p>
                         <button type="button" onClick={handleReset} className="mp-btn">
-                            {isHi ? "सभी फ़िल्टर हटाएं" : "Reset Filters"}
+                            {bi("सभी फ़िल्टर हटाएं", "Reset Filters")}
                         </button>
                     </div>
                 ) : (
@@ -433,7 +427,7 @@ export default function ServicesListing() {
                                         <h2 className="mp-card-title">{svc.name}</h2>
                                         <div className="sl-price">
                                             <span className="mp-price">{formatRupees(svc.pricePaise)}</span>
-                                            <span className="mp-price-unit">{isHi ? "शुरुआती शुल्क" : "starting"}</span>
+                                            <span className="mp-price-unit">{bi("शुरुआती शुल्क", "starting")}</span>
                                         </div>
                                     </div>
 
@@ -446,7 +440,7 @@ export default function ServicesListing() {
                                         </span>
                                         <span>
                                             <i className="fas fa-globe" aria-hidden="true" />
-                                            {serviceTypeLabel(svc.serviceType, isHi)}
+                                            {serviceTypeLabel(svc.serviceType, bi)}
                                         </span>
                                         <span>
                                             <i className="fas fa-user-check" aria-hidden="true" />
@@ -469,10 +463,10 @@ export default function ServicesListing() {
                                     <div className="mp-card-footer">
                                         <div className="sl-actions">
                                             <Link href={svc.bookingHref} className="mp-btn sl-actions-primary">
-                                                {isHi ? "बुक करें" : "Book Now"}
+                                                {bi("बुक करें", "Book Now")}
                                             </Link>
                                             <Link href={`/services/${svc.slug}`} className="mp-btn-ghost">
-                                                {isHi ? "विवरण देखें" : "View Details"}
+                                                {bi("विवरण देखें", "View Details")}
                                             </Link>
                                             <button
                                                 type="button"
@@ -480,7 +474,7 @@ export default function ServicesListing() {
                                                 className="mp-btn-ghost"
                                             >
                                                 <i className={isAdded ? "fas fa-check" : "fas fa-cart-plus"} aria-hidden="true" />
-                                                {isAdded ? (isHi ? "जोड़ा गया" : "Added") : isHi ? "कार्ट में" : "Add to Cart"}
+                                                {isAdded ? (bi("जोड़ा गया", "Added")) : bi("कार्ट में", "Add to Cart")}
                                             </button>
                                         </div>
                                     </div>

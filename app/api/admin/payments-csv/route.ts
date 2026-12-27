@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { apiAdmin } from "@/lib/admin-auth";
 import { COMMISSION_DEFAULTS } from "@/lib/marketplace-data";
 import { selectRows } from "@/lib/supabase";
+import { csvCell } from "../_lib/csv";
 
 export const dynamic = "force-dynamic";
 
@@ -35,13 +36,6 @@ type PaymentRow = {
     gateway_order_id: string;
     gateway_payment_id: string | null;
 };
-
-/** Cells starting with = + - @ (after optional whitespace) are neutralised so spreadsheets do not run them as formulas. */
-function csvCell(value: unknown): string {
-    const raw = String(value ?? "");
-    const safe = /^\s*[=+\-@]/.test(raw) ? `'${raw}` : raw;
-    return `"${safe.replace(/"/g, '""')}"`;
-}
 
 function normalizeCategory(raw: string | null | undefined, source: "booking" | "order"): string {
     if (source === "order") return "samagri";

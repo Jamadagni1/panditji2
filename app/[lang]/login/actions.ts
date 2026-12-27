@@ -1,12 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthError, Session, SignUpResult, sendPhoneOtp, signIn, signUpAccount, verifyPhoneOtp } from "@/lib/gotrue";
-import { upsertRow } from "@/lib/supabase";
+import { selectRows, upsertRow } from "@/lib/supabase";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { endSession, isBlocked, recordLoginEvent, revokeSession, startSession } from "@/lib/user-session";
-import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
+import { DEFAULT_LANG, LANG_COOKIE, isLang, withLang } from "@/lib/i18n/config";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PINCODE = /^[1-9][0-9]{5}$/;
@@ -15,8 +15,8 @@ const MINUTE = 60_000;
 
 const field = (formData: FormData, name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max);
 
-/** Only same-site paths without a language prefix: "/", "/account", "/#booking". */
-const safeNext = (next: string) => (/^\/(?!\/)[\w#/-]*$/.test(next) ? next : "/");
+/** Same-site paths without a language prefix, query string allowed: "/", "/account", "/pandit-booking?service=x". Rejects "//", "/\\" and whitespace. */
+const safeNext = (next: string) => (/^\/(?![/\\])[^\s\\]*$/.test(next) ? next : "/");
 
 /** E.164. A bare 10-digit number is an Indian mobile (+91); a leading + is taken as an international number. */
 function toE164(raw: string): string | null {
@@ -35,7 +35,7 @@ function limited(buckets: [string, number, number][]): boolean {
 
 function context(formData: FormData) {
     const lang = field(formData, "lang", 2);
-    return { lang: isLang(lang) ? lang : DEFAULT_LANG, next: safeNext(field(formData, "next", 100)) };
+    return { lang: isLang(lang) ? lang : DEFAULT_LANG, next: safeNext(field(formData, "next", 300)) };
 }
 
 const consentGiven = (formData: FormData) => formData.get("consent") === "yes";
@@ -71,6 +71,19 @@ async function saveProfile(userId: string, row: Record<string, unknown>) {
     }
 }
 
+/** On a browser without a language cookie, the customer's saved profiles.preferred_lang fills it in. Read failures are logged and skipped. */
+async function restoreLang(userId: string) {
+    const jar = await cookies();
+    if (jar.get(LANG_COOKIE)) return;
+    try {
+        const rows = await selectRows<{ preferred_lang: string | null }>("profiles", `id=eq.${encodeURIComponent(userId)}&select=preferred_lang&limit=1`);
+        const saved = rows[0]?.preferred_lang;
+        if (isLang(saved)) jar.set(LANG_COOKIE, saved, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    } catch (error) {
+        console.error("preferred language not read", error);
+    }
+}
+
 export async function login(_prev: AuthState, formData: FormData): Promise<AuthState> {
     const { lang, next } = context(formData);
     const email = field(formData, "email", 200).toLowerCase();
@@ -94,6 +107,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     }
     await recordLoginEvent(email, true, ip);
     await startSession(session);
+    await restoreLang(session.user.id);
     redirect(withLang(lang, next));
 }
 
@@ -185,6 +199,7 @@ export async function verifyOtp(_prev: AuthState, formData: FormData): Promise<A
     await recordLoginEvent(phone, true, ip);
     if (mode === "signup") await saveProfile(session.user.id, { full_name: name, phone, city, pincode });
     await startSession(session);
+    await restoreLang(session.user.id);
     redirect(withLang(lang, next));
 }
 

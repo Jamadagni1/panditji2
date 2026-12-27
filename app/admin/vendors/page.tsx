@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
-import { approveVendor, rejectVendor, suspendVendor, toggleVendorFeatured } from "../vendor-actions";
+import { approveVendor, deleteVendor, rejectVendor, saveVendorProfile, suspendVendor, toggleVendorFeatured } from "../vendor-actions";
 import { loadVendorPerformance, type VendorPerformance } from "../vendor-performance";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +41,26 @@ type Vendor = {
 };
 
 type Props = { searchParams: Promise<{ status?: string; q?: string; ok?: string; err?: string }> };
+
+function VendorForm({ v }: { v?: Vendor }) {
+    return (
+        <form action={saveVendorProfile} className="rform">
+            <input type="hidden" name="id" value={v?.id ?? ""} />
+            <label className="field text"><span>Name *</span><input name="name" required maxLength={150} defaultValue={v?.name ?? ""} /></label>
+            <label className="field text"><span>Phone *</span><input name="phone" required maxLength={20} defaultValue={v?.phone ?? ""} /></label>
+            <label className="field text"><span>Email</span><input name="email" type="email" maxLength={200} defaultValue={v?.email ?? ""} /></label>
+            <label className="field text"><span>Category *</span><input name="category" required maxLength={80} defaultValue={v?.category ?? ""} /></label>
+            <label className="field number"><span>Years of experience</span><input name="experience_years" type="number" min={0} max={80} step={1} defaultValue={v?.experience_years ?? ""} /></label>
+            <label className="field text"><span>Languages</span><input name="languages" defaultValue={v?.languages?.join(", ") ?? ""} /><small className="muted">Comma separated</small></label>
+            <label className="field text"><span>City</span><input name="city" maxLength={100} defaultValue={v?.city ?? ""} /></label>
+            <label className="field text"><span>PIN code</span><input name="pincode" maxLength={12} defaultValue={v?.pincode ?? ""} /></label>
+            <label className="field text"><span>Service area</span><input name="service_area" maxLength={300} defaultValue={v?.service_area ?? ""} /></label>
+            <label className="field text"><span>Address</span><input name="address" maxLength={500} defaultValue={v?.address ?? ""} /></label>
+            <label className="field textarea"><span>Bio</span><textarea name="bio" rows={3} maxLength={2000} defaultValue={v?.bio ?? ""} /></label>
+            <button type="submit">{v ? "Save profile" : "Add vendor"}</button>
+        </form>
+    );
+}
 
 function safeDocUrl(url: string | null): string | null {
     if (!url) return null;
@@ -94,6 +114,11 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                 </select>
                 <button type="submit">Filter</button>
             </form>
+
+            <details className="card">
+                <summary><strong>+ Add vendor</strong></summary>
+                <VendorForm />
+            </details>
 
             <p className="muted">
                 {vendors.length} shown{!activeStatus && ` · ${VENDOR_STATUSES.map((s) => `${counts[s]} ${s}`).join(" · ")}`}
@@ -197,6 +222,21 @@ export default async function AdminVendorsPage({ searchParams }: Props) {
                                     <button type="submit" className="ghost">{v.featured ? "Remove featured" : "Mark featured"}</button>
                                 </form>
                             </div>
+
+                            <details className="card" style={{ marginTop: 10 }}>
+                                <summary><strong>Edit profile</strong></summary>
+                                <VendorForm v={v} />
+                            </details>
+
+                            {admin.role === "super" && (
+                                <details className="del">
+                                    <summary>Delete</summary>
+                                    <form action={deleteVendor}>
+                                        <input type="hidden" name="id" value={v.id} />
+                                        <button type="submit" className="danger">Confirm delete (also removes this vendor&apos;s services)</button>
+                                    </form>
+                                </details>
+                            )}
                         </article>
                     );
                 })}

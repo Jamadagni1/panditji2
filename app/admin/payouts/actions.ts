@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { categoryKeyFor } from "@/app/api/vendors/_lib/vendor";
 import { COMMISSION_DEFAULTS } from "@/lib/marketplace-data";
-import { insertRow, selectRows, updateRow } from "@/lib/supabase";
+import { deleteRow, insertRow, insertRowReturning, selectRows, updateRow } from "@/lib/supabase";
 import { recordAudit } from "../audit";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,6 +22,7 @@ export async function createSettlements() {
     const admin = await requireAdmin("payments");
     const back = "/admin/payouts";
     let created = 0;
+    let conflicts = 0;
     let failure = "";
     try {
         const [bookings, services, rules, payouts, vendors] = await Promise.all([
@@ -35,7 +36,14 @@ export async function createSettlements() {
             selectRows<{ id: string; category: string }>("vendors", "select=id,category&limit=5000")
         ]);
 
-        const settled = new Set(payouts.flatMap((p) => p.booking_ids ?? []));
+        // payout_items has a unique booking_id, so it is the real guard; booking_ids is kept for older rows.
+        let claimed: { booking_id: string }[] = [];
+        try {
+            claimed = await selectRows<{ booking_id: string }>("payout_items", "select=booking_id&limit=50000");
+        } catch (error) {
+            console.error("payout_items read failed", error);
+        }
+        const settled = new Set([...payouts.flatMap((p) => p.booking_ids ?? []), ...claimed.map((c) => c.booking_id)]);
         const serviceById = new Map(services.map((s) => [s.id, s]));
         const rateMap = new Map<string, number>();
         for (const r of rules) {
@@ -62,25 +70,50 @@ export async function createSettlements() {
         }
 
         for (const [vendorId, entry] of byVendor) {
-            await insertRow("payouts", {
+            const payout = await insertRowReturning<{ id?: string }>("payouts", {
                 vendor_id: vendorId,
                 amount_paise: entry.gross - entry.commission,
                 commission_paise: entry.commission,
                 booking_ids: entry.bookingIds,
                 status: "pending"
             });
+            if (!payout?.id) throw new Error("payout was not created");
+            try {
+                // One insert for all bookings of this payout: if any booking is already claimed, the whole insert fails.
+                await insertRow("payout_items", entry.bookingIds.map((booking_id) => ({ payout_id: payout.id, booking_id })));
+            } catch (error) {
+                // payout_items not created yet (migration not applied): keep the payout as before.
+                if (/PGRST205|42P01|schema cache/.test(String(error))) {
+                    created += 1;
+                    continue;
+                }
+                await deleteRow("payouts", payout.id);
+                if (String(error).includes("23505")) {
+                    conflicts += 1;
+                    continue;
+                }
+                throw error;
+            }
             created += 1;
         }
     } catch (e) {
         failure = message(e);
     }
 
-    if (created) await recordAudit(admin.username, "settlements_created", "payout", "", { vendors: created });
+    if (created) await recordAudit(admin.username, "settlements_created", "payout", "", { vendors: created, conflicts });
     revalidatePath(back);
     redirect(
         failure
             ? withMsg(back, "err", failure)
-            : withMsg(back, "ok", created ? `Created ${created} pending settlement(s).` : "No new completed, paid bookings to settle.")
+            : withMsg(
+                  back,
+                  "ok",
+                  created
+                      ? `Created ${created} pending settlement(s).${conflicts ? ` ${conflicts} vendor(s) skipped: bookings were already settled by another request.` : ""}`
+                      : conflicts
+                        ? "Bookings were already settled by another request. Nothing new was created."
+                        : "No new completed, paid bookings to settle."
+              )
     );
 }
 

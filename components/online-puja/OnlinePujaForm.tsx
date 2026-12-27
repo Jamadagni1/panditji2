@@ -1,7 +1,9 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
+import { payFor, type PayResult } from "@/lib/pay-client";
 import { localeOf } from "@/lib/i18n/config";
 import { useSiteConfig } from "@/lib/site-config";
 import { authCopy } from "@/lib/auth-copy";
@@ -27,6 +29,8 @@ type User = { name: string; phone: string } | null | undefined;
 
 type Confirmation = {
     id: string | null;
+    reference: string | null;
+    paymentState: PayResult | null;
     templeName: string;
     templeCity: string;
     pujaName: string;
@@ -64,7 +68,7 @@ export default function OnlinePujaForm({
 }: Props) {
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
     const locale = localeOf(lang);
 
     const [user, setUser] = useState<User>(undefined);
@@ -80,6 +84,13 @@ export default function OnlinePujaForm({
     const [prasadNeeded, setPrasadNeeded] = useState(false);
     const [deliveryAddress, setDeliveryAddress] = useState("");
     const [specialInstructions, setSpecialInstructions] = useState("");
+
+    // Restores the date and slot chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["date", "slot"]);
+        if (saved.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) setPoojaDate(saved.date);
+        if (saved.slot && (ONLINE_PUJA_TIME_SLOTS as readonly string[]).includes(saved.slot)) setTimeSlot(saved.slot);
+    }, []);
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -229,7 +240,10 @@ export default function OnlinePujaForm({
             sankalpDetails: trimmedSankalp,
             prasadNeeded,
             ...(specialInstructions.trim() ? { specialInstructions: specialInstructions.trim() } : {}),
-            amountPaise: totalPaise
+            amountPaise: totalPaise,
+            website: String(new FormData(e.currentTarget).get("website") ?? ""),
+            // E-puja customers can be abroad: the server stores their zone, the time slot stays in India time.
+            customerTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone
         };
 
         setSubmitting(true);
@@ -250,8 +264,13 @@ export default function OnlinePujaForm({
                 return;
             }
 
+            const id = typeof data.id === "string" ? data.id : null;
+            // Online payment only when the server has a verified price and the gateway is configured; otherwise "unavailable".
+            const paymentState = id ? await payFor("booking", id) : null;
             setConfirmation({
-                id: typeof data.id === "string" ? data.id : null,
+                id,
+                reference: typeof data.reference === "string" ? data.reference : null,
+                paymentState,
                 templeName: selectedTemple.name,
                 templeCity: selectedTemple.city,
                 pujaName: effectivePujaName,
@@ -301,10 +320,10 @@ export default function OnlinePujaForm({
                         <div className="booking-gate">
                             <p>{copy.loginToBook}</p>
                             <div className="booking-gate-actions">
-                                <Link className="book-btn" href="/login?next=%2Fonline-puja">
+                                <Link className="book-btn" href={loginHref("/online-puja", { temple: selectedTempleSlug, package: selectedPackageId, date: poojaDate, slot: timeSlot })}>
                                     {copy.login}
                                 </Link>
-                                <Link className="book-btn" href="/login?tab=signup&next=%2Fonline-puja">
+                                <Link className="book-btn" href={loginHref("/online-puja", { temple: selectedTempleSlug, package: selectedPackageId, date: poojaDate, slot: timeSlot }, true)}>
                                     {copy.signup}
                                 </Link>
                             </div>
@@ -322,10 +341,15 @@ export default function OnlinePujaForm({
                                 <span>{tr("Booking Requested")}</span>
                             </div>
 
+                            {confirmation.paymentState === "paid" && <p>{tr("Payment received. Thank you.")}</p>}
+                            {confirmation.paymentState === "failed" && (
+                                <p>{tr("Payment was not completed. You can pay now or confirm on WhatsApp.")}</p>
+                            )}
+
                             <div className="op-confirm-grid">
                                 <div className="op-confirm-row">
                                     <span>{tr("Booking Reference")}</span>
-                                    <strong>{confirmation.id ?? tr("Pending confirmation")}</strong>
+                                    <strong>{confirmation.reference ?? confirmation.id ?? tr("Pending confirmation")}</strong>
                                 </div>
                                 <div className="op-confirm-row">
                                     <span>{tr("Temple")}</span>
@@ -398,6 +422,14 @@ export default function OnlinePujaForm({
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} noValidate>
+                            {/* Hidden honeypot: people never fill it, bots do. Kept off-screen and out of the tab order. */}
+            <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
+                <label>
+                    Website
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </label>
+            </div>
+            
                             {selectedListing && (
                                 <div className="op-listing-banner">
                                     <div>

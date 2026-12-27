@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import Reveal from "@/components/Reveal";
 import SubNavbar from "@/components/SubNavbar";
@@ -156,6 +157,13 @@ export default function OnlinePujaPage() {
             return hay.includes(q);
         });
     }, [packages, searchQuery, templeBySlug]);
+
+    // Restores the temple and package chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["temple", "package"]);
+        if (saved.temple) setFormTempleSlug(saved.temple);
+        if (saved.package) setFormPackageId(saved.package);
+    }, []);
 
     const handleSelectTempleCard = (slug: string) => {
         const nextSlug = activeTempleFilter === slug ? "" : slug;

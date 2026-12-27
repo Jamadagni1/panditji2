@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import { deleteBooking, updateBooking } from "../actions";
+import { approveReschedule, rejectReschedule, setVideoLink } from "./actions";
 import Shell from "../Shell";
 import { STATUSES } from "../statuses";
 
@@ -66,6 +67,17 @@ type Booking = {
     listing_id?: string | null;
     tracking_stage?: string | null;
     price_verified?: boolean | null;
+    customer_timezone?: string | null;
+    video_link?: string | null;
+    reference?: string | null;
+};
+
+type ChangeRequest = {
+    id: string;
+    requested_date: string;
+    requested_time_slot: string | null;
+    note: string | null;
+    booking: { full_name: string; phone: string; pooja_type: string; pooja_date: string | null; time_slot: string | null } | null;
 };
 
 type Props = { searchParams: Promise<{ status?: string; kind?: string; q?: string; ok?: string; err?: string }> };
@@ -103,6 +115,18 @@ export default async function AdminPage({ searchParams }: Props) {
     } catch {
         vendors = [];
     }
+    // The table is created by a migration; if it is missing, the list is hidden instead of breaking the page.
+    let changeRequests: ChangeRequest[] = [];
+    let changeUnavailable = false;
+    try {
+        changeRequests = await selectRows<ChangeRequest>(
+            "booking_change_requests",
+            "select=id,requested_date,requested_time_slot,note,booking:bookings(full_name,phone,pooja_type,pooja_date,time_slot)&status=eq.pending&order=created_at.asc&limit=200"
+        );
+    } catch (e) {
+        changeUnavailable = true;
+        console.error("booking_change_requests unavailable", e);
+    }
     const panditNames = new Map(pandits.map((p) => [p.id, p.city ? `${p.name} (${p.city})` : p.name]));
 
     const counts = Object.fromEntries(STATUSES.map((s) => [s, bookings.filter((b) => b.status === s).length]));
@@ -124,12 +148,49 @@ export default async function AdminPage({ searchParams }: Props) {
                     ))}
                 </select>
                 <button type="submit">Filter</button>
+                <a href={`/api/admin/bookings-csv?${new URLSearchParams({ ...(kind ? { kind } : {}), ...(status ? { status } : {}) }).toString()}`}>Export CSV</a>
             </form>
 
             <p className="muted">
                 {bookings.length} shown{!status && ` · ${STATUSES.map((s) => `${counts[s]} ${s}`).join(" · ")}`}
             </p>
             {failure && <p className="err">{failure}</p>}
+
+            {!changeUnavailable && (
+                <section className="card" aria-labelledby="reschedule-heading">
+                    <h3 id="reschedule-heading">Pending reschedule requests ({changeRequests.length})</h3>
+                    {changeRequests.map((r) => (
+                        <article className="card" key={r.id}>
+                            <div className="top">
+                                <strong>{r.booking?.full_name ?? "Booking"}</strong>
+                                <span className="tag">{r.booking?.pooja_type ?? ""}</span>
+                            </div>
+                            <p>
+                                Current: {r.booking?.pooja_date ?? "not set"}
+                                {r.booking?.time_slot ? ` · ${r.booking.time_slot}` : ""} → Requested: {r.requested_date}
+                                {r.requested_time_slot ? ` · ${r.requested_time_slot}` : ""}
+                            </p>
+                            {r.booking && (
+                                <p>
+                                    <a href={`tel:${r.booking.phone}`}>{r.booking.phone}</a>
+                                </p>
+                            )}
+                            {r.note && <p className="muted">Note: {r.note}</p>}
+                            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                                <form action={approveReschedule}>
+                                    <input type="hidden" name="id" value={r.id} />
+                                    <button type="submit">Approve</button>
+                                </form>
+                                <form action={rejectReschedule}>
+                                    <input type="hidden" name="id" value={r.id} />
+                                    <button type="submit" className="danger">Reject</button>
+                                </form>
+                            </div>
+                        </article>
+                    ))}
+                    {!changeRequests.length && <p className="muted">No pending requests.</p>}
+                </section>
+            )}
 
             <div className="list">
                 {bookings.map((b) => {
@@ -146,7 +207,9 @@ export default async function AdminPage({ searchParams }: Props) {
                         b.payment_status && `Payment: ${b.payment_status}`,
                         b.pandit_id && `Pandit: ${panditNames.get(b.pandit_id) ?? b.pandit_id.slice(0, 8)}`,
                         b.listing_id && `Listing: ${b.listing_id.slice(0, 8)}`,
-                        b.tracking_stage && `Stage: ${b.tracking_stage}`
+                        b.tracking_stage && `Stage: ${b.tracking_stage}`,
+                        b.reference && `Ref: ${b.reference}`,
+                        b.customer_timezone && `Customer timezone: ${b.customer_timezone}`
                     ].filter(Boolean) as string[];
 
                     return (
@@ -206,10 +269,20 @@ export default async function AdminPage({ searchParams }: Props) {
                                 <input name="notes" defaultValue={b.notes ?? ""} placeholder="Internal notes" maxLength={2000} />
                                 <button type="submit">Save</button>
                             </form>
-                            <form action={deleteBooking}>
+                            <form action={setVideoLink} className="edit">
                                 <input type="hidden" name="id" value={b.id} />
-                                <button type="submit" className="danger">Delete</button>
+                                <input name="video_link" type="url" defaultValue={b.video_link ?? ""} placeholder="Video call link (https://)" maxLength={500} />
+                                <button type="submit">Save video link</button>
                             </form>
+                            {admin.role === "super" && (
+                                <details className="del">
+                                    <summary>Delete</summary>
+                                    <form action={deleteBooking}>
+                                        <input type="hidden" name="id" value={b.id} />
+                                        <button type="submit" className="danger">Confirm delete</button>
+                                    </form>
+                                </details>
+                            )}
                         </article>
                     );
                 })}

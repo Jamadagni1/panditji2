@@ -10,8 +10,8 @@ const RESEND_SECONDS = 30;
 
 /** Step 1: mobile number (and, for sign-up, name, city, pincode and consent). Stays mounted so typed values survive "change number". */
 function PhoneStep({ mode, next, onSent }: { mode: "login" | "signup"; next: string; onSent: (sent: AuthState) => void }) {
-    const { lang } = useLang();
-    const c = authCopy(lang);
+    const { lang, tr } = useLang();
+    const c = authCopy(lang, tr);
     const [state, action, pending] = useActionState(requestOtp, EMPTY);
     const [name, setName] = useState("");
     const [city, setCity] = useState("");
@@ -73,8 +73,8 @@ function PhoneStep({ mode, next, onSent }: { mode: "login" | "signup"; next: str
 
 /** Step 2: the 6-digit code. The server checks it again and re-validates the sign-up fields echoed from step 1. */
 function CodeStep({ sent, mode, next, onBack }: { sent: AuthState; mode: "login" | "signup"; next: string; onBack: () => void }) {
-    const { lang } = useLang();
-    const c = authCopy(lang);
+    const { lang, tr } = useLang();
+    const c = authCopy(lang, tr);
     const [state, action, pending] = useActionState(verifyOtp, EMPTY);
     const [cooldown, setCooldown] = useState(RESEND_SECONDS);
     const error = pending ? undefined : state.error;

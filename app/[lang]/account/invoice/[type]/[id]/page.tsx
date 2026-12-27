@@ -6,6 +6,9 @@ import { isLang, withLang, type Lang } from "@/lib/i18n/config";
 import { selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import "../../invoice.css";
+import { storedTranslator } from "@/lib/i18n/stored";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 export const metadata: Metadata = { title: "Invoice | Panditji Seva", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -47,7 +50,6 @@ type PaymentRow = { gateway_payment_id: string | null; amount_paise: number; sta
 type Line = { label: string; detail?: string; qty: number; amount: number };
 type Total = { label: string; amount: number; grand?: boolean };
 
-const pick = (lang: Lang, hi: string, en: string) => (lang === "hi" ? hi : en);
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -65,7 +67,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ lang: 
     const user = await currentUser();
     if (!user) redirect(`${withLang(lang, "/login")}?next=${encodeURIComponent(`/account/invoice/${type}/${id}`)}`);
 
-    const t = (hi: string, en: string) => pick(lang, hi, en);
+    const t = biOf(lang, await loadDictionary(lang));
+    const stored = await storedTranslator(lang);
     const paymentLabel: Record<string, string> = lang === "hi"
         ? { unpaid: "भुगतान बाकी", paid: "भुगतान हो गया", refunded: "रिफंड हुआ" }
         : { unpaid: "Unpaid", paid: "Paid", refunded: "Refunded" };
@@ -87,7 +90,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ lang: 
         const order = rows[0];
         if (!order) notFound();
         const items = Array.isArray(order.items) ? order.items : [];
-        lines = items.map((i) => ({ label: i.name, detail: i.subtitle, qty: i.qty, amount: i.pricePaise * i.qty }));
+        lines = items.map((i) => ({ label: stored(i.name), detail: i.subtitle && stored(i.subtitle), qty: i.qty, amount: i.pricePaise * i.qty }));
         totals = [
             { label: t("उप-योग", "Subtotal"), amount: order.subtotal_paise },
             { label: t("सर्विस चार्ज", "Service charge"), amount: order.service_charge_paise },
@@ -108,7 +111,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ lang: 
         const booking = rows[0];
         if (!booking) notFound();
         const amount = booking.amount_paise ?? 0;
-        lines = [{ label: booking.pooja_type, detail: booking.pooja_date ?? undefined, qty: 1, amount }];
+        lines = [{ label: stored(booking.pooja_type), detail: booking.pooja_date ?? undefined, qty: 1, amount }];
         totals = [{ label: t("कुल राशि", "Total"), amount, grand: true }];
         heading = `${t("बुकिंग", "Booking")} #${booking.id.slice(0, 8).toUpperCase()}`;
         billedTo = [booking.devotee_name || user.name, user.phone, [booking.address, booking.city].filter(Boolean).join(", ")];

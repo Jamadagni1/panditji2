@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
 import SubNavbar from "@/components/SubNavbar";
@@ -9,8 +8,7 @@ import MythPanel from "@/components/anubhav/MythPanel";
 import SanskritPanel from "@/components/anubhav/SanskritPanel";
 import FamilyPanel from "@/components/anubhav/FamilyPanel";
 import PostPujaPanel from "@/components/anubhav/PostPujaPanel";
-
-type ExpTab = "timeline" | "myth" | "sanskrit" | "family" | "postpuja";
+import { ExpTab } from "@/components/anubhav/tabs";
 
 const EXP_PILLS: { key: ExpTab; icon: string; label: string }[] = [
     { key: "timeline", icon: "fa-route", label: "1. संकल्प से पूर्णाहुति तक" },
@@ -20,9 +18,9 @@ const EXP_PILLS: { key: ExpTab; icon: string; label: string }[] = [
     { key: "postpuja", icon: "fa-leaf", label: "5. अनुष्ठान के बाद की दिनचर्या" }
 ];
 
-export default function AnubhavPage() {
+/** Each tab is its own URL (/anubhav/[tab]); the route passes the active tab in. */
+export default function AnubhavPage({ tab }: { tab: ExpTab }) {
     const { tr } = useLang();
-    const [tab, setTab] = useState<ExpTab>("timeline");
 
     return (
         <div className="anubhav-page">
@@ -46,27 +44,19 @@ export default function AnubhavPage() {
 
                         <div className="exp-nav-pills" role="tablist">
                             {EXP_PILLS.map((p) => (
-                                <button
+                                <Link
                                     key={p.key}
-                                    id={`anubhav-tab-${p.key}`}
-                                    type="button"
-                                    role="tab"
+                                    href={p.key === "timeline" ? "/anubhav" : `/anubhav/${p.key}`}
                                     className={`exp-pill-btn${tab === p.key ? " active" : ""}`}
-                                    aria-selected={tab === p.key}
-                                    aria-controls={`anubhav-panel-${p.key}`}
-                                    onClick={() => setTab(p.key)}
+                                    aria-current={tab === p.key ? "page" : undefined}
                                 >
                                     <i className={`fas ${p.icon}`}></i> {tr(p.label)}
-                                </button>
+                                </Link>
                             ))}
                         </div>
                     </div>
 
-                    <div
-                        role="tabpanel"
-                        id={`anubhav-panel-${tab}`}
-                        aria-labelledby={`anubhav-tab-${tab}`}
-                    >
+                    <div>
                         <TimelinePanel active={tab === "timeline"} />
                         <MythPanel active={tab === "myth"} />
                         <SanskritPanel active={tab === "sanskrit"} />

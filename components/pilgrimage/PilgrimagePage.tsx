@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { useLang } from "@/lib/lang";
@@ -47,7 +48,7 @@ export default function PilgrimagePage() {
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
     const { addItem, itemCount } = useCart();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
 
     const [stateFilter, setStateFilter] = useState("");
     const [selectedPkg, setSelectedPkg] = useState<PilgrimagePackage | null>(FALLBACK_PILGRIMAGE[0] ?? null);
@@ -60,6 +61,16 @@ export default function PilgrimagePage() {
     const [travelers, setTravelers] = useState(2);
     const [poojaDate, setPoojaDate] = useState("");
     const [notes, setNotes] = useState("");
+
+    // Restores the package, travelers and date chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["pkg", "travelers", "date"]);
+        const match = FALLBACK_PILGRIMAGE.find((x) => x.id === saved.pkg);
+        if (match) setSelectedPkg(match);
+        const count = Number(saved.travelers);
+        if (Number.isInteger(count) && count >= 1 && count <= 50) setTravelers(count);
+        if (saved.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) setPoojaDate(saved.date);
+    }, []);
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -529,12 +540,12 @@ export default function PilgrimagePage() {
                                                 {tr("Please login or sign up to submit your pilgrimage booking request.")}
                                             </p>
                                             <div className="mp-inline-actions">
-                                                <Link className="mp-btn" href="/login?next=%2Fpilgrimage">
+                                                <Link className="mp-btn" href={loginHref("/pilgrimage", { pkg: selectedPkg?.id, travelers, date: poojaDate })}>
                                                     {copy.login}
                                                 </Link>
                                                 <Link
                                                     className="mp-btn-ghost"
-                                                    href="/login?tab=signup&next=%2Fpilgrimage"
+                                                    href={loginHref("/pilgrimage", { pkg: selectedPkg?.id, travelers, date: poojaDate }, true)}
                                                 >
                                                     {copy.signup}
                                                 </Link>

@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { selectRows } from "@/lib/supabase";
 import Shell from "../Shell";
-import { reviewVendorService, setVendorServiceActive } from "./actions";
+import { deleteVendorService, reviewVendorService, setVendorServiceActive, updateVendorService } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,22 @@ const dateIN = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone
 
 /** Only http(s) and site-relative photo links are shown as links. */
 const safePhoto = (url: string | null) => (url && /^(https?:\/\/|\/)/i.test(url.trim()) ? url.trim() : null);
+
+function ServiceForm({ s }: { s: VendorService }) {
+    return (
+        <form action={updateVendorService} className="rform">
+            <input type="hidden" name="id" value={s.id} />
+            <label className="field text"><span>Service name *</span><input name="name" required maxLength={200} defaultValue={s.name} /></label>
+            <label className="field text"><span>Category *</span><input name="category" required maxLength={60} defaultValue={s.category} /></label>
+            <label className="field number"><span>Price (₹) *</span><input name="price_rupees" type="number" min={0} step="any" required defaultValue={(s.price_paise / 100).toString()} /></label>
+            <label className="field text"><span>Photo URL</span><input name="photo_url" maxLength={500} defaultValue={s.photo_url ?? ""} /></label>
+            <label className="field text"><span>Cities</span><input name="cities" defaultValue={s.cities.join(", ")} /><small className="muted">Comma separated</small></label>
+            <label className="field text"><span>Time slots</span><input name="time_slots" defaultValue={s.time_slots.join(", ")} /><small className="muted">Comma separated</small></label>
+            <label className="field textarea"><span>Description</span><textarea name="descr" rows={3} maxLength={3000} defaultValue={s.descr} /></label>
+            <button type="submit">Save service</button>
+        </form>
+    );
+}
 
 const SERVICE_COLUMNS = "select=id,vendor_id,name,category,price_paise,descr,photo_url,time_slots,cities,approval_status,active,created_at";
 
@@ -115,6 +131,19 @@ export default async function VendorServicesPage({ searchParams }: Props) {
                             <input type="hidden" name="active" value={s.active ? "false" : "true"} />
                             <button type="submit" className={s.active ? "ghost" : undefined}>{s.active ? "Hide service" : "Show service"}</button>
                         </form>
+                        <details className="card" style={{ marginTop: 10 }}>
+                            <summary><strong>Edit service</strong></summary>
+                            <ServiceForm s={s} />
+                        </details>
+                        {admin.role === "super" && (
+                            <details className="del">
+                                <summary>Delete</summary>
+                                <form action={deleteVendorService}>
+                                    <input type="hidden" name="id" value={s.id} />
+                                    <button type="submit" className="danger">Confirm delete</button>
+                                </form>
+                            </details>
+                        )}
                     </article>
                 ))}
                 {!approved.length && <p className="muted">No approved vendor services yet.</p>}

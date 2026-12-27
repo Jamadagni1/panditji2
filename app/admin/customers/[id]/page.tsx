@@ -98,7 +98,7 @@ export default async function CustomerPage({ params, searchParams }: Props) {
                 {deletions.map((d) => (
                     <article className="card" key={d.id}>
                         <p>
-                            <span className={`tag ${d.status === "pending" ? "new" : d.status === "completed" ? "done" : "cancelled"}`}>{d.status}</span>{" "}
+                            <span className={`tag ${d.status === "pending" ? "new" : d.status === "rejected" ? "cancelled" : "confirmed"}`}>{d.status}</span>{" "}
                             requested {dateIN(d.created_at)}
                         </p>
                         {d.reason && <p className="muted">Reason: {d.reason}</p>}
@@ -106,8 +106,8 @@ export default async function CustomerPage({ params, searchParams }: Props) {
                             <div className="actions" style={{ flexWrap: "wrap", gap: 8 }}>
                                 <form action={resolveDeletionRequest}>
                                     <input type="hidden" name="id" value={d.id} />
-                                    <input type="hidden" name="outcome" value="completed" />
-                                    <button type="submit" className="danger">Erase personal details</button>
+                                    <input type="hidden" name="outcome" value="approved" />
+                                    <button type="submit" className="danger">Approve (erased after 30 days)</button>
                                 </form>
                                 <form action={resolveDeletionRequest}>
                                     <input type="hidden" name="id" value={d.id} />

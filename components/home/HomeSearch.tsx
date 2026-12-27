@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/lang";
 import { withLang } from "@/lib/i18n/config";
+import SearchSelect from "@/components/SearchSelect";
 import type { HomeCategory } from "./live-data";
 
 /** Search and location selector. Submits to /services with the query params that page reads: q, city, category. */
@@ -38,24 +39,26 @@ export default function HomeSearch({ categories, cities }: { categories: HomeCat
                             maxLength={100}
                         />
                     </label>
-                    <label className="home-search-field">
+                    <div className="home-search-field">
                         <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
-                        <select value={city} onChange={(e) => setCity(e.target.value)} aria-label={tr("शहर चुनें")}>
-                            <option value="">{tr("सभी शहर")}</option>
-                            {cities.map((name) => (
-                                <option key={name} value={name}>{name}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="home-search-field">
+                        <SearchSelect
+                            value={city}
+                            onChange={setCity}
+                            options={cities.map((name) => ({ value: name, label: tr(name) }))}
+                            allLabel={tr("सभी शहर")}
+                            ariaLabel={tr("शहर चुनें")}
+                        />
+                    </div>
+                    <div className="home-search-field">
                         <i className="fas fa-th-large" aria-hidden="true"></i>
-                        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={tr("श्रेणी चुनें")}>
-                            <option value="">{tr("सभी श्रेणियाँ")}</option>
-                            {categories.map((c) => (
-                                <option key={c.slug} value={c.slug}>{c.name}</option>
-                            ))}
-                        </select>
-                    </label>
+                        <SearchSelect
+                            value={category}
+                            onChange={setCategory}
+                            options={categories.map((c) => ({ value: c.slug, label: tr(c.name) }))}
+                            allLabel={tr("सभी श्रेणियाँ")}
+                            ariaLabel={tr("श्रेणी चुनें")}
+                        />
+                    </div>
                     <button type="submit" className="puja-book-btn">
                         <i className="fas fa-search" aria-hidden="true"></i> {tr("खोजें")}
                     </button>

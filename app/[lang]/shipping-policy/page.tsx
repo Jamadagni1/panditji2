@@ -5,6 +5,8 @@ import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
 import "../content-pages.css";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function ShippingPolicyPage({ params }: { params: Promise<{ lang: string }> }) {
     const rawLang = (await params).lang;
     const lang = isLang(rawLang) ? rawLang : DEFAULT_LANG;
-    const isHi = lang === "hi";
+    const bi = biOf(lang, await loadDictionary(lang));
 
     return (
         <>
@@ -28,13 +30,11 @@ export default async function ShippingPolicyPage({ params }: { params: Promise<{
                 <section className="mp-hero">
                     <span className="mp-eyebrow">
                         <i className="fas fa-truck" aria-hidden="true"></i>{" "}
-                        {isHi ? "शिपिंग एवं डिलीवरी" : "Shipping Policy"}
+                        {bi("शिपिंग एवं डिलीवरी", "Shipping Policy")}
                     </span>
-                    <h1 className="mp-title">{isHi ? "शिपिंग एवं डिलीवरी नीति" : "Shipping & Delivery Policy"}</h1>
+                    <h1 className="mp-title">{bi("शिपिंग एवं डिलीवरी नीति", "Shipping & Delivery Policy")}</h1>
                     <p className="mp-subtitle">
-                        {isHi
-                            ? "पूजा सामग्री एवं मंदिर प्रसाद की डिलीवरी के लिए — अंतिम अपडेट: दिसंबर 2026"
-                            : "For Puja Samagri, sacred products & Temple Prasad — Last updated: December 2026"}
+                        {bi("पूजा सामग्री एवं मंदिर प्रसाद की डिलीवरी के लिए — अंतिम अपडेट: दिसंबर 2026", "For Puja Samagri, sacred products & Temple Prasad — Last updated: December 2026")}
                     </p>
                 </section>
 

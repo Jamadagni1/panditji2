@@ -9,6 +9,7 @@ import {
     QUARTERS_2027_NOTES,
     ZODIAC_DATA,
     ZODIAC_ORDER,
+    DailyTexts,
     ZodiacKey,
     ZodiacPeriod,
     getZodiacKeyByDate,
@@ -27,7 +28,7 @@ const PILLARS: { icon: string; title: string; key: keyof ZodiacPeriod }[] = [
     { icon: "fas fa-heart-pulse", title: "स्वास्थ्य एवं ऊर्जा", key: "health" }
 ];
 
-export default function HoroscopeView() {
+export default function HoroscopeView({ dailyTexts = {} }: { dailyTexts?: DailyTexts }) {
     const { lang, tr } = useLang();
     const [mode, setMode] = useState<Mode>("today");
     const [selectedSign, setSelectedSign] = useState<ZodiacKey | null>(null);
@@ -42,6 +43,8 @@ export default function HoroscopeView() {
     const is2027 = mode === "2027";
     const z = selectedSign ? ZODIAC_DATA[selectedSign] : null;
     const period = z ? (is2027 ? z.y2027 : z.today) : null;
+    // Today's text comes only from a reviewed, dated entry; the undated static text is never shown as today.
+    const dailyText = !is2027 && selectedSign ? dailyTexts[selectedSign] : undefined;
     const periodLabel = is2027 ? "वर्ष 2027 वार्षिक राशिफल" : "आज का दैनिक राशिफल";
 
     const showHoroscope = (key: ZodiacKey) => {
@@ -182,26 +185,30 @@ export default function HoroscopeView() {
                     </div>
 
                     <p className="horoscope-summary">
-                        {tr(period.summary)}
+                        {is2027 ? tr(period.summary) : dailyText ? tr(dailyText) : tr("आज का राशिफल जल्द प्रकाशित होगा। कृपया बाद में देखें।")}
                     </p>
 
-                    <div className="horoscope-pillars-grid">
-                        {PILLARS.map((p) => (
-                            <div key={p.key} className="horoscope-pillar-box">
-                                <h4>
-                                    <i className={p.icon}></i> {tr(p.title)}
-                                </h4>
-                                <p>{tr(period[p.key])}</p>
+                    {is2027 && (
+                        <>
+                            <div className="horoscope-pillars-grid">
+                                {PILLARS.map((p) => (
+                                    <div key={p.key} className="horoscope-pillar-box">
+                                        <h4>
+                                            <i className={p.icon}></i> {tr(p.title)}
+                                        </h4>
+                                        <p>{tr(period[p.key])}</p>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
 
-                    <div className="horoscope-pillar-box horoscope-remedy-box">
-                        <h4>
-                            <i className="fas fa-om"></i> {tr("आध्यात्मिक व सात्विक सुझाव")}
-                        </h4>
-                        <p>{tr(period.remedy)}</p>
-                    </div>
+                            <div className="horoscope-pillar-box horoscope-remedy-box">
+                                <h4>
+                                    <i className="fas fa-om"></i> {tr("आध्यात्मिक व सात्विक सुझाव")}
+                                </h4>
+                                <p>{tr(period.remedy)}</p>
+                            </div>
+                        </>
+                    )}
 
                     <div className="horoscope-lucky-strip">
                         <div>

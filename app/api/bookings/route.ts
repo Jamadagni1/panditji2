@@ -1,7 +1,10 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { insertRowReturning, selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { DEFAULT_LANG, isLang } from "@/lib/i18n/config";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { notifyTeam } from "@/lib/notify";
 import { dbPrice, MAX_ITEM_PRICE_PAISE, resolveCatalogPrice, UUID_RE } from "@/app/api/orders/catalog-price";
 
 type BookingKind =
@@ -42,15 +45,54 @@ const isDate = (s: string) => {
 const asUuid = (value: unknown): string | undefined =>
     typeof value === "string" && UUID_RE.test(value.trim()) ? value.trim() : undefined;
 
+/** Today's date in India time (YYYY-MM-DD), so the date rule does not depend on the server's timezone. */
+const todayIst = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+const isTimeZone = (value: string) => {
+    try {
+        new Intl.DateTimeFormat("en", { timeZone: value });
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+// Unambiguous characters only (no 0/O, 1/I).
+const REFERENCE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const newReference = () => `PS-${Array.from(randomBytes(8), (b) => REFERENCE_CHARS[b % REFERENCE_CHARS.length]).join("")}`;
+
+/** Columns added by the booking migration. Without them the core booking is still saved. */
+const NEW_COLUMNS = ["reference", "package_id", "customer_timezone"] as const;
+
+async function saveBooking(payload: Record<string, unknown>): Promise<{ row: { id?: string } | undefined; extras: boolean }> {
+    try {
+        return { row: await insertRowReturning<{ id?: string }>("bookings", payload), extras: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/PGRST204|42703|schema cache/.test(message)) throw error;
+        const core = { ...payload };
+        for (const key of NEW_COLUMNS) delete core[key];
+        return { row: await insertRowReturning<{ id?: string }>("bookings", core), extras: false };
+    }
+}
+
 export async function POST(request: Request) {
     const user = await currentUser();
     if (!user) return NextResponse.json({ error: "login required" }, { status: 401 });
+    if (!rateLimit(`booking:${clientIp(request.headers)}`, 10, 10 * 60_000)) {
+        return NextResponse.json({ error: "too many booking requests, please try again later" }, { status: 429 });
+    }
 
     let body: Record<string, unknown>;
     try {
         body = Object(await request.json());
     } catch {
         return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+    }
+
+    // Honeypot: real users never fill this hidden field. Bots get a fake success and nothing is saved.
+    if (typeof body.website === "string" && body.website.trim()) {
+        return NextResponse.json({ ok: true, id: null, reference: null }, { status: 201 });
     }
 
     const rawKind = body.bookingKind;
@@ -72,6 +114,9 @@ export async function POST(request: Request) {
 
     if (!full_name || !/^\+?[0-9 ]{10,15}$/.test(phone) || !pooja_type || !address || (date && !isDate(date))) {
         return NextResponse.json({ error: "invalid booking" }, { status: 400 });
+    }
+    if (date && date < todayIst()) {
+        return NextResponse.json({ error: "pooja date cannot be in the past" }, { status: 400 });
     }
 
     // Client amount is an estimate only; it is stored but never marked verified or payable.
@@ -110,6 +155,9 @@ export async function POST(request: Request) {
     const gotra = text(body.gotra, 100);
     const sankalpDetails = text(body.sankalpDetails, 1000);
 
+    const customerTimezone = text(body.customerTimezone, 60);
+    if (customerTimezone && isTimeZone(customerTimezone)) payload.customer_timezone = customerTimezone;
+
     if (city) payload.city = city;
     if (timeSlot) payload.time_slot = timeSlot;
     if (preferredLanguage) payload.preferred_language = preferredLanguage;
@@ -129,6 +177,8 @@ export async function POST(request: Request) {
     if (templeId) payload.temple_id = templeId;
     if (onlinePujaId) payload.online_puja_id = onlinePujaId;
     if (listingId) payload.listing_id = listingId;
+    const packageRef = text(body.packageId, 60) || onlinePujaId || listingId || "";
+    if (packageRef) payload.package_id = packageRef;
 
     // Server-side price: the first catalogue item the client names that resolves wins.
     let verifiedPaise: number | undefined;
@@ -171,12 +221,42 @@ export async function POST(request: Request) {
     }
 
     // Never allow clients to mark a booking as paid; payment_status stays 'unpaid' until the payment flow confirms it.
-    let inserted: { id?: string } | undefined;
+    let saved: { row: { id?: string } | undefined; extras: boolean };
+    let reference = newReference();
+    payload.reference = reference;
     try {
-        inserted = await insertRowReturning<{ id?: string }>("bookings", payload);
+        try {
+            saved = await saveBooking(payload);
+        } catch (error) {
+            // Reference collision (unique index): draw a new one and try once more.
+            if (!String(error).includes("23505")) throw error;
+            reference = newReference();
+            payload.reference = reference;
+            saved = await saveBooking(payload);
+        }
     } catch (error) {
         console.error("booking save failed", error);
+        await notifyTeam(
+            "Booking save FAILED",
+            `A booking could not be saved. Call the customer: ${full_name}, ${phone}, ${pooja_type} (${bookingKind}).`
+        );
         return NextResponse.json({ error: "could not save booking" }, { status: 502 });
     }
-    return NextResponse.json({ ok: true, id: inserted?.id ?? null }, { status: 201 });
+
+    const id = saved.row?.id ?? null;
+    const storedReference = saved.extras ? reference : null;
+    // A failed team alert never fails a booking that was saved.
+    await notifyTeam(
+        "New booking request",
+        [
+            `Reference: ${storedReference ?? "not stored"}`,
+            `Name: ${full_name}`,
+            `Phone: ${phone}`,
+            `Pooja: ${pooja_type} (${bookingKind})`,
+            date ? `Date: ${date}` : "",
+            city ? `City: ${city}` : "",
+            `Price verified: ${verifiedPaise !== undefined ? "yes" : "no"}`
+        ].filter(Boolean).join("\n")
+    );
+    return NextResponse.json({ ok: true, id, reference: storedReference }, { status: 201 });
 }

@@ -3,6 +3,7 @@ import { FALLBACK_PANDITS, type PanditListItem } from "@/lib/pandit-booking-data
 import { FALLBACK_ONLINE_PUJAS, FALLBACK_TEMPLES, type OnlinePujaPackage, type TempleItem } from "@/lib/online-puja-data";
 
 const LIVE = "active=eq.true&order=sort_order.asc,created_at.asc&limit=500";
+const PANDIT_LIVE = "active=eq.true&approval_status=eq.approved&order=sort_order.asc,created_at.asc&limit=500";
 const TTL = 60;
 
 export type ContentSource = "supabase" | "fallback";
@@ -10,9 +11,9 @@ export type ContentSource = "supabase" | "fallback";
 type Loaded<T> = { items: T[]; source: ContentSource };
 
 /** Server-only helper matching lib/content.ts pattern: reads active rows or falls back cleanly. */
-async function liveWithSource<Row, Item>(table: string, map: (row: Row) => Item, fallback: Item[]): Promise<Loaded<Item>> {
+async function liveWithSource<Row, Item>(table: string, map: (row: Row) => Item, fallback: Item[], query = LIVE): Promise<Loaded<Item>> {
     try {
-        const rows = await selectRows<Row>(table, LIVE, TTL);
+        const rows = await selectRows<Row>(table, query, TTL);
         return rows.length ? { items: rows.map(map), source: "supabase" } : { items: fallback, source: "fallback" };
     } catch (error) {
         console.error(`content ${table} fallback`, error);
@@ -119,7 +120,8 @@ export const getPanditListWithSource = () =>
             rating: r.rating ?? "",
             bio: r.bio ?? ""
         }),
-        FALLBACK_PANDITS
+        FALLBACK_PANDITS,
+        PANDIT_LIVE
     );
 
 export const getTemples = async (): Promise<TempleItem[]> => (await getTemplesWithSource()).items;

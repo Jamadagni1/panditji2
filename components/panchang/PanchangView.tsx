@@ -8,6 +8,7 @@ import {
     MUHURT_GUIDES,
     MuhurtActivityKey,
     computePanchangData,
+    type PanchangOverrides,
     formatISODate,
     formatLongDate,
     getChoghadiyaRows
@@ -72,7 +73,7 @@ function LiveClock() {
     ) : null;
 }
 
-export default function PanchangView() {
+export default function PanchangView({ overrides }: { overrides?: PanchangOverrides }) {
     const { lang, tr } = useLang();
     const [selected, setSelected] = useState<Date | null>(null);
     const [pickerValue, setPickerValue] = useState("");
@@ -85,7 +86,7 @@ export default function PanchangView() {
         setPickerValue(formatISODate(init));
     }, []);
 
-    const data = useMemo(() => (selected ? computePanchangData(selected) : null), [selected]);
+    const data = useMemo(() => (selected ? computePanchangData(selected, overrides) : null), [selected, overrides]);
     const isToday = selected !== null && formatISODate(selected) === formatISODate(new Date());
 
     const onDatePickerChange = (val: string) => {

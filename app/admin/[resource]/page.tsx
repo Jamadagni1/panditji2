@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
-import { resourceArea, resourceByKey, type Field, type Resource } from "@/lib/admin-resources";
+import { resourceArea, resourceByKey, resourceDeletable, type Field, type Resource } from "@/lib/admin-resources";
 import { selectRows } from "@/lib/supabase";
 import { moveRow, removeRow, saveRow, seedResource } from "../actions";
 import Shell from "../Shell";
@@ -62,7 +62,7 @@ export default async function ResourcePage({ params, searchParams }: Props) {
 
     const query = new URLSearchParams({ select: "*", order: r.order, limit: "500" });
     const term = (q ?? "").replace(/[^\p{L}\p{N} +@.-]/gu, "").slice(0, 50);
-    if (term) query.set("or", `(${r.search.map((c) => `${c}.ilike.*${term}*`).join(",")})`);
+    if (term && r.search.length) query.set("or", `(${r.search.map((c) => `${c}.ilike.*${term}*`).join(",")})`);
 
     let rows: Row[] = [];
     let failure = "";
@@ -125,14 +125,16 @@ export default async function ResourcePage({ params, searchParams }: Props) {
                                     </form>
                                 </>
                             )}
-                            <details className="del">
-                                <summary>Delete</summary>
-                                <form action={removeRow}>
-                                    <input type="hidden" name="resource" value={r.key} />
-                                    <input type="hidden" name="id" value={String(row[pk])} />
-                                    <button type="submit" className="danger">Confirm delete</button>
-                                </form>
-                            </details>
+                            {resourceDeletable(r) && (
+                                <details className="del">
+                                    <summary>Delete</summary>
+                                    <form action={removeRow}>
+                                        <input type="hidden" name="resource" value={r.key} />
+                                        <input type="hidden" name="id" value={String(row[pk])} />
+                                        <button type="submit" className="danger">Confirm delete</button>
+                                    </form>
+                                </details>
+                            )}
                         </div>
                     </article>
                 ))}

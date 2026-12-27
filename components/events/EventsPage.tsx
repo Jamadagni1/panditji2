@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { useLang } from "@/lib/lang";
@@ -67,7 +68,7 @@ export default function EventsPage() {
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
     const { addItem, itemCount } = useCart();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
 
     const [cityFilter, setCityFilter] = useState("");
     const [typeFilter, setTypeFilter] = useState("");
@@ -82,6 +83,18 @@ export default function EventsPage() {
     const [poojaDate, setPoojaDate] = useState("");
     const [address, setAddress] = useState("");
     const [specialInstructions, setSpecialInstructions] = useState("");
+
+    // Restores the event, city and date chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["event", "city", "date"]);
+        const match = FALLBACK_EVENTS.find((x) => x.id === saved.event);
+        if (match) {
+            setSelectedEvent(match);
+            setEventCity(match.city);
+        }
+        if (saved.city) setEventCity(saved.city);
+        if (saved.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) setPoojaDate(saved.date);
+    }, []);
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -593,10 +606,10 @@ export default function EventsPage() {
                                             {tr("Please login or sign up to submit an event booking request.")}
                                         </p>
                                         <div className="mp-inline-actions">
-                                            <Link className="mp-btn" href="/login?next=%2Fevents">
+                                            <Link className="mp-btn" href={loginHref("/events", { event: selectedEvent?.id, city: eventCity, date: poojaDate })}>
                                                 {copy.login}
                                             </Link>
-                                            <Link className="mp-btn-ghost" href="/login?tab=signup&next=%2Fevents">
+                                            <Link className="mp-btn-ghost" href={loginHref("/events", { event: selectedEvent?.id, city: eventCity, date: poojaDate }, true)}>
                                                 {copy.signup}
                                             </Link>
                                         </div>

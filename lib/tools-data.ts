@@ -89,8 +89,13 @@ const CALC_PUJA_EN: Record<string, string> = {
     "5100": "Navagraha Shanti and Havan"
 };
 
-export function buildBudgetBookingMessage(values: BudgetValues, tr: Tr, lang: Lang): string {
-    const pujaText = CALC_PUJA_OPTIONS.find((o) => o.value === values.puja)?.label ?? "";
+export function buildBudgetBookingMessage(
+    values: BudgetValues,
+    tr: Tr,
+    lang: Lang,
+    pujaOptions: { value: string; label: string }[] = CALC_PUJA_OPTIONS
+): string {
+    const pujaText = pujaOptions.find((o) => o.value === values.puja)?.label ?? "";
     const withKit = values.samagri !== "0";
     const total = calculateBudgetTotal(values);
     let msg = [
@@ -101,7 +106,7 @@ export function buildBudgetBookingMessage(values: BudgetValues, tr: Tr, lang: La
         `• ${tr("कुल बजट")}: ${formatRupees(total, localeOf(lang))}`
     ].join("\n");
     if (lang !== "en") {
-        msg += `\n\n[English] Puja booking\nPuja: ${CALC_PUJA_EN[values.puja] ?? values.puja}\nPandits: ${values.pandits}\nSamagri kit: ${withKit ? "yes" : "no"}\nTotal: ${formatRupees(total)}`;
+        msg += `\n\n[English] Puja booking\nPuja: ${CALC_PUJA_EN[values.puja] ?? pujaText}\nPandits: ${values.pandits}\nSamagri kit: ${withKit ? "yes" : "no"}\nTotal: ${formatRupees(total)}`;
     }
     return msg;
 }

@@ -331,6 +331,10 @@
     margin-bottom: 14px;
 }
 
+.account-bookings {
+    margin-top: 28px;
+}
+
 .account-empty {
     color: var(--muted);
     padding: 24px;

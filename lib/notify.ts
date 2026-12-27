@@ -21,3 +21,14 @@ export async function notify({ email, phone, subject, message }: { email?: strin
         else if (!result.value.ok) console.error("notify failed", result.value.status);
     }
 }
+
+/** Team alert to TEAM_NOTIFY_EMAIL and TEAM_NOTIFY_PHONE. No-op when neither is set; never throws. */
+export async function notifyTeam(subject: string, message: string): Promise<void> {
+    const { TEAM_NOTIFY_EMAIL, TEAM_NOTIFY_PHONE } = process.env;
+    if (!TEAM_NOTIFY_EMAIL && !TEAM_NOTIFY_PHONE) return;
+    try {
+        await notify({ email: TEAM_NOTIFY_EMAIL || null, phone: TEAM_NOTIFY_PHONE || null, subject, message });
+    } catch (error) {
+        console.error("team notify failed", error);
+    }
+}

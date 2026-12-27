@@ -320,6 +320,17 @@ img {
     .lang-selector:hover .lang-dropdown {
         display: block;
     }
+
+    /* Covers the gap below the trigger. The menu's own ::before is clipped where the menu scrolls. */
+    .dropdown:hover::after,
+    .lang-selector:hover::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: -48px;
+        right: -48px;
+        height: 14px;
+    }
 }
 
 /* Grouped 3-column desktop mega dropdown */
@@ -2106,6 +2117,56 @@ select.demo-input option {
 }
 
 /* ============================================================================
+   15a. Desktop Floating Call and WhatsApp (hidden on mobile, the bar takes over)
+   ============================================================================ */
+.float-contact {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    .float-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 940;
+    }
+
+    .float-contact-btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: #FFFFFF;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(42, 26, 18, 0.22);
+        transition: transform 0.15s ease;
+    }
+
+    .float-contact-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .float-contact-btn:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    .float-contact-call {
+        background: var(--primary);
+    }
+
+    .float-contact-wa {
+        background: #25D366;
+    }
+}
+
+/* ============================================================================
    15. Sticky Mobile Quick-Action Bar
    ============================================================================ */
 .mobile-bar {
@@ -2227,14 +2288,14 @@ select.demo-input option {
 }
 
 .home-search-field > i {
+    z-index: 1;
     position: absolute;
     left: 14px;
     color: var(--muted);
     pointer-events: none;
 }
 
-.home-search-field input,
-.home-search-field select {
+.home-search-field input {
     width: 100%;
     min-width: 0;
     min-height: 48px;
@@ -2247,13 +2308,7 @@ select.demo-input option {
     font-size: 1rem;
 }
 
-.home-search-field select {
-    padding-right: 36px;
-    text-overflow: ellipsis;
-}
-
-.home-search-field input:focus-visible,
-.home-search-field select:focus-visible {
+.home-search-field input:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
     border-color: var(--primary);
@@ -2334,4 +2389,60 @@ select.demo-input option {
     .home-search .puja-book-btn {
         transition: none;
     }
+}
+
+/* Searchable dropdown (components/SearchSelect.tsx) */
+.search-select {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.search-select input {
+    padding-right: 36px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+.search-select-arrow {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.72rem;
+    color: var(--muted);
+    pointer-events: none;
+}
+.search-select-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 1100;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    text-align: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+}
+.search-select-list li {
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    cursor: pointer;
+}
+.search-select-list li.active {
+    background: var(--surface-2);
+    color: var(--primary);
+}
+.search-select-list li[aria-selected="true"] {
+    font-weight: 700;
+    color: var(--primary);
+}
+.search-select-list .search-select-none {
+    color: var(--muted);
+    cursor: default;
 }

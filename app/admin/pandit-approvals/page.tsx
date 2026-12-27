@@ -5,11 +5,14 @@ import Shell from "../Shell";
 import {
     approveListing,
     approvePandit,
+    deleteListingAdmin,
     rejectListing,
     rejectPandit,
+    saveListingAdmin,
     suspendPandit,
     toggleListingActive
 } from "../pandit-approval-actions";
+import ListingFormFields from "./listing-form";
 
 const PANDIT_STATUSES = ["pending", "approved", "rejected", "suspended"] as const;
 const LISTING_STATUSES = ["pending", "approved", "rejected"] as const;
@@ -57,6 +60,8 @@ type ListingRow = {
     approval_status: ListingStatus;
     rejection_reason: string | null;
     active: boolean;
+    category?: string | null;
+    sort_order?: number;
 };
 
 type Props = {
@@ -124,6 +129,7 @@ export default async function PanditApprovalsPage({ searchParams }: Props) {
     }
 
     const panditById = new Map(allPandits.map((p) => [p.id, p]));
+    const panditOptions = allPandits.map((p) => ({ id: p.id, name: p.name }));
 
     const panditCounts = Object.fromEntries(
         PANDIT_STATUSES.map((s) => [s, allPandits.filter((p) => (p.approval_status ?? "approved") === s).length])
@@ -299,6 +305,11 @@ export default async function PanditApprovalsPage({ searchParams }: Props) {
                     </p>
                 )}
 
+                <details className="card" style={{ marginBottom: 16 }}>
+                    <summary>Add a puja listing directly (live only if Publish is ticked)</summary>
+                    <ListingFormFields action={saveListingAdmin} pandits={panditOptions} submitLabel="Create listing" />
+                </details>
+
                 <div className="list">
                     {visibleListings.map((l) => {
                         const pandit = panditById.get(l.pandit_id);
@@ -375,6 +386,14 @@ export default async function PanditApprovalsPage({ searchParams }: Props) {
                                         </form>
                                     )}
                                 </div>
+                                <details style={{ marginTop: 12 }}>
+                                    <summary>Edit or delete listing</summary>
+                                    <ListingFormFields action={saveListingAdmin} pandits={panditOptions} listing={l} submitLabel="Save listing" />
+                                    <form action={deleteListingAdmin} style={{ marginTop: 10 }}>
+                                        <input type="hidden" name="id" value={l.id} />
+                                        <button type="submit" className="danger" style={{ marginTop: 0 }}>Delete listing</button>
+                                    </form>
+                                </details>
                             </article>
                         );
                     })}

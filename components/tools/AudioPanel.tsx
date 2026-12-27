@@ -32,13 +32,13 @@ export default function AudioPanel({ active }: { active: boolean }) {
             <div className="audio-grid">
                 <div className="audio-card">
                     <span className="puja-tag">{tr("यजुर्वेद आचार्य • काशी")}</span>
-                    <h3>पं. राघवेन्द्र शास्त्री</h3>
+                    <h3>{tr("पं. राघवेन्द्र शास्त्री")}</h3>
                     <p>{tr("12+ वर्ष अनुभव | गृह प्रवेश, रुद्राभिषेक")}</p>
                     <AudioClip src="/audio/mantra1.mp3" />
                 </div>
                 <div className="audio-card">
                     <span className="puja-tag">{tr("ज्योतिष एवं कर्मकांड • हरिद्वार")}</span>
-                    <h3>पं. विवेकानन्द मिश्रा</h3>
+                    <h3>{tr("पं. विवेकानन्द मिश्रा")}</h3>
                     <p>{tr("9+ वर्ष अनुभव | हवन, नवग्रह शांति, विवाह")}</p>
                     <AudioClip src="/audio/mantra2.mp3" />
                 </div>

@@ -25,6 +25,7 @@ const MORE_GROUPS = [
         title: "उपकरण व ज्ञान",
         items: [
             { href: "/panchang", icon: "fas fa-calendar-alt", id: "more_panchang", fallback: "पंचांग 2026" },
+            { href: "/festivals", icon: "fas fa-om", id: "more_festivals", fallback: "त्योहार कैलेंडर" },
             { href: "/horoscope", icon: "fas fa-star", id: "more_horoscope", fallback: "राशिफल" },
             { href: "/astrology", icon: "fas fa-gem", id: "more_astrology", fallback: "ज्योतिष परामर्श" },
             { href: "/shastra", icon: "fas fa-om", id: "more_shastra", fallback: "शास्त्र प्रशिक्षण" },

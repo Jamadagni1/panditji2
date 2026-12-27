@@ -4,13 +4,27 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/user-session";
 import { deleteRow, insertRow, selectRows, updateRow } from "@/lib/supabase";
-import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
+import { DEFAULT_LANG, isLang, withLang, type Lang } from "@/lib/i18n/config";
 
 const PINCODE = /^[1-9][0-9]{5}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 const MAX_ADDRESSES = 10;
 
 const text = (formData: FormData, name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max);
+
+/** Asia/Kolkata calendar date (YYYY-MM-DD), the same clock the booking route uses for past-date checks. */
+const todayIst = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+const langFrom = (formData: FormData): Lang => {
+    const raw = String(formData.get("lang") ?? "");
+    return isLang(raw) ? raw : DEFAULT_LANG;
+};
+
+/** True when the booking belongs to the caller and is still unconfirmed (status "new"). */
+async function isOpenOwnBooking(id: string, userId: string): Promise<boolean> {
+    const rows = await selectRows<{ id: string }>("bookings", `id=eq.${id}&user_id=eq.${userId}&status=eq.new&select=id`);
+    return rows.length > 0;
+}
 
 export async function cancelBooking(formData: FormData) {
     const lang = String(formData.get("lang") ?? "");
@@ -156,4 +170,61 @@ export async function deleteAddress(formData: FormData) {
     const owned = await selectRows<{ id: string }>("saved_addresses", `id=eq.${id}&user_id=eq.${user.id}&select=id`);
     if (owned.length) await deleteRow("saved_addresses", id);
     revalidatePath("/[lang]/account", "page");
+}
+
+/** Asks the team for a new date and time. Stored as a pending request; the booking itself changes only after the team confirms. */
+export async function requestReschedule(formData: FormData) {
+    const lang = langFrom(formData);
+    const user = await currentUser();
+    if (!user) redirect(withLang(lang, "/login"));
+
+    const accountPath = withLang(lang, "/account");
+    const id = String(formData.get("id") ?? "");
+    const date = String(formData.get("pooja_date") ?? "");
+    const slot = text(formData, "time_slot", 60);
+    const note = text(formData, "note", 500);
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`)) && date >= todayIst();
+    if (!UUID.test(id) || !validDate) redirect(`${accountPath}?change=error`);
+
+    let recorded = false;
+    if (await isOpenOwnBooking(id, user.id)) {
+        try {
+            await insertRow("booking_change_requests", {
+                booking_id: id,
+                user_id: user.id,
+                kind: "reschedule",
+                requested_date: date,
+                requested_time_slot: slot || null,
+                note: note || null,
+                status: "pending"
+            });
+            recorded = true;
+        } catch (error) {
+            console.error("reschedule request failed", error);
+        }
+    }
+    revalidatePath("/[lang]/account", "page");
+    redirect(`${accountPath}?change=${recorded ? "requested" : "error"}`);
+}
+
+/** Edits the address and notes of the caller's own booking, only while it is still unconfirmed. */
+export async function updateBookingDetails(formData: FormData) {
+    const lang = langFrom(formData);
+    const user = await currentUser();
+    if (!user) redirect(withLang(lang, "/login"));
+
+    const accountPath = withLang(lang, "/account");
+    const id = String(formData.get("id") ?? "");
+    const address = text(formData, "address", 500);
+    const notes = text(formData, "special_instructions", 1000);
+    if (!UUID.test(id) || !address) redirect(`${accountPath}?change=error`);
+
+    try {
+        await updateRow("bookings", id, { address, special_instructions: notes || null }, `user_id=eq.${user.id}&status=eq.new`);
+    } catch (error) {
+        console.error("booking details update failed", error);
+        redirect(`${accountPath}?change=error`);
+    }
+    revalidatePath("/[lang]/account", "page");
+    redirect(`${accountPath}?change=saved`);
 }

@@ -9,6 +9,8 @@ import { pageMetadata } from "@/lib/i18n/metadata";
 import { ALL_CATEGORIES, FALLBACK_SERVICES } from "@/lib/marketplace-data";
 import "../../marketplace.css";
 import "../services.css";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -63,7 +65,7 @@ export default async function ServiceDetailPage({
     if (!found) notFound();
     const { svc, reviews } = found;
 
-    const isHi = lang === "hi";
+    const bi = biOf(lang, await loadDictionary(lang));
     const category = categoryMap.get(svc.category);
     const related = FALLBACK_SERVICES.filter(
         (item) => item.slug !== svc.slug && (item.category === svc.category || item.serviceType === svc.serviceType)
@@ -118,17 +120,17 @@ export default async function ServiceDetailPage({
             />
 
             <SubNavbar>
-                <li><Link className="nav-link" href="/services">{isHi ? "सभी सेवाएं" : "Services"}</Link></li>
-                <li><Link className="nav-link" href="/categories">{isHi ? "श्रेणियाँ" : "Categories"}</Link></li>
-                <li><Link className="nav-link" href="/cart">{isHi ? "कार्ट" : "Cart"}</Link></li>
-                <li><Link className="nav-link" href="/">{isHi ? "होम" : "Home"}</Link></li>
+                <li><Link className="nav-link" href="/services">{bi("सभी सेवाएं", "Services")}</Link></li>
+                <li><Link className="nav-link" href="/categories">{bi("श्रेणियाँ", "Categories")}</Link></li>
+                <li><Link className="nav-link" href="/cart">{bi("कार्ट", "Cart")}</Link></li>
+                <li><Link className="nav-link" href="/">{bi("होम", "Home")}</Link></li>
             </SubNavbar>
 
             <div className="mp-container">
                 <nav className="mp-breadcrumbs" aria-label="Breadcrumb">
-                    <Link href="/">{isHi ? "होम" : "Home"}</Link>
+                    <Link href="/">{bi("होम", "Home")}</Link>
                     <span aria-hidden="true">/</span>
-                    <Link href="/services">{isHi ? "सेवाएं" : "Services"}</Link>
+                    <Link href="/services">{bi("सेवाएं", "Services")}</Link>
                     <span aria-hidden="true">/</span>
                     <span className="mp-crumb-current">{svc.name}</span>
                 </nav>
@@ -148,7 +150,7 @@ export default async function ServiceDetailPage({
                                 {svc.reviewCount > 0 && (
                                     <span className="mp-badge mp-badge-success">
                                         <i className="fas fa-star" aria-hidden="true" />
-                                        {svc.rating.toFixed(1)} ({svc.reviewCount} {isHi ? "समीक्षाएं" : "reviews"})
+                                        {svc.rating.toFixed(1)} ({svc.reviewCount} {bi("समीक्षाएं", "reviews")})
                                     </span>
                                 )}
                             </div>
@@ -162,7 +164,7 @@ export default async function ServiceDetailPage({
                             <div className="mp-card-meta">
                                 <span>
                                     <i className="fas fa-clock" aria-hidden="true" />
-                                    {isHi ? "अवधि:" : "Duration:"} <strong>{svc.duration}</strong>
+                                    {bi("अवधि:", "Duration:")} <strong>{svc.duration}</strong>
                                 </span>
                                 <span>
                                     <i className="fas fa-globe" aria-hidden="true" />
@@ -184,7 +186,7 @@ export default async function ServiceDetailPage({
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
                                     <i className="fas fa-circle-check mp-ico mp-ico-success" aria-hidden="true" />
-                                    {isHi ? "क्या-क्या शामिल है" : "What Is Included"}
+                                    {bi("क्या-क्या शामिल है", "What Is Included")}
                                 </h2>
                                 <ul className="mp-list mp-list-check">
                                     {svc.includes.map((line) => (
@@ -199,7 +201,7 @@ export default async function ServiceDetailPage({
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
                                     <i className="fas fa-circle-xmark mp-ico mp-ico-danger" aria-hidden="true" />
-                                    {isHi ? "क्या-क्या शामिल नहीं है" : "What Is Excluded"}
+                                    {bi("क्या-क्या शामिल नहीं है", "What Is Excluded")}
                                 </h2>
                                 <ul className="mp-list mp-list-cross">
                                     {svc.excludes.map((line) => (
@@ -214,7 +216,7 @@ export default async function ServiceDetailPage({
 
                         {reviews.length > 0 && (
                             <article className="mp-card">
-                                <h2 className="mp-card-title">{isHi ? "ग्राहक समीक्षाएं" : "Customer Reviews"}</h2>
+                                <h2 className="mp-card-title">{bi("ग्राहक समीक्षाएं", "Customer Reviews")}</h2>
                                 <ul className="mp-list">
                                     {reviews.map((review) => (
                                         <li key={review.id}>
@@ -233,18 +235,18 @@ export default async function ServiceDetailPage({
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
                                     <i className="fas fa-mortar-pestle mp-ico mp-ico-gold" aria-hidden="true" />
-                                    {isHi ? "पूजा सामग्री की व्यवस्था" : "Samagri Responsibility"}
+                                    {bi("पूजा सामग्री की व्यवस्था", "Samagri Responsibility")}
                                 </h2>
                                 <p className="mp-card-desc">{svc.samagriProvider}</p>
                                 <Link href="/samagri" className="mp-btn-ghost mp-btn-sm mp-self-start">
-                                    {isHi ? "पूजा सामग्री देखें" : "Browse Puja Samagri"}
+                                    {bi("पूजा सामग्री देखें", "Browse Puja Samagri")}
                                 </Link>
                             </article>
 
                             <article className="mp-card">
                                 <h2 className="mp-card-title">
                                     <i className="fas fa-shield-halved mp-ico mp-ico-gold" aria-hidden="true" />
-                                    {isHi ? "सेवा प्रदाता जानकारी" : "Service Provider Info"}
+                                    {bi("सेवा प्रदाता जानकारी", "Service Provider Info")}
                                 </h2>
                                 <p className="mp-card-desc">
                                     <strong>{svc.providerName}</strong> — Admin-verified partner adhering to authentic Vedic traditions and transparent pricing.
@@ -261,7 +263,7 @@ export default async function ServiceDetailPage({
                         <article className="mp-card">
                             <h2 className="mp-card-title">
                                 <i className="fas fa-location-dot mp-ico mp-ico-gold" aria-hidden="true" />
-                                {isHi ? "उपलब्ध शहर / ऑनलाइन क्षेत्र" : "Available Cities & Coverage"}
+                                {bi("उपलब्ध शहर / ऑनलाइन क्षेत्र", "Available Cities & Coverage")}
                             </h2>
                             <div className="mp-chips">
                                 {svc.cities.map((c) => (
@@ -273,15 +275,15 @@ export default async function ServiceDetailPage({
                         <article className="mp-card">
                             <h2 className="mp-card-title">
                                 <i className="fas fa-rotate-left mp-ico mp-ico-gold" aria-hidden="true" />
-                                {isHi ? "रद्दीकरण एवं रिफंड नीति" : "Cancellation Policy"}
+                                {bi("रद्दीकरण एवं रिफंड नीति", "Cancellation Policy")}
                             </h2>
                             <p className="mp-card-desc">{svc.cancellationPolicy}</p>
                             <div className="mp-inline-actions">
                                 <Link href="/refund-policy" className="mp-btn-ghost mp-btn-sm">
-                                    {isHi ? "पूर्ण रिफंड नीति पढ़ें" : "Full Refund Policy"}
+                                    {bi("पूर्ण रिफंड नीति पढ़ें", "Full Refund Policy")}
                                 </Link>
                                 <Link href="/support" className="mp-btn-ghost mp-btn-sm">
-                                    {isHi ? "प्रश्न पूछें" : "Ask Support"}
+                                    {bi("प्रश्न पूछें", "Ask Support")}
                                 </Link>
                             </div>
                         </article>
@@ -291,7 +293,7 @@ export default async function ServiceDetailPage({
                     <aside className="mp-summary mp-summary-sticky">
                         <div className="mp-summary-title">
                             <i className="fas fa-tag" aria-hidden="true" />
-                            {isHi ? "बुकिंग सारांश" : "Booking Summary"}
+                            {bi("बुकिंग सारांश", "Booking Summary")}
                         </div>
 
                         <div>
@@ -299,18 +301,18 @@ export default async function ServiceDetailPage({
                                 {formatRupees(svc.pricePaise)}
                             </div>
                             <span className="mp-price-unit">
-                                {isHi ? "शुरुआती शुल्क (अंतिम राशि चयन के अनुसार)" : "Starting price · transparent breakdown at checkout"}
+                                {bi("शुरुआती शुल्क (अंतिम राशि चयन के अनुसार)", "Starting price · transparent breakdown at checkout")}
                             </span>
                         </div>
 
                         <hr className="mp-divider mp-divider-tight" />
 
                         <div className="mp-summary-row">
-                            <span>{isHi ? "अवधि" : "Duration"}</span>
+                            <span>{bi("अवधि", "Duration")}</span>
                             <strong>{svc.duration}</strong>
                         </div>
                         <div className="mp-summary-row">
-                            <span>{isHi ? "प्रकार" : "Mode"}</span>
+                            <span>{bi("प्रकार", "Mode")}</span>
                             <strong>
                                 {svc.serviceType === "both"
                                     ? "Online / Offline"
@@ -320,17 +322,15 @@ export default async function ServiceDetailPage({
                             </strong>
                         </div>
                         <div className="mp-summary-row">
-                            <span>{isHi ? "रेटिंग" : "Rating"}</span>
+                            <span>{bi("रेटिंग", "Rating")}</span>
                             <strong>
                                 {svc.reviewCount > 0
                                     ? `${svc.rating.toFixed(1)} ★ (${svc.reviewCount})`
-                                    : isHi
-                                      ? "अभी कोई समीक्षा नहीं"
-                                      : "No reviews yet"}
+                                    : bi("अभी कोई समीक्षा नहीं", "No reviews yet")}
                             </strong>
                         </div>
                         <div className="mp-summary-row">
-                            <span>{isHi ? "भाषाएं" : "Languages"}</span>
+                            <span>{bi("भाषाएं", "Languages")}</span>
                             <strong className="mp-text-end">
                                 {svc.languages.slice(0, 3).join(", ")}
                                 {svc.languages.length > 3 ? ` +${svc.languages.length - 3}` : ""}
@@ -351,9 +351,7 @@ export default async function ServiceDetailPage({
 
                         <p className="mp-summary-note">
                             <i className="fas fa-lock" aria-hidden="true" />{" "}
-                            {isHi
-                                ? "आपके विवरण और कुंडली जानकारी पूरी तरह सुरक्षित रखी जाती है।"
-                                : "Your booking and personal details remain strictly private. Requests confirm directly with status tracking."}
+                            {bi("आपके विवरण और कुंडली जानकारी पूरी तरह सुरक्षित रखी जाती है।", "Your booking and personal details remain strictly private. Requests confirm directly with status tracking.")}
                         </p>
                     </aside>
                 </div>
@@ -362,9 +360,9 @@ export default async function ServiceDetailPage({
                 {related.length > 0 && (
                     <section className="mp-section">
                         <div className="mp-section-head">
-                            <h2 className="mp-section-title">{isHi ? "अन्य संबंधित सेवाएं" : "Related Services"}</h2>
+                            <h2 className="mp-section-title">{bi("अन्य संबंधित सेवाएं", "Related Services")}</h2>
                             <Link href="/services" className="mp-btn-ghost mp-btn-sm">
-                                {isHi ? "सभी देखें" : "View All"}
+                                {bi("सभी देखें", "View All")}
                             </Link>
                         </div>
                         <div className="mp-grid">

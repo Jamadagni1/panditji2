@@ -5,13 +5,35 @@ import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import Reveal from "@/components/Reveal";
 import PanchangView from "@/components/panchang/PanchangView";
+import { PanchangOverrides, sanitizeOverride } from "@/lib/panchang-data";
+import { selectRows } from "@/lib/supabase";
 import "./panchang.css";
+
+type OverrideRow = { day: string; data: unknown };
+
+/** Admin-verified panchang values by day. Empty when none are entered: calculated values are used. */
+async function loadOverrides(): Promise<PanchangOverrides> {
+    try {
+        const rows = await selectRows<OverrideRow>("panchang_overrides", "select=day,data&order=day.asc&limit=2000", 300);
+        const overrides: PanchangOverrides = {};
+        for (const row of rows) {
+            const values = sanitizeOverride(row.data);
+            if (Object.keys(values).length > 0) overrides[row.day] = values;
+        }
+        return overrides;
+    } catch (error) {
+        // Table not created yet or database unreachable: calculated values are shown.
+        console.error("panchang overrides load failed", error);
+        return {};
+    }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata((await params).lang, "/panchang", "विस्तृत पंचांग एवं मुहूर्त | Panditji Seva");
 }
 
-export default function PanchangPage() {
+export default async function PanchangPage() {
+    const overrides = await loadOverrides();
     return (
         <>
             <SubNavbar>
@@ -22,7 +44,7 @@ export default function PanchangPage() {
             <Reveal />
             <section className="section panchang-section" style={{ paddingTop: 140, minHeight: "85vh" }}>
                 <div className="container">
-                    <PanchangView />
+                    <PanchangView overrides={overrides} />
                 </div>
             </section>
         </>

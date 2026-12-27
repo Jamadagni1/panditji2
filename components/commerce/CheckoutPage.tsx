@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import SubNavbar from "@/components/SubNavbar";
 import { useLang } from "@/lib/lang";
@@ -59,7 +60,7 @@ function methodLabel(method: PaymentMethod): string {
 export default function CheckoutPage() {
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
     const {
         items,
         subtotalPaise,
@@ -401,8 +402,8 @@ export default function CheckoutPage() {
                         <h2 className="mp-section-title">{tr("Please log in to complete checkout")}</h2>
                         <p className="mp-card-desc">{copy.loginToBook}</p>
                         <div className="mp-inline-actions mp-actions-center">
-                            <Link className="mp-btn" href="/login?next=%2Fcheckout">{copy.login}</Link>
-                            <Link className="mp-btn-ghost" href="/login?tab=signup&next=%2Fcheckout">{copy.signup}</Link>
+                            <Link className="mp-btn" href={loginHref("/checkout", { coupon: couponInput.trim().toUpperCase() })}>{copy.login}</Link>
+                            <Link className="mp-btn-ghost" href={loginHref("/checkout", { coupon: couponInput.trim().toUpperCase() }, true)}>{copy.signup}</Link>
                         </div>
                     </section>
                 ) : items.length === 0 ? (

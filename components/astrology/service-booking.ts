@@ -51,3 +51,27 @@ export async function saveServiceBooking(input: ServiceBookingInput): Promise<Sa
         return { ok: false, reason: "failed" };
     }
 }
+
+export type EnquiryInput = { topic: string; fullName: string; phone: string; message: string; lang: Lang };
+
+/** Saves a guidance-only request through POST /api/enquiries (no payment, no booking). */
+export async function saveEnquiry(input: EnquiryInput): Promise<SaveBookingResult> {
+    try {
+        const res = await fetch("/api/enquiries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fullName: input.fullName,
+                phone: input.phone,
+                topic: input.topic,
+                message: input.message,
+                lang: input.lang
+            })
+        });
+        const data: { ok?: boolean; id?: unknown } | null = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) return { ok: false, reason: "failed" };
+        return { ok: true, id: typeof data.id === "string" ? data.id : null };
+    } catch {
+        return { ok: false, reason: "failed" };
+    }
+}

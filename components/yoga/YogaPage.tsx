@@ -214,7 +214,7 @@ const withSummary = (message: string, lang: Lang, summary: string) =>
     lang === "en" ? message : `${message}\n\n[English] ${summary}`;
 
 export default function YogaPage() {
-    const { lang, tr } = useLang();
+    const { lang, tr, bi } = useLang();
     const rating = (value: number) => new Intl.NumberFormat(localeOf(lang), { minimumFractionDigits: 1 }).format(value);
     const [filter, setFilter] = useState<Filter>("all");
     const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
@@ -435,13 +435,13 @@ export default function YogaPage() {
                     <div className="pandits-grid">
                         <div className="pandit-card">
                             <div className="pandit-avatar yoga-avatar--success"><i className="fas fa-person-praying"></i></div>
-                            <h3>आचार्य पतंजलि</h3>
+                            <h3>{tr("आचार्य पतंजलि")}</h3>
                             <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i> <span>{rating(5)}</span></div>
                             <p className="yoga-muted">{tr("15+ वर्ष का अनुभव। पारंपरिक हठ योग, हॉट योग और अष्टांग योग विशेषज्ञ। आयुष मंत्रालय (YCB) से प्रमाणित।")}</p>
                         </div>
                         <div className="pandit-card">
                             <div className="pandit-avatar yoga-avatar--success"><i className="fas fa-spa"></i></div>
-                            <h3>योगिनी सौम्या</h3>
+                            <h3>{tr("योगिनी सौम्या")}</h3>
                             <div className="rating"><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star-half-alt"></i> <span>{rating(4.9)}</span></div>
                             <p className="yoga-muted">{tr("चिकित्सा योग, योग निद्रा, गर्भावस्था (Prenatal) योग और तनाव प्रबंधन में विशेष योग्यता।")}</p>
                         </div>
@@ -518,6 +518,12 @@ export default function YogaPage() {
                         </div>
 
                         <div className="yoga-submit-row">
+                            <p className="yoga-muted">
+                                {bi(
+                                    "योग सत्र से पहले अपनी किसी भी स्वास्थ्य समस्या के बारे में प्रशिक्षक को बताएं। यह सामान्य जानकारी है, चिकित्सीय सलाह नहीं।",
+                                    "Tell the instructor about any health condition before the session. This is general information, not medical advice."
+                                )}
+                            </p>
                             {formError && <p role="alert" className="yoga-field-error">{formError}</p>}
                             {booked && <p className="yoga-muted">{tr("बुकिंग सहेजी गई! WhatsApp पर संदेश भेजें।")}</p>}
                             {user === null ? (

@@ -26,8 +26,7 @@ export default function ServiceDetailActions({
     kind = "service"
 }: Props) {
     const { addItem, itemCount } = useCart();
-    const { lang } = useLang();
-    const isHi = lang === "hi";
+    const { bi } = useLang();
     const [added, setAdded] = useState(false);
     const [booking, setBooking] = useState(false);
     // Vendor services have no category booking page: they are booked right here.
@@ -55,13 +54,13 @@ export default function ServiceDetailActions({
                 ) : (
                     <button type="button" className="mp-btn mp-btn-block" onClick={() => setBooking(true)}>
                         <i className="fas fa-calendar-check" aria-hidden="true" />
-                        {isHi ? "अभी बुक करें" : "Book Now"}
+                        {bi("अभी बुक करें", "Book Now")}
                     </button>
                 )
             ) : (
                 <Link href={bookingHref} className="mp-btn mp-btn-block">
                     <i className="fas fa-calendar-check" aria-hidden="true" />
-                    {isHi ? "अभी बुक करें" : "Book Now"}
+                    {bi("अभी बुक करें", "Book Now")}
                 </Link>
             )}
 
@@ -72,18 +71,14 @@ export default function ServiceDetailActions({
             >
                 <i className={added ? "fas fa-check" : "fas fa-cart-plus"} aria-hidden="true" />
                 {added
-                    ? isHi
-                        ? "कार्ट में जोड़ा गया"
-                        : "Added to Cart"
-                    : isHi
-                      ? "कार्ट में जोड़ें"
-                      : "Add to Cart"}
+                    ? bi("कार्ट में जोड़ा गया", "Added to Cart")
+                    : bi("कार्ट में जोड़ें", "Add to Cart")}
             </button>
 
             {itemCount > 0 && (
                 <Link href="/cart" className="mp-btn-ghost mp-btn-sm mp-btn-block">
                     <i className="fas fa-shopping-bag" aria-hidden="true" />
-                    {isHi ? `कार्ट देखें (${itemCount})` : `View Cart (${itemCount})`}
+                    {bi("कार्ट देखें ({count})", "View Cart ({count})", { count: itemCount })}
                 </Link>
             )}
         </div>

@@ -141,3 +141,9 @@
 .samagri-page .samagri-body p {
     overflow-wrap: anywhere;
 }
+
+.samagri-muted {
+    margin-top: 1rem;
+    color: var(--muted, #6b5d4f);
+    text-align: center;
+}

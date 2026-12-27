@@ -15,7 +15,7 @@ import {
     buildAstroQueryMessage,
     whatsappLink
 } from "@/lib/astrology-data";
-import { MOBILE_RE, saveServiceBooking, useSessionUser } from "./service-booking";
+import { MOBILE_RE, saveEnquiry, saveServiceBooking, useSessionUser } from "./service-booking";
 import ServicePayPrompt from "./ServicePayPrompt";
 
 /** An astrologer; `serviceId` is set only when the astrologer is a priced service row in the database. */
@@ -24,7 +24,7 @@ export type AstrologerItem = Astrologer & { serviceId?: string };
 type Booked = { id: string | null; serviceId?: string };
 
 export default function AstrologyPage({ items }: { items: AstrologerItem[] }) {
-    const { lang, tr } = useLang();
+    const { lang, tr, bi } = useLang();
     const user = useSessionUser();
     const [filter, setFilter] = useState<AstrologerFilter>("all");
     const [form, setForm] = useState<AstroQueryForm>(EMPTY_ASTRO_FORM);
@@ -57,22 +57,32 @@ export default function AstrologyPage({ items }: { items: AstrologerItem[] }) {
         }
         setError("");
         setSubmitting(true);
-        const result = await saveServiceBooking({
-            bookingKind: "astrology",
-            fullName: name,
-            phone: trimmedPhone,
-            poojaType: [form.topic, selected?.name].filter(Boolean).join(" - ").slice(0, 200),
-            address: place || "Online Consultation",
-            lang,
-            specialInstructions: [
-                `DOB: ${form.dob || "-"}`,
-                `Time: ${form.time || "-"}`,
-                `Place: ${place || "-"}`,
-                `Medium: ${form.medium}`,
-                `Question: ${form.question.trim().slice(0, 500) || "-"}`
-            ].join("\n"),
-            serviceId: selected?.serviceId
-        });
+        const details = [
+            `DOB: ${form.dob || "-"}`,
+            `Time: ${form.time || "-"}`,
+            `Place: ${place || "-"}`,
+            `Medium: ${form.medium}`,
+            `Question: ${form.question.trim().slice(0, 500) || "-"}`
+        ].join("\n");
+        // Priced astrologers keep the paid booking flow; everything else is saved as a guidance enquiry.
+        const result = selected?.serviceId
+            ? await saveServiceBooking({
+                bookingKind: "astrology",
+                fullName: name,
+                phone: trimmedPhone,
+                poojaType: [form.topic, selected.name].filter(Boolean).join(" - ").slice(0, 200),
+                address: place || "Online Consultation",
+                lang,
+                specialInstructions: details,
+                serviceId: selected.serviceId
+            })
+            : await saveEnquiry({
+                topic: "astrology",
+                fullName: name,
+                phone: trimmedPhone,
+                message: [form.topic, selected?.name, details].filter(Boolean).join("\n").slice(0, 2000),
+                lang
+            });
         setSubmitting(false);
         if ("reason" in result) {
             setError(
@@ -321,6 +331,12 @@ export default function AstrologyPage({ items }: { items: AstrologerItem[] }) {
 
                         {error && <p role="alert" className="astro-muted">{error}</p>}
 
+                        <p className="astro-muted">
+                            {bi(
+                                "यह सेवा केवल मार्गदर्शन के लिए है। ज्योतिष परामर्श चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।",
+                                "This is guidance only. Astrology consultation is not a substitute for medical, legal or financial advice."
+                            )}
+                        </p>
                         <div className="astro-submit-row">
                             <button
                                 type="submit"

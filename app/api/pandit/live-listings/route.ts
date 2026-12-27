@@ -6,6 +6,7 @@ type ListingRow = {
     pandit_id: string;
     kind: "pandit_puja" | "online_puja";
     title: string;
+    category: string | null;
     descr: string;
     city: string;
     temple_slug: string;
@@ -84,6 +85,7 @@ export async function GET(request: Request) {
                     panditRating: pandit.rating ?? "",
                     kind: r.kind,
                     title: r.title,
+                    category: r.category ?? "",
                     descr: r.descr,
                     city: r.city || (pandit.city ?? ""),
                     templeSlug: r.temple_slug ?? "",

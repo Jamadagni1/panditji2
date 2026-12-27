@@ -6,6 +6,8 @@ import { LANGS } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import { SEO_LANDING_PAGES, type SeoLandingPage } from "@/lib/marketplace-data";
 import "../../marketplace.css";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -101,7 +103,7 @@ export default async function SeoPujaLandingPage({
     const page = SEO_LANDING_PAGES.find((item) => item.slug === slug);
     if (!page) notFound();
 
-    const isHi = lang === "hi";
+    const bi = biOf(lang, await loadDictionary(lang));
     const others = SEO_LANDING_PAGES.filter((item) => item.slug !== page.slug).slice(0, 4);
 
     return (
@@ -112,17 +114,17 @@ export default async function SeoPujaLandingPage({
             />
 
             <SubNavbar>
-                <li><Link className="nav-link" href="/services">{isHi ? "सेवाएं" : "Services"}</Link></li>
-                <li><Link className="nav-link" href="/pandit-booking">{isHi ? "पंडित बुकिंग" : "Pandit Booking"}</Link></li>
-                <li><Link className="nav-link" href="/online-puja">{isHi ? "ऑनलाइन पूजा" : "Online Puja"}</Link></li>
-                <li><Link className="nav-link" href="/">{isHi ? "होम" : "Home"}</Link></li>
+                <li><Link className="nav-link" href="/services">{bi("सेवाएं", "Services")}</Link></li>
+                <li><Link className="nav-link" href="/pandit-booking">{bi("पंडित बुकिंग", "Pandit Booking")}</Link></li>
+                <li><Link className="nav-link" href="/online-puja">{bi("ऑनलाइन पूजा", "Online Puja")}</Link></li>
+                <li><Link className="nav-link" href="/">{bi("होम", "Home")}</Link></li>
             </SubNavbar>
 
             <div className="mp-container">
                 <nav className="mp-breadcrumbs" aria-label="Breadcrumb">
-                    <Link href="/">{isHi ? "होम" : "Home"}</Link>
+                    <Link href="/">{bi("होम", "Home")}</Link>
                     <span aria-hidden="true">/</span>
-                    <Link href="/services">{isHi ? "सेवाएं" : "Services"}</Link>
+                    <Link href="/services">{bi("सेवाएं", "Services")}</Link>
                     <span aria-hidden="true">/</span>
                     <span className="mp-crumb-current">{page.serviceName} ({page.city})</span>
                 </nav>
@@ -141,7 +143,7 @@ export default async function SeoPujaLandingPage({
                         </Link>
                         <Link href="/services" className="mp-btn-ghost">
                             <i className="fas fa-compass" aria-hidden="true" />
-                            {isHi ? "सभी सेवाएं देखें" : "Compare All Services"}
+                            {bi("सभी सेवाएं देखें", "Compare All Services")}
                         </Link>
                     </div>
                 </header>
@@ -149,24 +151,24 @@ export default async function SeoPujaLandingPage({
                 {/* Key Info KPIs */}
                 <section className="mp-kpi-grid" aria-label="Service highlights">
                     <div className="mp-kpi">
-                        <span className="mp-kpi-label">{isHi ? "शुरुआती शुल्क" : "Starting Price"}</span>
+                        <span className="mp-kpi-label">{bi("शुरुआती शुल्क", "Starting Price")}</span>
                         <span className="mp-kpi-value">{formatRupees(page.startingPricePaise)}</span>
-                        <span className="mp-kpi-sub">{isHi ? "पारदर्शी दक्षिणा" : "Transparent pricing"}</span>
+                        <span className="mp-kpi-sub">{bi("पारदर्शी दक्षिणा", "Transparent pricing")}</span>
                     </div>
                     <div className="mp-kpi">
-                        <span className="mp-kpi-label">{isHi ? "अनुमानित समय" : "Estimated Duration"}</span>
+                        <span className="mp-kpi-label">{bi("अनुमानित समय", "Estimated Duration")}</span>
                         <span className="mp-kpi-value mp-kpi-value-sm">{page.duration}</span>
-                        <span className="mp-kpi-sub">{isHi ? "मुहूर्त के अनुसार" : "Per auspicious slot"}</span>
+                        <span className="mp-kpi-sub">{bi("मुहूर्त के अनुसार", "Per auspicious slot")}</span>
                     </div>
                     <div className="mp-kpi">
-                        <span className="mp-kpi-label">{isHi ? "सेवा क्षेत्र" : "Service Area"}</span>
+                        <span className="mp-kpi-label">{bi("सेवा क्षेत्र", "Service Area")}</span>
                         <span className="mp-kpi-value mp-kpi-value-sm">{page.city}</span>
-                        <span className="mp-kpi-sub">{isHi ? "सत्यापित विद्वान" : "Verified providers"}</span>
+                        <span className="mp-kpi-sub">{bi("सत्यापित विद्वान", "Verified providers")}</span>
                     </div>
                     <div className="mp-kpi">
-                        <span className="mp-kpi-label">{isHi ? "ट्रैकिंग" : "Booking Status"}</span>
+                        <span className="mp-kpi-label">{bi("ट्रैकिंग", "Booking Status")}</span>
                         <span className="mp-kpi-value mp-kpi-value-sm">7 Steps</span>
-                        <span className="mp-kpi-sub">{isHi ? "पूरी पारदर्शिता" : "End-to-end updates"}</span>
+                        <span className="mp-kpi-sub">{bi("पूरी पारदर्शिता", "End-to-end updates")}</span>
                     </div>
                 </section>
 
@@ -175,7 +177,7 @@ export default async function SeoPujaLandingPage({
                     <div className="mp-split">
                         <article className="mp-card mp-card-lg">
                             <h2 className="mp-section-title">
-                                {isHi ? "मुख्य विशेषताएं" : `Why Book ${page.serviceName} in ${page.city} With Us`}
+                                {bi("मुख्य विशेषताएं", "Why Book {service} in {city} With Us", { service: page.serviceName, city: page.city })}
                             </h2>
                             <ul className="mp-list mp-list-check mp-mt-xs">
                                 {page.highlights.map((item) => (
@@ -190,15 +192,13 @@ export default async function SeoPujaLandingPage({
                         <aside className="mp-summary">
                             <div className="mp-summary-title">
                                 <i className="fas fa-om" aria-hidden="true" />
-                                {isHi ? "तुरंत बुकिंग अनुरोध" : "Ready to Book?"}
+                                {bi("तुरंत बुकिंग अनुरोध", "Ready to Book?")}
                             </div>
                             <p className="mp-card-desc">
-                                {isHi
-                                    ? "अपना पसंदीदा दिनांक, समय और भाषा चुनकर कुछ ही मिनटों में अनुरोध दर्ज करें।"
-                                    : "Select your preferred date, time slot, and language via simple dropdown menus to request a verified provider."}
+                                {bi("अपना पसंदीदा दिनांक, समय और भाषा चुनकर कुछ ही मिनटों में अनुरोध दर्ज करें।", "Select your preferred date, time slot, and language via simple dropdown menus to request a verified provider.")}
                             </p>
                             <div className="mp-summary-total">
-                                <span>{isHi ? "शुरुआती शुल्क" : "Starting from"}</span>
+                                <span>{bi("शुरुआती शुल्क", "Starting from")}</span>
                                 <strong>{formatRupees(page.startingPricePaise)}</strong>
                             </div>
                             <Link href={page.ctaHref} className="mp-btn mp-btn-block">
@@ -206,7 +206,7 @@ export default async function SeoPujaLandingPage({
                                 <i className="fas fa-arrow-right" aria-hidden="true" />
                             </Link>
                             <Link href="/track-booking" className="mp-btn-ghost mp-btn-sm mp-btn-block">
-                                {isHi ? "पहले से बुक की गई सेवा ट्रैक करें" : "Track Existing Booking"}
+                                {bi("पहले से बुक की गई सेवा ट्रैक करें", "Track Existing Booking")}
                             </Link>
                         </aside>
                     </div>
@@ -217,10 +217,10 @@ export default async function SeoPujaLandingPage({
                     <section className="mp-section">
                         <div className="mp-section-head">
                             <h2 className="mp-section-title">
-                                {isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently Asked Questions"}
+                                {bi("अक्सर पूछे जाने वाले प्रश्न", "Frequently Asked Questions")}
                             </h2>
                             <Link href="/faq" className="mp-btn-ghost mp-btn-sm">
-                                {isHi ? "सभी प्रश्न देखें" : "All FAQs"}
+                                {bi("सभी प्रश्न देखें", "All FAQs")}
                             </Link>
                         </div>
                         <div className="mp-accordion">
@@ -238,7 +238,7 @@ export default async function SeoPujaLandingPage({
                 <section className="mp-section">
                     <div className="mp-section-head">
                         <h2 className="mp-section-title">
-                            {isHi ? "अन्य लोकप्रिय शहर एवं पूजा सेवाएं" : "Explore More City & Service Pages"}
+                            {bi("अन्य लोकप्रिय शहर एवं पूजा सेवाएं", "Explore More City & Service Pages")}
                         </h2>
                     </div>
                     <div className="mp-grid-2">

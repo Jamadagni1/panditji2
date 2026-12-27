@@ -159,3 +159,36 @@
         transform: none;
     }
 }
+
+.gallery-page .gallery-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3rem;
+    height: 3rem;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.gallery-page .gallery-lightbox-nav:hover,
+.gallery-page .gallery-lightbox-nav:focus-visible {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.gallery-page .gallery-lightbox-prev {
+    left: 1rem;
+}
+
+.gallery-page .gallery-lightbox-next {
+    right: 1rem;
+}
+
+.gallery-page .gallery-card-meta,
+.gallery-page .gallery-lightbox-count {
+    opacity: 0.75;
+}

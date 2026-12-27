@@ -6,7 +6,7 @@ import { authCopy } from "@/lib/auth-copy";
 
 /** Navbar item: "Login" when logged out, "My account" when logged in. */
 export default function AuthLink() {
-    const { lang } = useLang();
+    const { lang, tr } = useLang();
     const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
     useEffect(() => {
@@ -16,7 +16,7 @@ export default function AuthLink() {
             .catch(() => setLoggedIn(false));
     }, []);
 
-    const c = authCopy(lang);
+    const c = authCopy(lang, tr);
     return (
         <li>
             <Link className="nav-link" href={loggedIn ? "/account" : "/login"}>

@@ -102,6 +102,12 @@ export default function PanditBookingPage() {
         scrollToElement("pandit-booking-form");
     };
 
+    // Restores the city chosen before a login round trip (see loginHref). The pandit is restored below.
+    useEffect(() => {
+        const city = new URLSearchParams(window.location.search).get("city");
+        if (city && (PANDIT_CITIES as readonly string[]).includes(city)) setFormCity(city);
+    }, []);
+
     // "Book Now" on a home page card links here with ?pandit=<id>.
     const preselected = useRef(false);
     useEffect(() => {

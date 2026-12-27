@@ -5,6 +5,8 @@ import { DEFAULT_LANG, isLang, withLang } from "@/lib/i18n/config";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import "../marketplace.css";
 import "../content-pages.css";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
     return pageMetadata(
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function TermsPage({ params }: { params: Promise<{ lang: string }> }) {
     const rawLang = (await params).lang;
     const lang = isLang(rawLang) ? rawLang : DEFAULT_LANG;
-    const isHi = lang === "hi";
+    const bi = biOf(lang, await loadDictionary(lang));
 
     return (
         <>
@@ -28,10 +30,10 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
                 <section className="mp-hero">
                     <span className="mp-eyebrow">
                         <i className="fas fa-file-contract" aria-hidden="true"></i>{" "}
-                        {isHi ? "नियम एवं शर्तें" : "Legal"}
+                        {bi("नियम एवं शर्तें", "Legal")}
                     </span>
-                    <h1 className="mp-title">{isHi ? "नियम एवं शर्तें (Terms & Conditions)" : "Terms & Conditions"}</h1>
-                    <p className="mp-subtitle">{isHi ? "अंतिम अपडेट: दिसंबर 2026" : "Last updated: December 2026"}</p>
+                    <h1 className="mp-title">{bi("नियम एवं शर्तें (Terms & Conditions)", "Terms & Conditions")}</h1>
+                    <p className="mp-subtitle">{bi("अंतिम अपडेट: दिसंबर 2026", "Last updated: December 2026")}</p>
                 </section>
 
                 <article className="mp-prose">

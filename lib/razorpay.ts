@@ -46,6 +46,21 @@ export async function fetchGatewayPayment(cfg: RazorpayConfig, paymentId: string
     return { id: data.id, orderId: data.order_id, amountPaise: data.amount, currency: data.currency, status: data.status };
 }
 
+/** Refunds a captured payment in full (amount in paise) and returns the refund id (rfnd_...). Throws on any gateway error. */
+export async function createGatewayRefund(cfg: RazorpayConfig, paymentId: string, amountPaise: number, receipt: string): Promise<string> {
+    const response = await fetch(`${API_BASE}/payments/${encodeURIComponent(paymentId)}/refund`, {
+        method: "POST",
+        headers: { Authorization: authHeader(cfg), "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: amountPaise, speed: "normal", receipt: receipt.slice(0, 40) }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error(`razorpay refund ${response.status}: ${await response.text()}`);
+    const data = (await response.json()) as { id?: unknown };
+    if (typeof data.id !== "string" || !data.id) throw new Error("razorpay refund id missing");
+    return data.id;
+}
+
 const sameHex = (expected: string, given: string) => {
     const a = Buffer.from(expected, "utf8");
     const b = Buffer.from(given, "utf8");

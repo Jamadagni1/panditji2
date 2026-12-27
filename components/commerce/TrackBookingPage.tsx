@@ -17,6 +17,8 @@ type TrackedBooking = {
     timeSlot: string | null;
     city: string | null;
     paymentStatus: string | null;
+    videoLink?: string | null;
+    reference?: string | null;
     createdAt: string;
 };
 
@@ -29,7 +31,8 @@ const KIND_TEXT: Record<string, string> = {
     pilgrimage: "Pilgrimage Yatra",
     astrology: "Astrology Consultation",
     course: "Religious Course",
-    yoga: "Yoga Session"
+    yoga: "Yoga Session",
+    samagri: "Samagri Order"
 };
 
 const STATUS_STAGE_FALLBACK: Record<string, string> = {
@@ -214,7 +217,7 @@ export default function TrackBookingPage() {
                                     {tr(booking.poojaType)}
                                 </h2>
                                 <p className="mp-hint tb-ref">
-                                    {tr("Reference ID")}: <code>{booking.id}</code>
+                                    {tr("Reference ID")}: <code>{booking.reference ?? booking.id}</code>
                                 </p>
                             </div>
                             <span className={`mp-badge ${isCancelled ? "mp-badge-danger" : activeStage === "completed" ? "mp-badge-success" : "mp-badge-accent"}`}>
@@ -245,6 +248,14 @@ export default function TrackBookingPage() {
                                 <dd>{formatDate(booking.createdAt)}</dd>
                             </div>
                         </dl>
+
+                        {booking.videoLink && (
+                            <p className="mp-mt-sm">
+                                <a className="mp-btn mp-btn-primary" href={booking.videoLink} target="_blank" rel="noopener noreferrer">
+                                    <i className="fas fa-video"></i> {tr("Join video puja")}
+                                </a>
+                            </p>
+                        )}
 
                         <h3 className="mp-summary-title">{tr("Booking Progress (All 7 Stages)")}</h3>
                         <ol className="mp-stepper tb-vertical-stepper" aria-label={tr("Booking progress steps")}>

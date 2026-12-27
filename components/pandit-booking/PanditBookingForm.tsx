@@ -1,7 +1,9 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import Link from "@/components/LocalLink";
 import { useLang } from "@/lib/lang";
+import { payFor, type PayResult } from "@/lib/pay-client";
 import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import { useHomeContent, useSiteConfig } from "@/lib/site-config";
 import { authCopy } from "@/lib/auth-copy";
@@ -30,6 +32,8 @@ type Props = {
 
 type Confirmation = {
     id: string | null;
+    reference: string | null;
+    paymentState: PayResult | null;
     fullName: string;
     phone: string;
     poojaType: string;
@@ -120,7 +124,7 @@ export default function PanditBookingForm({
     const { lang, tr } = useLang();
     const { whatsapp } = useSiteConfig();
     const { pujas, sanskaarOptions } = useHomeContent();
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
 
     // undefined while checking, null when logged out.
     const [user, setUser] = useState<{ name: string; phone: string } | null | undefined>(undefined);
@@ -134,6 +138,14 @@ export default function PanditBookingForm({
     const [address, setAddress] = useState("");
     const [samagriNeeded, setSamagriNeeded] = useState(true);
     const [specialInstructions, setSpecialInstructions] = useState("");
+
+    // Restores the ritual, date and slot chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["service", "date", "slot"]);
+        if (saved.service && (saved.service.startsWith("listing:") || PANDIT_PUJA_SERVICES.some((s) => s.name === saved.service))) setPoojaType(saved.service);
+        if (saved.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) setPoojaDate(saved.date);
+        if (saved.slot && (TIME_SLOTS as readonly string[]).includes(saved.slot)) setTimeSlot(saved.slot);
+    }, []);
 
     const [locationStatus, setLocationStatus] = useState("");
     const [locating, setLocating] = useState(false);
@@ -161,10 +173,36 @@ export default function PanditBookingForm({
         setMinDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
     }, []);
 
-    const selectedService: PanditPujaService | undefined = useMemo(
-        () => PANDIT_PUJA_SERVICES.find((service) => service.name === poojaType),
-        [poojaType]
-    );
+    // Pujas posted by pandits and approved by the super admin.
+    const [liveListings, setLiveListings] = useState<LivePanditListing[]>([]);
+    useEffect(() => {
+        fetch("/api/pandit/live-listings?kind=pandit_puja")
+            .then((r) => (r.ok ? r.json() : { listings: [] }))
+            .then((d: { listings?: LivePanditListing[] }) => setLiveListings(Array.isArray(d.listings) ? d.listings : []))
+            .catch(() => setLiveListings([]));
+    }, []);
+
+    // A listing picked from the cards above also becomes the dropdown value.
+    useEffect(() => {
+        if (selectedListing) setPoojaType(`listing:${selectedListing.id}`);
+    }, [selectedListing]);
+
+    const activeListing = liveListings.find((l) => poojaType === `listing:${l.id}`) ?? (poojaType.startsWith("listing:") ? selectedListing : null) ?? null;
+    const pujaOptions = liveListings.filter((l) => !selectedPandit || l.panditId === selectedPandit.id);
+
+    const selectedService: PanditPujaService | undefined = activeListing
+        ? {
+              name: activeListing.title,
+              tag: activeListing.category,
+              desc: activeListing.descr,
+              duration: activeListing.duration,
+              pricePaise: activeListing.pricePaise,
+              samagriNote: activeListing.samagriIncluded ? tr("Samagri is included.") : tr("Samagri is not included."),
+              includes: activeListing.includes,
+              excludes: activeListing.excludes,
+              cancellationPolicy: activeListing.cancellationPolicy
+          }
+        : PANDIT_PUJA_SERVICES.find((service) => service.name === poojaType);
 
     const extraHomePujas = useMemo(() => {
         const seen = new Set(PANDIT_PUJA_SERVICES.map((s) => s.name));
@@ -238,8 +276,8 @@ export default function PanditBookingForm({
         const trimmedAddress = address.trim();
         const trimmedInstructions = specialInstructions.trim();
 
-        const effectivePoojaType = selectedListing ? selectedListing.title : poojaType;
-        const effectiveAmountPaise = selectedListing ? selectedListing.pricePaise : selectedService?.pricePaise;
+        const effectivePoojaType = activeListing ? activeListing.title : poojaType;
+        const effectiveAmountPaise = activeListing ? activeListing.pricePaise : selectedService?.pricePaise;
         const payload: Record<string, unknown> = {
             bookingKind: "pandit",
             fullName: trimmedName,
@@ -255,13 +293,14 @@ export default function PanditBookingForm({
             specialInstructions: trimmedInstructions
         };
 
-        if (selectedListing?.id) payload.listingId = selectedListing.id;
-        if (selectedListing?.panditId) {
-            payload.panditId = selectedListing.panditId;
+        if (activeListing?.id) payload.listingId = activeListing.id;
+        if (activeListing?.panditId) {
+            payload.panditId = activeListing.panditId;
         } else if (selectedPandit?.id) {
             payload.panditId = selectedPandit.id;
         }
         if (effectiveAmountPaise !== undefined) payload.amountPaise = effectiveAmountPaise;
+        payload.website = String(new FormData(e.currentTarget).get("website") ?? "");
 
         try {
             const response = await fetch("/api/bookings", {
@@ -275,9 +314,13 @@ export default function PanditBookingForm({
                 throw new Error(body?.error || tr("Booking request could not be saved. Please check all fields and try again."));
             }
 
-            const result: { ok: boolean; id: string | null } = await response.json();
+            const result: { ok: boolean; id: string | null; reference?: string | null } = await response.json();
+            // Online payment only when the server has a verified price and the gateway is configured; otherwise "unavailable".
+            const paymentState = result.id ? await payFor("booking", result.id) : null;
             setConfirmation({
                 id: result.id ?? null,
+                reference: result.reference ?? null,
+                paymentState,
                 fullName: trimmedName,
                 phone: trimmedPhone,
                 poojaType: effectivePoojaType,
@@ -288,7 +331,7 @@ export default function PanditBookingForm({
                 samagriNeeded,
                 address: trimmedAddress,
                 specialInstructions: trimmedInstructions,
-                panditName: selectedListing?.panditName ?? selectedPandit?.name ?? null,
+                panditName: activeListing?.panditName ?? selectedPandit?.name ?? null,
                 pricePaise: effectiveAmountPaise
             });
             onBooked?.();
@@ -297,6 +340,12 @@ export default function PanditBookingForm({
         } finally {
             setSubmitting(false);
         }
+    };
+
+    const retryPayment = async () => {
+        if (!confirmation?.id) return;
+        const state = await payFor("booking", confirmation.id);
+        setConfirmation((current) => (current ? { ...current, paymentState: state } : current));
     };
 
     const handleResetAfterConfirm = () => {
@@ -323,10 +372,18 @@ export default function PanditBookingForm({
                         {tr("Our team will confirm Pandit availability and share payment confirmation details shortly. You can also send your request on WhatsApp for faster coordination.")}
                     </p>
 
+                    {confirmation.paymentState === "paid" && <p className="pb-form-intro">{tr("Payment received. Thank you.")}</p>}
+                    {confirmation.paymentState === "failed" && confirmation.id && (
+                        <p className="pb-form-intro">
+                            {tr("Payment was not completed. You can pay now or confirm on WhatsApp.")}{" "}
+                            <button type="button" className="book-btn" onClick={retryPayment}>{tr("Pay online now")}</button>
+                        </p>
+                    )}
+
                     <dl className="pb-confirm-summary">
                         <div className="pb-summary-row">
                             <dt>{tr("Booking Reference")}</dt>
-                            <dd>{confirmation.id ?? tr("Assigned shortly")}</dd>
+                            <dd>{confirmation.reference ?? confirmation.id ?? tr("Assigned shortly")}</dd>
                         </div>
                         <div className="pb-summary-row">
                             <dt>{tr("Status")}</dt>
@@ -410,10 +467,10 @@ export default function PanditBookingForm({
                         <div className="booking-gate">
                             <p>{copy.loginToBook}</p>
                             <div className="booking-gate-actions">
-                                <Link className="book-btn" href="/login?next=%2Fpandit-booking">
+                                <Link className="book-btn" href={loginHref("/pandit-booking", { pandit: selectedPandit?.id, city, service: poojaType, date: poojaDate, slot: timeSlot })}>
                                     {copy.login}
                                 </Link>
-                                <Link className="book-btn" href="/login?tab=signup&next=%2Fpandit-booking">
+                                <Link className="book-btn" href={loginHref("/pandit-booking", { pandit: selectedPandit?.id, city, service: poojaType, date: poojaDate, slot: timeSlot }, true)}>
                                     {copy.signup}
                                 </Link>
                             </div>
@@ -433,17 +490,17 @@ export default function PanditBookingForm({
                 </div>
 
                 {/* Selected Verified Pandit Listing Banner */}
-                {selectedListing && (
+                {activeListing && (
                     <div className="pb-selected-banner">
                         <div className="pb-selected-banner-info">
                             <div className="pb-selected-banner-icon" aria-hidden="true">
                                 <i className="fas fa-certificate"></i>
                             </div>
                             <div>
-                                <strong>{selectedListing.title}</strong>
+                                <strong>{activeListing.title}</strong>
                                 <span className="pb-listing-sub">
-                                    {tr("Verified Listing by")} {selectedListing.panditName} · {formatInr(selectedListing.pricePaise, lang)}
-                                    {selectedListing.duration ? ` · ${selectedListing.duration}` : ""}
+                                    {tr("Verified Listing by")} {activeListing.panditName} · {formatInr(activeListing.pricePaise, lang)}
+                                    {activeListing.duration ? ` · ${activeListing.duration}` : ""}
                                 </span>
                             </div>
                         </div>
@@ -497,6 +554,14 @@ export default function PanditBookingForm({
                 </div>
 
                 <form onSubmit={handleSubmit}>
+            {/* Hidden honeypot: people never fill it, bots do. Kept off-screen and out of the tab order. */}
+            <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
+                <label>
+                    Website
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </label>
+            </div>
+            
                     <div className="pb-form-grid">
                         {/* Puja Type Dropdown */}
                         <div className="pb-field is-full">
@@ -508,10 +573,23 @@ export default function PanditBookingForm({
                                 id="pb-pooja-type"
                                 name="poojaType"
                                 value={poojaType}
-                                onChange={(e) => setPoojaType(e.target.value)}
+                                onChange={(e) => {
+                                    setPoojaType(e.target.value);
+                                    if (selectedListing) onClearListing?.();
+                                }}
                                 required
                             >
                                 <option value="">{tr("Select Puja Type")}</option>
+                                {pujaOptions.length > 0 && (
+                                    <optgroup label={tr("Verified Pandit Pujas")}>
+                                        {pujaOptions.map((l) => (
+                                            <option key={l.id} value={`listing:${l.id}`}>
+                                                {tr(l.title)} — {formatInr(l.pricePaise, lang)}
+                                                {selectedPandit ? "" : ` · ${l.panditName}`}
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                )}
                                 <optgroup label={tr("Popular Pandit Services (Price & Duration)")}>
                                     {PANDIT_PUJA_SERVICES.map((service) => (
                                         <option key={service.name} value={service.name}>

@@ -11,8 +11,11 @@ import { LANGS, isLang, localeOf, withLang, type Lang } from "@/lib/i18n/config"
 import { selectRows } from "@/lib/supabase";
 import { currentUser } from "@/lib/user-session";
 import { logout } from "../login/actions";
-import { cancelBooking, deleteAddress, requestAccountDeletion, saveAddress, updateProfile } from "./actions";
+import { cancelBooking, deleteAddress, requestAccountDeletion, requestReschedule, saveAddress, updateBookingDetails, updateProfile } from "./actions";
 import "../login/login.css";
+import { storedTranslator } from "@/lib/i18n/stored";
+import { biOf } from "@/lib/i18n/bi";
+import { loadDictionary } from "@/lib/i18n/load";
 
 type BookingKind = "home" | "pandit" | "online_puja" | "kundli" | "event" | "pilgrimage" | "astrology" | "course" | "yoga";
 type Tab = "upcoming" | "completed" | "cancelled";
@@ -36,6 +39,10 @@ type Booking = {
     amount_paise?: number | null;
     payment_status?: string | null;
     price_verified?: boolean | null;
+    reference?: string | null;
+    video_link?: string | null;
+    tracking_stage?: string | null;
+    special_instructions?: string | null;
 };
 
 type OrderItem = { name: string; qty: number };
@@ -44,9 +51,13 @@ type Payment = { id: string; created_at: string; target_type: "order" | "booking
 type Profile = { full_name?: string | null; city?: string | null; pincode?: string | null; preferred_lang?: string | null };
 type Address = { id: string; label: string; full_name: string; phone: string; address: string; city: string; pincode: string };
 type RefundRow = { target_type: string; target_id: string; status: string };
+type ChangeRequest = { booking_id: string; status: string; requested_date: string; requested_time_slot: string | null; created_at: string };
 
 const BASE_SELECT = "id,created_at,pooja_type,pooja_date,address,status";
 const FULL_SELECT = `${BASE_SELECT},booking_kind,city,time_slot,preferred_language,samagri_needed,devotee_name,gotra,sankalp_details,prasad_needed,amount_paise,payment_status,price_verified`;
+/** Columns from the newer booking migration. Each tier below falls back to the one before when a column is missing. */
+const EXTRA_SELECT = `${FULL_SELECT},reference,video_link,tracking_stage,special_instructions`;
+const TRACK_STAGES = ["requested", "accepted", "scheduled", "completed"];
 
 /** Booking and order statuses grouped into the three account tabs. */
 const BOOKING_TABS: Record<string, Tab> = { new: "upcoming", confirmed: "upcoming", done: "completed", cancelled: "cancelled" };
@@ -59,7 +70,6 @@ const ORDER_TABS: Record<string, Tab> = {
     cancelled: "cancelled"
 };
 
-const pick = (lang: Lang, hi: string, en: string) => (lang === "hi" ? hi : en);
 
 const formatRupees = (paise: number) =>
     new Intl.NumberFormat("en-IN", {
@@ -78,8 +88,7 @@ async function optionalRows<T>(table: string, query: string): Promise<T[]> {
     }
 }
 
-function AddressForm({ lang, address }: { lang: Lang; address?: Address }) {
-    const t = (hi: string, en: string) => pick(lang, hi, en);
+function AddressForm({ lang, t, address }: { lang: Lang; t: ReturnType<typeof biOf>; address?: Address }) {
     return (
         <form action={saveAddress} className="auth-form">
             <input type="hidden" name="lang" value={lang} />
@@ -103,7 +112,7 @@ export default async function AccountPage({
     searchParams
 }: {
     params: Promise<{ lang: string }>;
-    searchParams: Promise<{ tab?: string; deletion?: string; profile?: string; address?: string }>;
+    searchParams: Promise<{ tab?: string; deletion?: string; profile?: string; address?: string; change?: string }>;
 }) {
     const { lang: rawLang } = await params;
     if (!isLang(rawLang)) return null;
@@ -115,64 +124,45 @@ export default async function AccountPage({
     const deletionStatus = query?.deletion;
     const tab: Tab = query?.tab === "completed" || query?.tab === "cancelled" ? query.tab : "upcoming";
 
-    const c = authCopy(lang);
-    const t = (hi: string, en: string) => pick(lang, hi, en);
-    const isHi = lang === "hi";
-    const kindLabels: Record<BookingKind, string> = isHi
-        ? {
-              home: "घर पर पूजा",
-              pandit: "पंडित बुकिंग",
-              online_puja: "ऑनलाइन पूजा",
-              kundli: "कुंडली मिलान",
-              event: "कथा व आयोजन",
-              pilgrimage: "तीर्थ यात्रा",
-              astrology: "ज्योतिष",
-              course: "कोर्स",
-              yoga: "योग"
-          }
-        : {
-              home: "Home Puja",
-              pandit: "Pandit Booking",
-              online_puja: "Online Puja",
-              kundli: "Kundli Matching",
-              event: "Religious Event",
-              pilgrimage: "Pilgrimage",
-              astrology: "Astrology",
-              course: "Course",
-              yoga: "Yoga"
-          };
-    const orderStatusLabel: Record<string, string> = isHi
-        ? { requested: "अनुरोध", confirmed: "कन्फ़र्म", processing: "तैयार हो रहा है", shipped: "भेज दिया गया", delivered: "पहुँच गया", cancelled: "रद्द" }
-        : { requested: "Requested", confirmed: "Confirmed", processing: "Processing", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
-    const paymentLabel: Record<string, string> = isHi
-        ? { unpaid: "भुगतान बाकी", paid: "भुगतान हो गया", refunded: "रिफंड हुआ", created: "शुरू हुआ", failed: "विफल" }
-        : { unpaid: "Unpaid", paid: "Paid", refunded: "Refunded", created: "Started", failed: "Failed" };
-    const refundLabel: Record<string, string> = isHi
-        ? { requested: "समीक्षा में", approved: "स्वीकृत", rejected: "अस्वीकृत", refunded: "रिफंड हुआ" }
-        : { requested: "Under review", approved: "Approved", rejected: "Rejected", refunded: "Refunded" };
-    const tabLabel: Record<Tab, string> = isHi
-        ? { upcoming: "आने वाली", completed: "पूर्ण", cancelled: "रद्द" }
-        : { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
+    const bi = biOf(lang, await loadDictionary(lang));
+    const stored = await storedTranslator(lang);
+    const c = authCopy(lang, (hi) => bi(hi, hi));
+    const t = bi;
+    const kindLabels: Record<BookingKind, string> = { home: bi("घर पर पूजा", "Home Puja"), pandit: bi("पंडित बुकिंग", "Pandit Booking"), online_puja: bi("ऑनलाइन पूजा", "Online Puja"), kundli: bi("कुंडली मिलान", "Kundli Matching"), event: bi("कथा व आयोजन", "Religious Event"), pilgrimage: bi("तीर्थ यात्रा", "Pilgrimage"), astrology: bi("ज्योतिष", "Astrology"), course: bi("कोर्स", "Course"), yoga: bi("योग", "Yoga") };
+    const orderStatusLabel: Record<string, string> = { requested: bi("अनुरोध", "Requested"), confirmed: bi("कन्फ़र्म", "Confirmed"), processing: bi("तैयार हो रहा है", "Processing"), shipped: bi("भेज दिया गया", "Shipped"), delivered: bi("पहुँच गया", "Delivered"), cancelled: bi("रद्द", "Cancelled") };
+    const paymentLabel: Record<string, string> = { unpaid: bi("भुगतान बाकी", "Unpaid"), paid: bi("भुगतान हो गया", "Paid"), refunded: bi("रिफंड हुआ", "Refunded"), created: bi("शुरू हुआ", "Started"), failed: bi("विफल", "Failed") };
+    const refundLabel: Record<string, string> = { requested: bi("समीक्षा में", "Under review"), approved: bi("स्वीकृत", "Approved"), rejected: bi("अस्वीकृत", "Rejected"), refunded: bi("रिफंड हुआ", "Refunded") };
+    const changeStatusLabel: Record<string, string> = { pending: bi("समीक्षा में", "Under review"), approved: bi("स्वीकृत", "Approved"), rejected: bi("अस्वीकृत", "Rejected") };
+    const tabLabel: Record<Tab, string> = { upcoming: bi("आने वाली", "Upcoming"), completed: bi("पूर्ण", "Completed"), cancelled: bi("रद्द", "Cancelled") };
     const yes = t("हाँ", "Yes");
     const no = t("नहीं", "No");
+    const stageText: Record<string, string> = { requested: bi("अनुरोध", "Requested"), accepted: bi("स्वीकृत", "Accepted"), scheduled: bi("निर्धारित", "Scheduled"), completed: bi("पूर्ण", "Completed"), cancelled: bi("रद्द", "Cancelled") };
+    const minDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
     const filter = `user_id=eq.${user.id}&order=created_at.desc&limit=100`;
-    let bookings: Booking[];
-    try {
-        bookings = await selectRows<Booking>("bookings", `select=${FULL_SELECT}&${filter}`);
-    } catch {
-        bookings = await selectRows<Booking>("bookings", `select=${BASE_SELECT}&${filter}`);
+    let bookings: Booking[] = [];
+    for (const columns of [EXTRA_SELECT, FULL_SELECT, BASE_SELECT]) {
+        try {
+            bookings = await selectRows<Booking>("bookings", `select=${columns}&${filter}`);
+            break;
+        } catch (error) {
+            if (columns === BASE_SELECT) throw error;
+        }
     }
-    const [profileRows, addresses, orders, payments, refunds] = await Promise.all([
+    const [profileRows, addresses, orders, payments, refunds, changes] = await Promise.all([
         optionalRows<Profile>("profiles", `id=eq.${user.id}&select=full_name,city,pincode,preferred_lang`),
         optionalRows<Address>("saved_addresses", `user_id=eq.${user.id}&order=created_at.desc&select=id,label,full_name,phone,address,city,pincode`),
         optionalRows<Order>("orders", `user_id=eq.${user.id}&order=created_at.desc&limit=100&select=id,created_at,status,payment_status,total_paise,items`),
         optionalRows<Payment>("payments", `user_id=eq.${user.id}&order=created_at.desc&limit=50&select=id,created_at,target_type,target_id,amount_paise,status`),
-        optionalRows<RefundRow>("refund_requests", `user_id=eq.${user.id}&select=target_type,target_id,status`)
+        optionalRows<RefundRow>("refund_requests", `user_id=eq.${user.id}&select=target_type,target_id,status`),
+        optionalRows<ChangeRequest>("booking_change_requests", `user_id=eq.${user.id}&order=created_at.desc&limit=200&select=booking_id,status,requested_date,requested_time_slot,created_at`)
     ]);
 
     const profile: Profile = profileRows[0] ?? {};
     const refundByTarget = new Map<string, string>(refunds.map((r): [string, string] => [`${r.target_type}:${r.target_id}`, r.status]));
+    // Newest first, so the first row per booking is its latest reschedule request.
+    const changeByBooking = new Map<string, ChangeRequest>();
+    for (const r of changes) if (!changeByBooking.has(r.booking_id)) changeByBooking.set(r.booking_id, r);
     const visibleBookings = bookings.filter((b) => (BOOKING_TABS[b.status] ?? "upcoming") === tab);
     const visibleOrders = orders.filter((o) => (ORDER_TABS[o.status] ?? "upcoming") === tab);
     const when = new Intl.DateTimeFormat(localeOf(lang), { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -268,6 +258,10 @@ export default async function AccountPage({
                     ))}
                 </nav>
 
+                {query?.change === "requested" && <p className="auth-msg ok" role="status">{t("री-शेड्यूल अनुरोध भेज दिया गया है। टीम पुष्टि करेगी।", "Reschedule request sent. Our team will confirm it.")}</p>}
+                {query?.change === "saved" && <p className="auth-msg ok" role="status">{t("बुकिंग की जानकारी सेव हो गई।", "Booking details saved.")}</p>}
+                {query?.change === "error" && <p className="auth-msg err" role="alert">{t("बदलाव सेव नहीं हो सका। जानकारी जांचें, या बुकिंग अब नहीं बदली जा सकती।", "Could not save the change. Check the details, or the booking can no longer be changed.")}</p>}
+
                 <section className="account-bookings">
                     <h2>{t("मेरे ऑर्डर", "My orders")}</h2>
                     {!visibleOrders.length && <p className="account-empty">{t("इस श्रेणी में कोई ऑर्डर नहीं है।", "No orders in this list.")}</p>}
@@ -285,7 +279,7 @@ export default async function AccountPage({
                                         <span className="status-tag">{paymentLabel[o.payment_status] ?? o.payment_status}</span>
                                     </span>
                                 </div>
-                                {items.length > 0 && <p className="muted">{items.map((i) => `${i.name} × ${i.qty}`).join(" · ")}</p>}
+                                {items.length > 0 && <p className="muted">{items.map((i) => `${stored(i.name)} × ${i.qty}`).join(" · ")}</p>}
                                 <p className="muted">
                                     {formatRupees(o.total_paise)} · {when.format(new Date(o.created_at))}
                                 </p>
@@ -310,9 +304,9 @@ export default async function AccountPage({
                     {visibleBookings.map((b) => {
                         const kindKey: BookingKind = b.booking_kind && b.booking_kind in kindLabels ? b.booking_kind : "home";
                         const details = [
-                            b.time_slot,
+                            b.time_slot && stored(b.time_slot),
                             b.city,
-                            b.preferred_language && `${t("भाषा", "Language")}: ${b.preferred_language}`,
+                            b.preferred_language && `${t("भाषा", "Language")}: ${stored(b.preferred_language)}`,
                             b.samagri_needed != null && `${t("सामग्री", "Samagri")}: ${b.samagri_needed ? yes : no}`,
                             b.devotee_name && `${t("यजमान", "Devotee")}: ${b.devotee_name}`,
                             b.gotra && `${t("गोत्र", "Gotra")}: ${b.gotra}`,
@@ -324,11 +318,14 @@ export default async function AccountPage({
                             b.payment_status === "unpaid" && b.price_verified === true && b.status !== "cancelled" && (b.amount_paise ?? 0) > 0;
                         const paid = b.payment_status === "paid";
                         const refund = refundByTarget.get(`booking:${b.id}`);
+                        const stage = b.tracking_stage ?? (b.status === "cancelled" ? "cancelled" : b.status === "done" ? "completed" : b.status === "confirmed" ? "accepted" : "requested");
+                        const stageIndex = TRACK_STAGES.indexOf(stage);
+                        const videoUrl = b.video_link && /^https?:\/\//i.test(b.video_link) ? b.video_link : null;
 
                         return (
                             <article className="booking-item" key={b.id}>
                                 <div className="row">
-                                    <strong>{b.pooja_type}</strong>
+                                    <strong>{stored(b.pooja_type)}</strong>
                                     <span className="booking-tags">
                                         <span className="status-tag">{kindLabels[kindKey]}</span>
                                         <span className={`status-tag ${b.status}`}>{c.status[b.status] ?? b.status}</span>
@@ -336,6 +333,34 @@ export default async function AccountPage({
                                 </div>
                                 {details.length > 0 && <p className="muted">{details.join(" · ")}</p>}
                                 {b.sankalp_details && <p className="muted">{t("संकल्प", "Sankalp")}: {b.sankalp_details}</p>}
+                                {b.reference && <p className="muted">{t("बुकिंग संदर्भ", "Booking reference")}: <strong>{b.reference}</strong></p>}
+                                {stage === "cancelled" && <p className="muted">{stageText.cancelled}</p>}
+                                {stageIndex >= 0 && (
+                                    <p className="muted">
+                                        {t("प्रगति", "Progress")}:{" "}
+                                        {TRACK_STAGES.map((st, i) => (
+                                            <span key={st} className={`status-tag${i === stageIndex ? " current" : ""}`} aria-current={i === stageIndex ? "step" : undefined}>
+                                                {stageText[st]}
+                                            </span>
+                                        ))}
+                                    </p>
+                                )}
+                                {changeByBooking.get(b.id) && (() => {
+                                    const change = changeByBooking.get(b.id)!;
+                                    return (
+                                        <p className="muted">
+                                            {t("री-शेड्यूल अनुरोध", "Reschedule request")}:{" "}
+                                            <span className={`status-tag ${change.status}`}>{changeStatusLabel[change.status] ?? change.status}</span>{" "}
+                                            {when.format(new Date(`${change.requested_date}T00:00:00`))}
+                                            {change.requested_time_slot ? ` · ${change.requested_time_slot}` : ""}
+                                        </p>
+                                    );
+                                })()}
+                                {videoUrl && (
+                                    <p className="muted">
+                                        <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="link-btn">{t("वीडियो लिंक खोलें", "Open video link")}</a>
+                                    </p>
+                                )}
                                 {b.address && <p className="muted">{b.address}</p>}
                                 <p className="muted">
                                     {b.pooja_date && `${when.format(new Date(`${b.pooja_date}T00:00:00`))} · `}
@@ -361,6 +386,26 @@ export default async function AccountPage({
                                         </form>
                                     )}
                                 </div>
+                                {b.status === "new" && (
+                                    <details className="account-edit">
+                                        <summary className="link-btn">{t("री-शेड्यूल या जानकारी बदलें", "Reschedule or edit details")}</summary>
+                                        <form action={requestReschedule} className="auth-form">
+                                            <input type="hidden" name="lang" value={lang} />
+                                            <input type="hidden" name="id" value={b.id} />
+                                            <AuthField label={t("नई तारीख", "New date")} icon="fas fa-calendar" type="date" name="pooja_date" min={minDate} required />
+                                            <AuthField label={t("नया समय", "New time")} icon="fas fa-clock" name="time_slot" maxLength={60} />
+                                            <AuthField label={t("नोट", "Note")} icon="fas fa-comment" name="note" maxLength={500} />
+                                            <button type="submit" className="book-btn auth-submit">{t("री-शेड्यूल अनुरोध भेजें", "Send reschedule request")}</button>
+                                        </form>
+                                        <form action={updateBookingDetails} className="auth-form">
+                                            <input type="hidden" name="lang" value={lang} />
+                                            <input type="hidden" name="id" value={b.id} />
+                                            <AuthField label={t("पता", "Address")} icon="fas fa-map-marked-alt" name="address" maxLength={500} required defaultValue={b.address} />
+                                            <AuthField label={t("विशेष निर्देश", "Notes")} icon="fas fa-comment" name="special_instructions" maxLength={1000} defaultValue={b.special_instructions ?? ""} />
+                                            <button type="submit" className="book-btn auth-submit">{t("जानकारी सेव करें", "Save details")}</button>
+                                        </form>
+                                    </details>
+                                )}
                                 {b.status === "done" && (
                                     <BookingReviewBox
                                         bookingId={b.id}
@@ -415,7 +460,7 @@ export default async function AccountPage({
                             <div className="account-actions account-actions-flush">
                                 <details>
                                     <summary className="link-btn">{t("बदलें", "Edit")}</summary>
-                                    <AddressForm lang={lang} address={a} />
+                                    <AddressForm lang={lang} t={t} address={a} />
                                 </details>
                                 <form action={deleteAddress}>
                                     <input type="hidden" name="id" value={a.id} />
@@ -427,7 +472,7 @@ export default async function AccountPage({
                     {addresses.length < 10 && (
                         <details open={!addresses.length}>
                             <summary className="link-btn">{t("नया पता जोड़ें", "Add a new address")}</summary>
-                            <AddressForm lang={lang} />
+                            <AddressForm lang={lang} t={t} />
                         </details>
                     )}
                 </section>
@@ -437,23 +482,17 @@ export default async function AccountPage({
                         {t("अकाउंट डिलीट करने का अनुरोध", "Account Deletion Request")}
                     </h2>
                     <p className="muted danger-desc">
-                        {isHi
-                            ? "हमारी गोपनीयता और डेटा रिटेंशन नीति के अनुसार आप अपने अकाउंट और व्यक्तिगत जानकारी (कुंडली विवरण सहित) को हटाने का अनुरोध कर सकते हैं। कानूनी/बिलिंग रिकॉर्ड को छोड़कर आपका डेटा 30 दिनों के भीतर सत्यापित कर हटाया जाएगा।"
-                            : "Under our Privacy & Data Retention Policy, you can request deletion of your account and personal information (including private Kundli details). Our team will verify and process deletion within 30 days, subject to mandatory legal/invoice retention."}
+                        {bi("हमारी गोपनीयता और डेटा रिटेंशन नीति के अनुसार आप अपने अकाउंट और व्यक्तिगत जानकारी (कुंडली विवरण सहित) को हटाने का अनुरोध कर सकते हैं। कानूनी/बिलिंग रिकॉर्ड को छोड़कर आपका डेटा 30 दिनों के भीतर सत्यापित कर हटाया जाएगा।", "Under our Privacy & Data Retention Policy, you can request deletion of your account and personal information (including private Kundli details). Our team will verify and process deletion within 30 days, subject to mandatory legal/invoice retention.")}
                     </p>
 
                     {deletionStatus === "requested" && (
                         <div className="auth-msg ok" role="status">
-                            {isHi
-                                ? "आपका अकाउंट डिलीशन अनुरोध दर्ज कर लिया गया है। हमारी टीम शीघ्र ही इसकी पुष्टि करेगी।"
-                                : "Your account deletion request has been submitted. Our team will verify and confirm shortly."}
+                            {bi("आपका अकाउंट डिलीशन अनुरोध दर्ज कर लिया गया है। हमारी टीम शीघ्र ही इसकी पुष्टि करेगी।", "Your account deletion request has been submitted. Our team will verify and confirm shortly.")}
                         </div>
                     )}
                     {deletionStatus === "error" && (
                         <div className="auth-msg err" role="alert">
-                            {isHi
-                                ? "अनुरोध दर्ज करने में समस्या आई। कृपया सहायता पृष्ठ से संपर्क करें।"
-                                : "Could not record your request right now. Please contact our support team."}
+                            {bi("अनुरोध दर्ज करने में समस्या आई। कृपया सहायता पृष्ठ से संपर्क करें।", "Could not record your request right now. Please contact our support team.")}
                         </div>
                     )}
 

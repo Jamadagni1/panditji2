@@ -1,4 +1,5 @@
 "use client";
+import { useLang } from "@/lib/lang";
 import { FormEvent, useState } from "react";
 import "./support.css";
 
@@ -10,7 +11,7 @@ type Props = {
 };
 
 export default function BookingReviewBox({ bookingId, defaultName, defaultCity, lang }: Props) {
-    const isHi = lang === "hi";
+    const { bi } = useLang();
     const [open, setOpen] = useState(false);
     const [rating, setRating] = useState(5);
     const [body, setBody] = useState("");
@@ -22,9 +23,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
     if (done) {
         return (
             <p className="muted brb-status" role="status">
-                {isHi
-                    ? "धन्यवाद! आपकी समीक्षा स्वीकृति के लिए दर्ज कर ली गई है।"
-                    : "Thank you! Your review has been submitted for approval."}
+                {bi("धन्यवाद! आपकी समीक्षा स्वीकृति के लिए दर्ज कर ली गई है।", "Thank you! Your review has been submitted for approval.")}
             </p>
         );
     }
@@ -34,7 +33,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
         if (submitting) return;
         const message = body.trim();
         if (!message) {
-            setError(isHi ? "कृपया अपना अनुभव लिखें।" : "Please share a brief review.");
+            setError(bi("कृपया अपना अनुभव लिखें।", "Please share a brief review."));
             return;
         }
         setSubmitting(true);
@@ -54,12 +53,12 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data?.ok) {
-                setError(typeof data?.error === "string" ? data.error : isHi ? "समीक्षा सबमिट नहीं हो सकी।" : "Could not submit review.");
+                setError(typeof data?.error === "string" ? data.error : bi("समीक्षा सबमिट नहीं हो सकी।", "Could not submit review."));
                 return;
             }
             setDone(true);
         } catch {
-            setError(isHi ? "नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।" : "Network error. Please try again.");
+            setError(bi("नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।", "Network error. Please try again."));
         } finally {
             setSubmitting(false);
         }
@@ -72,7 +71,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 className="link-btn brb-open"
                 onClick={() => setOpen(true)}
             >
-                {isHi ? "समीक्षा लिखें" : "Write a Review"}
+                {bi("समीक्षा लिखें", "Write a Review")}
             </button>
         );
     }
@@ -80,7 +79,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
     return (
         <form onSubmit={handleSubmit} className="brb-form">
             <div className="brb-rating">
-                <span className="muted">{isHi ? "रेटिंग:" : "Rating:"}</span>
+                <span className="muted">{bi("रेटिंग:", "Rating:")}</span>
                 {[1, 2, 3, 4, 5].map((star) => (
                     <button
                         key={star}
@@ -99,7 +98,7 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 maxLength={100}
-                placeholder={isHi ? "आपका शहर (वैकल्पिक)" : "Your city (optional)"}
+                placeholder={bi("आपका शहर (वैकल्पिक)", "Your city (optional)")}
                 className="brb-input"
             />
             <textarea
@@ -108,16 +107,16 @@ export default function BookingReviewBox({ bookingId, defaultName, defaultCity, 
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={1000}
                 required
-                placeholder={isHi ? "पूजा सेवा का आपका अनुभव..." : "Share your experience with the ritual service..."}
+                placeholder={bi("पूजा सेवा का आपका अनुभव...", "Share your experience with the ritual service...")}
                 className="brb-input"
             />
             {error && <p className="muted brb-error" role="alert">{error}</p>}
             <div className="brb-actions">
                 <button type="submit" className="link-btn" disabled={submitting}>
-                    {submitting ? (isHi ? "भेज रहे हैं..." : "Submitting...") : isHi ? "समीक्षा भेजें" : "Submit Review"}
+                    {submitting ? (bi("भेज रहे हैं...", "Submitting...")) : bi("समीक्षा भेजें", "Submit Review")}
                 </button>
                 <button type="button" className="link-btn" onClick={() => setOpen(false)}>
-                    {isHi ? "रद्द करें" : "Cancel"}
+                    {bi("रद्द करें", "Cancel")}
                 </button>
             </div>
         </form>

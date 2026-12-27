@@ -143,6 +143,7 @@ export async function POST(request: Request) {
             user_id: user.id,
             kind,
             title,
+            category: str(body.category, 60),
             descr: str(body.descr, 2000),
             city: str(body.city, 100) || (pandit.city ?? ""),
             temple_slug: kind === "online_puja" ? str(body.templeSlug, 80) : "",

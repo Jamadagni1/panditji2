@@ -1,10 +1,12 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
+import { loginHref, readReturnSelection } from "@/lib/booking-return";
 import { useLang } from "@/lib/lang";
 import { Lang, Tr, localeOf } from "@/lib/i18n/config";
 import { useSiteConfig, useHomeContent } from "@/lib/site-config";
 import Link from "@/components/LocalLink";
 import { authCopy } from "@/lib/auth-copy";
+import { payFor } from "@/lib/pay-client";
 
 type Props = {
     pooja: string;
@@ -26,6 +28,10 @@ type Booking = {
 type Confirmation = {
     url: string;
     message: string;
+    /** False when the booking could not be saved; the screen then offers WhatsApp and call only. */
+    saved: boolean;
+    reference: string | null;
+    paid: boolean;
 };
 
 const TIME_SLOTS = [
@@ -75,6 +81,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
     const [locating, setLocating] = useState(false);
     const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
     const [copyStatus, setCopyStatus] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     // Set after mount so the server render and client hydration match (no Date in render).
     const [minDate, setMinDate] = useState("");
     // undefined while checking, null when logged out.
@@ -94,11 +101,16 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
         };
     }, []);
 
+    // Earliest pooja date is today in India time, matching the server check.
     useEffect(() => {
-        const now = new Date();
-        const pad = (n: number) => String(n).padStart(2, "0");
-        setMinDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+        setMinDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()));
     }, []);
+
+    // Restores the pooja chosen before a login round trip (see loginHref).
+    useEffect(() => {
+        const saved = readReturnSelection(["pooja"]).pooja;
+        if (saved) onPoojaChange(saved);
+    }, [onPoojaChange]);
 
     /** Port of script.js getLocation(): reverse-geocodes the browser position into the address field. */
     const getLocation = () => {
@@ -149,15 +161,20 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
         );
     };
 
-    /** Port of script.js booking submit: saves the booking, opens wa.me, and shows confirmation state. */
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    /**
+     * Port of script.js booking submit. WhatsApp opens at once (inside the click, so it is not popup-blocked),
+     * then the booking is saved. Success is shown only when the save worked; otherwise WhatsApp and call remain.
+     */
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (submitting) return;
         const form = new FormData(e.currentTarget);
         const name = String(form.get("fullName") ?? "");
         const phone = String(form.get("phone") ?? "");
         const poojaType = String(form.get("poojaType") ?? "");
         const date = String(form.get("poojaDate") ?? "");
         const timeSlot = String(form.get("timeSlot") ?? "");
+        const website = String(form.get("website") ?? "");
         const trimmedAddress = address.trim();
 
         const message = bookingMessage(tr, lang, {
@@ -171,32 +188,43 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
         });
         const whatsappUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
 
-        // Save without awaiting, so window.open stays inside the click and is not popup-blocked.
-        // WhatsApp still carries the booking if the save fails.
-        fetch("/api/bookings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                fullName: name,
-                phone,
-                poojaType,
-                poojaDate: date,
-                address: trimmedAddress,
-                lang,
-                mode,
-                bookingKind: mode === "online" ? "online_puja" : "home",
-                ...(timeSlot ? { timeSlot } : {})
-            }),
-            keepalive: true
-        })
-            .then((response) => {
-                if (!response.ok) throw new Error(`booking save ${response.status}`);
-            })
-            .catch((error) => console.error(error));
-
+        setSubmitting(true);
         window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-        setConfirmation({ url: whatsappUrl, message });
+
+        let saved: { id: string | null; reference: string | null } | null = null;
+        try {
+            const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    fullName: name,
+                    phone,
+                    poojaType,
+                    poojaDate: date,
+                    address: trimmedAddress,
+                    lang,
+                    mode,
+                    bookingKind: mode === "online" ? "online_puja" : "home",
+                    customerTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    website,
+                    ...(timeSlot ? { timeSlot } : {})
+                })
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data?.ok) throw new Error(`booking save ${response.status}`);
+            saved = {
+                id: typeof data.id === "string" ? data.id : null,
+                reference: typeof data.reference === "string" ? data.reference : null
+            };
+        } catch (error) {
+            console.error(error);
+        }
+
+        // Online payment only when the server has a verified price and the gateway is configured; otherwise a no-op.
+        const paid = saved?.id ? (await payFor("booking", saved.id)) === "paid" : false;
+        setConfirmation({ url: whatsappUrl, message, saved: saved !== null, reference: saved?.reference ?? null, paid });
         setCopyStatus("");
+        setSubmitting(false);
     };
 
     const copyMessage = async () => {
@@ -229,7 +257,7 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
     };
 
     const knownPooja = pujas.some((c) => c.name === pooja) || sanskaarOptions.some(([value]) => value === pooja);
-    const copy = authCopy(lang);
+    const copy = authCopy(lang, tr);
 
     if (!user) {
         return (
@@ -245,8 +273,8 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                             <div className="booking-gate">
                                 <p>{copy.loginToBook}</p>
                                 <div className="booking-gate-actions">
-                                    <Link className="book-btn" href="/login?next=%2F%23booking">{copy.login}</Link>
-                                    <Link className="book-btn" href="/login?tab=signup&next=%2F%23booking">{copy.signup}</Link>
+                                    <Link className="book-btn" href={loginHref("/#booking", { pooja })}>{copy.login}</Link>
+                                    <Link className="book-btn" href={loginHref("/#booking", { pooja }, true)}>{copy.signup}</Link>
                                 </div>
                             </div>
                         )}
@@ -268,10 +296,18 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                             <div className="booking-confirm-icon" aria-hidden="true">
                                 <i className="fas fa-check"></i>
                             </div>
-                            <h3>{tr("आपका बुकिंग अनुरोध तैयार है")}</h3>
+                            <h3>{confirmation.saved ? tr("आपका बुकिंग अनुरोध तैयार है") : tr("बुकिंग सहेजी नहीं जा सकी")}</h3>
                             <p>
-                                {tr("WhatsApp खुल गया है। यदि विंडो नहीं खुली या आपके पास WhatsApp नहीं है, तो नीचे दिए गए विकल्पों से संपर्क करें।")}
+                                {confirmation.saved
+                                    ? tr("WhatsApp खुल गया है। यदि विंडो नहीं खुली या आपके पास WhatsApp नहीं है, तो नीचे दिए गए विकल्पों से संपर्क करें।")
+                                    : tr("बुकिंग सहेजी नहीं जा सकी। कृपया नीचे दिए WhatsApp या कॉल विकल्प से तुरंत संपर्क करें।")}
                             </p>
+                            {confirmation.reference && (
+                                <p>
+                                    <strong>{tr("आपकी बुकिंग संदर्भ संख्या: {reference}", { reference: confirmation.reference })}</strong>
+                                </p>
+                            )}
+                            {confirmation.paid && <p>{tr("भुगतान प्राप्त हो गया है। धन्यवाद!")}</p>}
                             <div className="booking-confirm-actions">
                                 <a
                                     href={confirmation.url}
@@ -375,6 +411,11 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     {tr("ऑनलाइन पूजा के लिए घर का पता आवश्यक नहीं है — वीडियो कॉल द्वारा पूजा संपन्न कराई जाएगी।")}
                                 </p>
                             )}
+                            {mode === "online" && (
+                                <p className="booking-optional-hint">
+                                    {tr("समय भारतीय समय (IST) में है। आपका स्थानीय समय क्षेत्र भी सहेजा जाएगा।")}
+                                </p>
+                            )}
                             <div className="form-row">
                                 <div className="form-group">
                                     <i className="fas fa-phone"></i>
@@ -435,8 +476,15 @@ export default function BookingForm({ pooja, onPoojaChange }: Props) {
                                     </select>
                                 </div>
                             </div>
-                            <button type="submit" className="book-btn" id="form_btn">
-                                <i className="fab fa-whatsapp"></i> {t("form_btn", "WhatsApp पर भेजें")}
+                            {/* Hidden honeypot: people never fill it, bots do. Kept off-screen and out of the tab order. */}
+                            <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
+                                <label>
+                                    Website
+                                    <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                                </label>
+                            </div>
+                            <button type="submit" className="book-btn" id="form_btn" disabled={submitting}>
+                                <i className="fab fa-whatsapp"></i> {submitting ? tr("भेजा जा रहा है...") : t("form_btn", "WhatsApp पर भेजें")}
                             </button>
                         </form>
                     )}

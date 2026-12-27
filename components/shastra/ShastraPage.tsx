@@ -4,6 +4,7 @@ import Reveal from "@/components/Reveal";
 import { useDialog } from "@/components/gallery/useDialog";
 import { WHATSAPP_NUMBER } from "@/lib/utils";
 import { useLang } from "@/lib/lang";
+import { saveEnquiry } from "@/components/astrology/service-booking";
 import { COURSES_DATA, SUTRA_SAMPLES, Course, CourseCat, SutraKey } from "./shastra-data";
 
 type CourseFilter = "all" | CourseCat;
@@ -64,6 +65,7 @@ export default function ShastraPage() {
     const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
     const [studentName, setStudentName] = useState("");
     const [nameError, setNameError] = useState("");
+    const [saveFailed, setSaveFailed] = useState(false);
     const [studentCity, setStudentCity] = useState("");
     const [studentCourse, setStudentCourse] = useState(COURSE_OPTIONS[0]);
     const [studentMode, setStudentMode] = useState(MODE_OPTIONS[0]);
@@ -82,7 +84,7 @@ export default function ShastraPage() {
         openWhatsApp(message);
     };
 
-    const submitAdmissionWhatsApp = (e: FormEvent<HTMLFormElement>) => {
+    const submitAdmissionWhatsApp = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const name = studentName.trim();
         if (!name) {
@@ -104,7 +106,16 @@ export default function ShastraPage() {
             const mode = MODE_OPTIONS_EN[MODE_OPTIONS.indexOf(studentMode)];
             message += `\n\n[English] Course application\nName: ${name}\nCity: ${city || "not given"}\nCourse: ${course}\nMode: ${mode}`;
         }
+        // WhatsApp opens first (browsers block window.open after an await), then the application is saved.
         openWhatsApp(message);
+        const saved = await saveEnquiry({
+            topic: "shastra-admission",
+            fullName: name,
+            phone: "",
+            message: `City: ${city || "-"}\nCourse: ${COURSE_OPTIONS_EN[COURSE_OPTIONS.indexOf(studentCourse)] ?? studentCourse}\nMode: ${MODE_OPTIONS_EN[MODE_OPTIONS.indexOf(studentMode)] ?? studentMode}`,
+            lang
+        });
+        setSaveFailed(!saved.ok);
     };
 
     return (
@@ -279,6 +290,7 @@ export default function ShastraPage() {
                                     }}
                                 />
                                 {nameError && <p id="studentNameError" role="alert" className="form-error">{tr(nameError)}</p>}
+                {saveFailed && <p role="alert" className="form-error">{tr("आवेदन सहेजा नहीं जा सका। कृपया WhatsApp पर संपर्क करें।")}</p>}
                             </div>
                             <div>
                                 <label htmlFor="studentCity" className="shastra-field-label">{tr("आपका शहर / राज्य")}</label>

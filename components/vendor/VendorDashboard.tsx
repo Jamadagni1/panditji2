@@ -713,7 +713,7 @@ export default function VendorDashboard() {
                                                         <span className="mp-badge mp-badge-gold">{b.trackingStage || b.status}</span>
                                                         <span className="mp-badge mp-badge-muted">{b.paymentStatus}</span>
                                                     </div>
-                                                    <h4 className="mp-card-title">{b.poojaType}</h4>
+                                                    <h4 className="mp-card-title">{tr(b.poojaType)}</h4>
                                                     <span className="mp-hint">Ref: {b.id}</span>
                                                 </div>
                                                 {b.amountPaise > 0 && (

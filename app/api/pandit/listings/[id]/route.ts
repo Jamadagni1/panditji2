@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/user-session";
+import { revalidatePanditContent } from "@/lib/pandit-revalidate";
 import { deleteRow, insertRow, selectRows, updateRow } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ type ListingRow = {
     user_id: string;
     kind: "pandit_puja" | "online_puja";
     title: string;
+    category: string;
     descr: string;
     city: string;
     temple_slug: string;
@@ -115,6 +117,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
             if (title.length < 2) throw new Error("title must be at least 2 characters.");
             patch.title = title;
         }
+        if ("category" in body) patch.category = str(body.category, 60);
         if ("descr" in body) patch.descr = str(body.descr, 2000);
         if ("city" in body) patch.city = str(body.city, 100);
         if ("templeSlug" in body) patch.temple_slug = str(body.templeSlug, 80);
@@ -160,6 +163,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
             target_id: id,
             meta: { actor_type: "pandit", fields: Object.keys(patch) }
         });
+        revalidatePanditContent();
         return NextResponse.json({ ok: true, listing: updated[0] ?? null }, { headers: NO_STORE });
     } catch (error) {
         console.error("pandit listing PATCH failed", error);
@@ -198,6 +202,7 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
             target_id: id,
             meta: { actor_type: "pandit", title: existing.title }
         });
+        revalidatePanditContent();
         return NextResponse.json({ ok: true }, { headers: NO_STORE });
     } catch (error) {
         console.error("pandit listing DELETE failed", error);

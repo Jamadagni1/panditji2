@@ -13,6 +13,7 @@ export type LivePanditListing = {
     panditRating: string;
     kind: "pandit_puja" | "online_puja";
     title: string;
+    category: string;
     descr: string;
     city: string;
     templeSlug: string;

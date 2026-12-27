@@ -34,9 +34,12 @@ export type Resource = {
     hint?: string;
     /** Who may open this table in the admin. Defaults to "catalogue". */
     area?: AdminArea;
+    /** Money and audit records: rows can be viewed and (where offered) status-changed, never deleted. Defaults to true. */
+    deletable?: boolean;
 };
 
 export const resourceArea = (r: Resource): AdminArea => r.area ?? "catalogue";
+export const resourceDeletable = (r: Resource): boolean => r.deletable !== false;
 
 const active: Field = { name: "active", label: "Visible on site", type: "bool", initial: "1" };
 
@@ -246,6 +249,7 @@ export const RESOURCES: Resource[] = [
     {
         key: "commission-rules",
         area: "payments",
+        deletable: false,
         label: "Commission Rules",
         table: "commission_rules",
         order: "category.asc",
@@ -260,6 +264,7 @@ export const RESOURCES: Resource[] = [
     {
         key: "orders",
         area: "bookings",
+        deletable: false,
         label: "Orders",
         table: "orders",
         order: "created_at.desc",
@@ -278,25 +283,9 @@ export const RESOURCES: Resource[] = [
         ]
     },
     {
-        key: "deletion-requests",
-        area: "customers",
-        label: "Deletion Requests",
-        table: "account_deletion_requests",
-        order: "created_at.desc",
-        search: ["email", "phone", "reason", "status"],
-        summary: ["email", "phone", "status", "reason"],
-        noCreate: true,
-        hint: "Customer account deletion requests submitted from /account (PRD Section 11).",
-        fields: [
-            { name: "status", label: "Status", type: "select", required: true, options: ["pending", "completed", "rejected"] },
-            { name: "email", label: "Email", type: "text", max: 200 },
-            { name: "phone", label: "Phone", type: "text", max: 20 },
-            { name: "reason", label: "Reason", type: "textarea", max: 2000 }
-        ]
-    },
-    {
         key: "audit-logs",
         area: "activity",
+        deletable: false,
         label: "Audit Logs",
         table: "audit_logs",
         order: "created_at.desc",
@@ -468,6 +457,73 @@ export const RESOURCES: Resource[] = [
             { name: "owner_name", label: "Owner name", type: "text", max: 150 },
             { name: "reward_paise", label: "Reward (paise)", type: "number", required: true, initial: "0" },
             active
+        ]
+    },
+    {
+        key: "festivals",
+        label: "Festival Calendar",
+        table: "festivals",
+        area: "content",
+        order: "festival_date.asc",
+        search: ["name_en", "name_hi", "puja_slug"],
+        summary: ["name_en", "festival_date", "verified"],
+        hint: "Festival dates must be verified by the pandit before you tick Verified. Only verified festivals show on /festivals.",
+        fields: [
+            { name: "name_en", label: "Name (English)", type: "text", required: true, max: 120 },
+            { name: "name_hi", label: "Name (Hindi)", type: "text", required: true, max: 120 },
+            { name: "festival_date", label: "Festival date", type: "date", required: true },
+            { name: "puja_slug", label: "Related puja (service short id)", type: "text", max: 80, help: "Matches a Services Catalog short id, e.g. satyanarayan-katha" },
+            { name: "verified", label: "Verified date", type: "bool", initial: "0" }
+        ]
+    },
+    {
+        key: "gallery",
+        label: "Gallery Photos",
+        table: "gallery_items",
+        area: "content",
+        order: "created_at.desc",
+        search: ["title", "event_name"],
+        summary: ["title", "event_name", "published"],
+        hint: "Photos show on /gallery only when Published and Family permission are both ticked.",
+        fields: [
+            { name: "title", label: "Title", type: "text", required: true, max: 200 },
+            { name: "image_path", label: "Image URL", type: "text", required: true, max: 500, help: "Upload under Media, paste the URL" },
+            { name: "event_name", label: "Event name", type: "text", max: 200 },
+            { name: "event_date", label: "Event date", type: "date" },
+            { name: "permission_confirmed", label: "Family permission confirmed", type: "bool", initial: "0" },
+            { name: "published", label: "Published on site", type: "bool", initial: "0" }
+        ]
+    },
+    {
+        key: "daily-horoscopes",
+        label: "Daily Horoscope",
+        table: "daily_horoscopes",
+        area: "content",
+        order: "day.desc",
+        search: ["sign", "summary"],
+        summary: ["day", "sign", "lang", "reviewed"],
+        hint: "One text per sign, date and language. Shown only on its own day and only when Reviewed is ticked.",
+        fields: [
+            { name: "day", label: "Day", type: "date", required: true },
+            { name: "sign", label: "Sign", type: "select", required: true, options: ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"] },
+            { name: "lang", label: "Language", type: "select", required: true, options: ["hi", "en"], initial: "hi" },
+            { name: "summary", label: "Today's reading", type: "textarea", required: true, max: 2000 },
+            { name: "reviewed", label: "Reviewed by astrologer", type: "bool", initial: "0" }
+        ]
+    },
+    {
+        key: "panchang-overrides",
+        label: "Panchang Overrides",
+        table: "panchang_overrides",
+        pk: "day",
+        area: "content",
+        order: "day.desc",
+        search: [],
+        summary: ["day", "data"],
+        hint: "Verified panchang values for one day. Keys: tithi, paksha, nakshatra, yoga, karana, moonSign, sunrise, sunset, moonrise, moonset, abhijit, amrit, rahu, yam, gulik. Empty values keep the calculated ones.",
+        fields: [
+            { name: "day", label: "Day", type: "date", required: true },
+            { name: "data", label: "Values (JSON object)", type: "json", required: true, initial: "{}" }
         ]
     },
     {

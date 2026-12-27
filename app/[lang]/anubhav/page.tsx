@@ -8,5 +8,5 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default function Page() {
-    return <AnubhavPage />;
+    return <AnubhavPage tab="timeline" />;
 }

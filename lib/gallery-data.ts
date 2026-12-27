@@ -108,15 +108,8 @@ const PLACEHOLDER =
 
 export const IMAGE_PLACEHOLDER = PLACEHOLDER;
 
-/** Resolve a data-img key to a public path (client only merges custom localStorage items). */
+/** Resolve a data-img key to a public path. Admin-added gallery photos come from the gallery_items table. */
 export function siteImage(key: string): string {
-    let custom: Record<string, string> = {};
-    if (typeof window !== "undefined") {
-        try {
-            const list = JSON.parse(localStorage.getItem("custom_gallery_items") || "[]");
-            if (Array.isArray(list)) list.forEach((i) => { if (i && i.key && i.url) custom[i.key] = i.url; });
-        } catch (e) {}
-    }
-    const v = custom[key] || SITE_IMAGES[key] || key;
+    const v = SITE_IMAGES[key] || key;
     return v.startsWith("/") || v.startsWith("http") || v.startsWith("data:") ? v : "/" + v;
 }
