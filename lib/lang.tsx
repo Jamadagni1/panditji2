@@ -1,7 +1,8 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from "react";
 import { DEFAULT_LANG, LANG_COOKIE, Lang, Tr, dirOf, fontHref, langInfo, stripLang, withLang } from "./i18n/config";
 import { Dictionary, loadDictionary } from "./i18n/load";
+import { biOf } from "./i18n/bi";
 
 type Ctx = {
     lang: Lang;
@@ -10,9 +11,11 @@ type Ctx = {
     t: (key: string, fallback?: any) => any;
     /** Translation of a source string, keyed by the string itself; `{name}` placeholders are filled from `vars`. */
     tr: Tr;
+    /** For inline Hindi/English pairs, see biOf. */
+    bi: ReturnType<typeof biOf>;
 };
 
-const LangContext = createContext<Ctx>({ lang: DEFAULT_LANG, setLang: () => {}, t: (k, f) => f ?? k, tr: (s) => s });
+const LangContext = createContext<Ctx>({ lang: DEFAULT_LANG, setLang: () => {}, t: (k, f) => f ?? k, tr: (s) => s, bi: (hi) => hi });
 
 export function LangProvider({ lang, dict, children }: { lang: Lang; dict: Dictionary; children: ReactNode }) {
     const [current, setCurrent] = useState({ lang, dict });
@@ -55,8 +58,10 @@ export function LangProvider({ lang, dict, children }: { lang: Lang; dict: Dicti
         [current.dict]
     );
 
+    const bi = useMemo(() => biOf(current.lang, current.dict), [current]);
+
     return (
-        <LangContext.Provider value={{ lang: current.lang, setLang, t, tr }}>
+        <LangContext.Provider value={{ lang: current.lang, setLang, t, tr, bi }}>
             <link rel="stylesheet" href={fontHref(current.lang)} precedence="default" />
             {children}
         </LangContext.Provider>

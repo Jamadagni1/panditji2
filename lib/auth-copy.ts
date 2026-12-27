@@ -126,4 +126,18 @@ const hi: typeof en = {
     }
 };
 
-export const authCopy = (lang: Lang) => (lang === "hi" ? hi : en);
+/** Other languages translate each Hindi string through `tr`, falling back to English. */
+const translate = (source: any, fallback: any, tr: (s: string) => string): any => {
+    if (typeof source === "string") {
+        const value = tr(source);
+        return value === source ? fallback : value;
+    }
+    const out: any = Array.isArray(source) ? [] : {};
+    for (const key in source) out[key] = translate(source[key], fallback[key], tr);
+    return out;
+};
+
+export const authCopy = (lang: Lang, tr?: (source: string) => string): typeof en => {
+    if (lang === "hi") return hi;
+    return lang === "en" || !tr ? en : translate(hi, en, tr);
+};
