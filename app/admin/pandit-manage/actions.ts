@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin as requireAdminArea } from "@/lib/admin-auth";
 import { parsePandit } from "@/lib/pandit-registration";
 import { photoError, savePanditPhoto } from "@/lib/pandit-photo";
 import { deleteRow, insertRow, insertRowReturning, updateRow, upsertRow } from "@/lib/supabase";
@@ -24,7 +24,7 @@ function failure(e: unknown): string {
 }
 
 async function requireAdmin(): Promise<string> {
-    const admin = await requireAdmin("catalogue");
+    const admin = await requireAdminArea("catalogue");
     return admin.username;
 }
 

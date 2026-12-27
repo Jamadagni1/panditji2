@@ -23,7 +23,7 @@ export default function VendorPhotoField({ label, value, onChange, hint }: Props
         setUploading(true);
         try {
             const result = await uploadVendorPhoto(file);
-            if (result.ok) onChange(result.url);
+            if ("url" in result) onChange(result.url);
             else setError(tr(result.error));
         } catch {
             setError(tr("Network error while uploading the photo."));

@@ -272,7 +272,7 @@ export default function YogaPage() {
             specialInstructions: `Mode: ${ENGLISH[mode] ?? mode}; Style: ${ENGLISH[style] ?? style}; Preferred time: ${ENGLISH[time] ?? time}`
         });
         setSubmitting(false);
-        if (!result.ok) {
+        if ("reason" in result) {
             setFormError(
                 result.reason === "login"
                     ? tr("बुकिंग के लिए कृपया लॉगिन करें।")

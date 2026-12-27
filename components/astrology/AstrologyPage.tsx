@@ -74,7 +74,7 @@ export default function AstrologyPage({ items }: { items: AstrologerItem[] }) {
             serviceId: selected?.serviceId
         });
         setSubmitting(false);
-        if (!result.ok) {
+        if ("reason" in result) {
             setError(
                 result.reason === "login"
                     ? tr("बुकिंग के लिए कृपया लॉगिन करें।")

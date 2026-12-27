@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdmin as requireAdminArea } from "@/lib/admin-auth";
 import { insertRow, selectRows, updateRow } from "@/lib/supabase";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,7 +13,7 @@ const withMsg = (key: "ok" | "err", msg: string) => `${PATH}?${key}=${encodeURIC
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Operation failed.").slice(0, 240);
 
 async function requireAdmin(): Promise<string> {
-    const admin = await requireAdmin("vendors");
+    const admin = await requireAdminArea("vendors");
     return admin.username;
 }
 
